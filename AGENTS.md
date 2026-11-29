@@ -121,7 +121,7 @@ DATABASE_URL="postgresql://$(whoami)@127.0.0.1:5432/naru_test" npx prisma migrat
 | Language | TypeScript (strict mode, no `any`; lint type-checks tests too) |
 | Backend | Hono, Prisma, PostgreSQL 16 |
 | Validation | Zod (shared schemas are the single source of truth) |
-| Frontend | React 18, Vite, React Router v7, Tailwind CSS |
+| Frontend | React 19, Vite, React Router v7, Tailwind CSS |
 | Server state | TanStack Query |
 | Client state | Zustand (`useAuthStore` with localStorage persistence) |
 | Auth | JWT (access 1h + refresh 30d, silent refresh) |

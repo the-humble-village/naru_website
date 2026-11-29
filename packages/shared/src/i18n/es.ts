@@ -463,7 +463,6 @@ export const es = {
   'common.col_created': 'Creado',
   'common.col_actions': 'Acciones',
   'common.col_name': 'Nombre',
-  'common.col_location': 'Ubicacion',
   'common.col_title': 'Titulo',
   'common.col_updated': 'Actualizado',
   'common.first_name': 'Nombre',

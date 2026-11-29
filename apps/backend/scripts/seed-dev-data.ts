@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 /**
  * Generates realistic development data for every table except `users`.
  *
@@ -467,30 +468,16 @@ async function seed(prisma: PrismaClient, opts: Options) {
   );
   track('communities', communities.length);
 
-  // Guatemalan highlands, roughly — enough for the map to look right.
   const sites = await Promise.all(
-    SITE_NAMES.map((title, i) => {
-      const lat = rng.float(15.0, 15.6, 5);
-      const lng = rng.float(-91.7, -91.0, 5);
-      const r = rng.float(0.02, 0.06, 4);
-      return prisma.site.create({
+    SITE_NAMES.map((title, i) =>
+      prisma.site.create({
         data: {
           title,
-          lat,
-          lng,
-          // Closed GeoJSON ring (first point repeated last)
-          boundary: [
-            [lng - r, lat - r],
-            [lng + r, lat - r],
-            [lng + r, lat + r],
-            [lng - r, lat + r],
-            [lng - r, lat - r],
-          ] as Prisma.JsonArray,
           // One retired site, to exercise soft-delete filtering
           deletedAt: i === SITE_NAMES.length - 1 ? daysBefore(now, 45, rng) : null,
         },
-      });
-    }),
+      }),
+    ),
   );
   track('sites', sites.length);
   const liveSites = sites.filter((s) => !s.deletedAt);

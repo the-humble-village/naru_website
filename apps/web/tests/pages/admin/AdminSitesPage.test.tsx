@@ -19,30 +19,6 @@ vi.mock('@/api/sites', () => ({
   },
 }));
 
-// MapPicker pulls in leaflet, which does not run in jsdom. Stub it with a
-// minimal controlled input for lat/lng so the form remains testable.
-vi.mock('@/components/MapPicker', () => ({
-  MapPicker: ({
-    value,
-    onChange,
-  }: {
-    value: { lat: number | null; lng: number | null; boundary: [number, number][] | null };
-    onChange: (v: {
-      lat: number | null;
-      lng: number | null;
-      boundary: [number, number][] | null;
-    }) => void;
-  }) => (
-    <div>
-      <span data-testid="map-lat">{value.lat ?? ''}</span>
-      <span data-testid="map-lng">{value.lng ?? ''}</span>
-      <button type="button" onClick={() => onChange({ ...value, lat: 1.5, lng: -2.5 })}>
-        Set Pin
-      </button>
-    </div>
-  ),
-}));
-
 const mockAdminUser = {
   id: 1,
   login: 'admin',
@@ -65,9 +41,6 @@ vi.mock('@/store/auth', () => ({
 const clinicAlpha: SiteRead = {
   id: 1,
   title: 'Clinic Alpha',
-  lat: 15.5,
-  lng: -90.3,
-  boundary: null,
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',
 };
@@ -77,9 +50,6 @@ const mockSites: SiteRead[] = [
   {
     id: 2,
     title: 'Clinic Beta',
-    lat: null,
-    lng: null,
-    boundary: null,
     createdAt: '2024-01-02T00:00:00Z',
     updatedAt: '2024-01-02T00:00:00Z',
   },
@@ -112,7 +82,6 @@ describe('AdminSitesPage', () => {
 
     expect(await screen.findByText('Clinic Alpha')).toBeInTheDocument();
     expect(screen.getByText('Clinic Beta')).toBeInTheDocument();
-    expect(screen.getByText(/15\.5000, -90\.3000/)).toBeInTheDocument();
   });
 
   it('hides the page from non-admin users', async () => {
@@ -126,7 +95,7 @@ describe('AdminSitesPage', () => {
   });
 
   describe('edit', () => {
-    it('edits both displayed columns (name and location)', async () => {
+    it('renames the site', async () => {
       const user = userEvent.setup();
       vi.mocked(sitesApi.update).mockResolvedValue({ ...clinicAlpha, title: 'Clinic Alpha 2' });
 
@@ -138,18 +107,19 @@ describe('AdminSitesPage', () => {
       const nameInput = screen.getByDisplayValue('Clinic Alpha');
       await user.clear(nameInput);
       await user.type(nameInput, 'Clinic Alpha 2');
-      await user.click(screen.getByRole('button', { name: 'Set Pin' }));
       await user.click(screen.getByRole('button', { name: 'Update Site' }));
 
       await waitFor(() => {
-        expect(sitesApi.update).toHaveBeenCalledWith(1, {
-          title: 'Clinic Alpha 2',
-          lat: 1.5,
-          lng: -2.5,
-          boundary: null,
-        });
+        expect(sitesApi.update).toHaveBeenCalledWith(1, { title: 'Clinic Alpha 2' });
       });
     });
+  });
+
+  it('has no location column', async () => {
+    renderPage();
+    await screen.findByText('Clinic Alpha');
+
+    expect(screen.queryByRole('columnheader', { name: /location/i })).not.toBeInTheDocument();
   });
 
   describe('delete confirmation', () => {

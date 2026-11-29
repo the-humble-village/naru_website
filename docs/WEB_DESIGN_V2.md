@@ -525,7 +525,7 @@ visits, deteriorating nutrition status, and the unenrolled backlog.
 ## 11. Component inventory
 
 ### Reuse as-is
-`ZScoreBadge` · `PhotoUpload` · `PhotoGallery` · `SearchBar` · `MapPicker` · `ProtectedRoute` ·
+`ZScoreBadge` · `PhotoUpload` · `PhotoGallery` · `SearchBar` · `ProtectedRoute` ·
 `RoleGate` · everything in `components/ui`
 
 ### Rewrite

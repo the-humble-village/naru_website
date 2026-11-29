@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import React, { useRef } from 'react';
 
 export interface TabItem {
@@ -78,6 +79,9 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, value, onChange, label, classN
             }`}
           >
             {tab.label}
+            {/* A real space so the accessible name reads "Exited 3", not "Exited3". The
+                visible gap comes from `gap-2`; whitespace in a flex container is not rendered. */}
+            {tab.count !== undefined && ' '}
             {tab.count !== undefined && (
               <span
                 className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${

@@ -6,12 +6,6 @@ import { createTestUser, testDb } from '../setup';
 
 const client = mountRoutes('/sites', sitesRoutes);
 
-const BOUNDARY: [number, number][] = [
-  [14.6, -90.5],
-  [14.7, -90.5],
-  [14.7, -90.4],
-];
-
 describe('Site Routes', () => {
   let adminToken: string;
 
@@ -24,26 +18,35 @@ describe('Site Routes', () => {
     adminToken = tokenFor(admin);
   });
 
-  describe('PUT /sites/:id', () => {
-    it('clears the boundary when it is null', async () => {
-      const site = await testDb.site.create({ data: { title: 'Xela', boundary: BOUNDARY } });
+  describe('POST /sites', () => {
+    it('creates a site from a title and ignores location fields', async () => {
+      // Sites no longer carry a location; an older client sending one is not an error.
+      const res = await client.post(
+        '/sites',
+        { title: 'Xela', lat: 14.8, lng: -91.5, boundary: [[14.6, -90.5]] },
+        adminToken,
+      );
 
-      const res = await client.put(`/sites/${site.id}`, { boundary: null }, adminToken);
-
-      expect(res.status).toBe(200);
-      expect((await res.json()).boundary).toBeNull();
-
-      const after = await client.get(`/sites/${site.id}`, adminToken);
-      expect((await after.json()).boundary).toBeNull();
+      expect(res.status).toBe(201);
+      const body = await res.json();
+      expect(body.title).toBe('Xela');
+      expect(body).not.toHaveProperty('lat');
+      expect(body).not.toHaveProperty('lng');
+      expect(body).not.toHaveProperty('boundary');
     });
+  });
 
-    it('leaves the boundary alone when it is omitted', async () => {
-      const site = await testDb.site.create({ data: { title: 'Xela', boundary: BOUNDARY } });
+  describe('PUT /sites/:id', () => {
+    it('renames the site', async () => {
+      const site = await testDb.site.create({ data: { title: 'Xela' } });
 
       const res = await client.put(`/sites/${site.id}`, { title: 'Quetzaltenango' }, adminToken);
 
       expect(res.status).toBe(200);
-      expect((await res.json()).boundary).toEqual(BOUNDARY);
+      expect((await res.json()).title).toBe('Quetzaltenango');
+
+      const after = await client.get(`/sites/${site.id}`, adminToken);
+      expect((await after.json()).title).toBe('Quetzaltenango');
     });
   });
 });

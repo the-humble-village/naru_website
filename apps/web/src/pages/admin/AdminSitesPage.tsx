@@ -1,15 +1,10 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { type SiteRead } from '@naru/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { sitesApi } from '../../api/sites';
-import {
-  ConfirmDialog,
-  MapPicker,
-  type MapPickerValue,
-  NameInput,
-  RoleGate,
-} from '../../components';
+import { ConfirmDialog, NameInput, RoleGate } from '../../components';
 import { useTranslation } from '../../hooks';
 
 interface SiteFormProps {
@@ -22,23 +17,11 @@ const SiteForm: React.FC<SiteFormProps> = ({ initial, onSave, onCancel }) => {
   const qc = useQueryClient();
   const { t } = useTranslation();
   const [title, setTitle] = useState(initial?.title ?? '');
-  const [mapVal, setMapVal] = useState<MapPickerValue>({
-    lat: initial?.lat ?? null,
-    lng: initial?.lng ?? null,
-    boundary: initial?.boundary ?? null,
-  });
   const [error, setError] = useState('');
 
   const save = useMutation({
-    mutationFn: () => {
-      const data = {
-        title,
-        lat: mapVal.lat,
-        lng: mapVal.lng,
-        boundary: mapVal.boundary,
-      };
-      return initial ? sitesApi.update(initial.id, data) : sitesApi.create({ ...data, title });
-    },
+    mutationFn: () =>
+      initial ? sitesApi.update(initial.id, { title }) : sitesApi.create({ title }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['sites'] });
       onSave();
@@ -66,14 +49,6 @@ const SiteForm: React.FC<SiteFormProps> = ({ initial, onSave, onCancel }) => {
           placeholder="e.g. Clinic Alpha"
           className="w-full max-w-md px-3 py-2 border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent"
         />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-hv-charcoal mb-2">Location</label>
-        <p className="text-xs text-hv-sage mb-3">
-          Place a pin for a single point, draw a boundary to mark a service area, or both.
-        </p>
-        <MapPicker value={mapVal} onChange={setMapVal} />
       </div>
 
       {error && <p className="text-hv-crisis text-sm">{error}</p>}
@@ -185,9 +160,6 @@ export const AdminSitesPage: React.FC = () => {
                   <th className="px-6 py-3 text-left text-xs font-medium text-hv-sage uppercase tracking-wider">
                     {t('common.col_name')}
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-hv-sage uppercase tracking-wider">
-                    {t('common.col_location')}
-                  </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-hv-sage uppercase tracking-wider">
                     {t('common.col_actions')}
                   </th>
@@ -197,21 +169,6 @@ export const AdminSitesPage: React.FC = () => {
                 {sites.map((site) => (
                   <tr key={site.id} className="hover:bg-hv-page">
                     <td className="px-6 py-4 font-medium text-hv-charcoal">{site.title}</td>
-                    <td className="px-6 py-4 text-sm text-hv-sage">
-                      {site.lat != null && site.lng != null ? (
-                        <span className="inline-flex items-center gap-1">
-                          <span>📍</span>
-                          {site.lat.toFixed(4)}, {site.lng.toFixed(4)}
-                          {site.boundary && site.boundary.length >= 3 && (
-                            <span className="ml-2">🔷 {site.boundary.length} pt boundary</span>
-                          )}
-                        </span>
-                      ) : site.boundary && site.boundary.length >= 3 ? (
-                        <span>🔷 {site.boundary.length} pt boundary</span>
-                      ) : (
-                        <span className="text-hv-border">—</span>
-                      )}
-                    </td>
                     <td className="px-6 py-4 text-right text-sm space-x-3">
                       <button
                         onClick={() => {
@@ -247,8 +204,7 @@ export const AdminSitesPage: React.FC = () => {
                 <span className="font-medium text-hv-charcoal">
                   &ldquo;{deleteTarget?.title}&rdquo;
                 </span>
-                ? Its pin and boundary will be removed from the map and it will no longer be
-                selectable for families.
+                ? It will no longer be selectable for families.
               </p>
               {deleteMut.error && (
                 <p className="mt-2 text-hv-crisis">

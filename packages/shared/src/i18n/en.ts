@@ -440,7 +440,6 @@ export const en = {
   'common.col_created': 'Created',
   'common.col_actions': 'Actions',
   'common.col_name': 'Name',
-  'common.col_location': 'Location',
   'common.col_title': 'Title',
   'common.col_updated': 'Updated',
   'common.first_name': 'First Name',

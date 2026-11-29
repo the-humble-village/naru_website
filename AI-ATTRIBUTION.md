@@ -125,3 +125,28 @@ Task: Bumped turbo from 2.11.10 to 2.11.13 to pick up the latest patch release.
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Added Biome so `pnpm format` formats code, sorts imports and deletes unused imports, and CI checks it, because the repo had no formatter or linter and unused imports were never removed. Ran it once over the codebase, which removed 58 unused imports.
+
+## 2026-11-28: apps/web/package.json, pnpm-lock.yaml, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded react, react-dom and their types from 18 to 19 together, plus react-leaflet 4 to 5, because Dependabot split the React upgrade into two PRs that each failed on their own and react-leaflet 4 only supports React 18.
+
+## 2026-11-28: apps/backend/package.json, apps/web/package.json, packages/shared/package.json, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Applied Dependabot's 15 minor and patch updates from #157, which conflicted with dev, and restored the ^ ranges on the React packages that the React 19 upgrade had pinned exactly.
+
+## 2026-11-28: apps/web/package.json, pnpm-lock.yaml, apps/web/src/components/Tabs.tsx, apps/web/src/pages/events/EventsPage.tsx, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded jsdom from 26 to 31 and put real spaces in the tab label/count and the sr-only agenda dates, because jsdom 31 treats spans as inline and exposed that their accessible names ran together ("Exited3", "13/10/2026.1 linked visit").
+
+## 2026-11-28: apps/web/src/components/MapPicker.tsx (deleted), apps/web/src/components/index.ts, apps/web/src/pages/admin/AdminSitesPage.tsx, apps/web/tests/pages/admin/AdminSitesPage.test.tsx, apps/web/package.json, pnpm-lock.yaml, packages/shared/src/schemas/lookups.ts, packages/shared/src/i18n/en.ts, packages/shared/src/i18n/es.ts, apps/backend/prisma/schema.prisma, apps/backend/prisma/migrations/20261129014304_remove_site_location/migration.sql (new file), apps/backend/src/services/site.service.ts, apps/backend/tests/routes/sites.test.ts, apps/backend/scripts/seed-dev-data.ts, docs/ARCHITECTURE.md, docs/WEB_DESIGN_V2.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Removed the site map picker and site location (lat, lng, boundary) end to end, including the leaflet packages and a migration dropping the three columns, because nothing outside the sites admin screen used the location and the user chose to drop it.
+
+## 2026-11-28: apps/web/package.json, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded @vitejs/plugin-react from 4 to 6, because version 4 only supports Vite up to 7 and caused deprecation and "Invalid input options" warnings under Vite 8.

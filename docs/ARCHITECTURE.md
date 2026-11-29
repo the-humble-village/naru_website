@@ -291,9 +291,6 @@ erDiagram
     Site {
         string id
         string title
-        float lat
-        float lng
-        json boundary
         datetime createdAt
         datetime updatedAt
         datetime deletedAt

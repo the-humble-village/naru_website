@@ -1,5 +1,5 @@
+import { PersonCreate, PersonRead, PersonUpdate } from '@naru/shared';
 import { apiClient } from './client';
-import { PersonRead, PersonCreate, PersonUpdate } from '@naru/shared';
 
 export interface ListPeopleParams {
   communityId?: number;

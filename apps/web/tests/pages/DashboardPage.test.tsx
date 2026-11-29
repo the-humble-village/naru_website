@@ -1,15 +1,5 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { DashboardPage } from '@/pages/DashboardPage';
-import { dashboardApi } from '@/api/dashboard';
-import { enrollmentsApi } from '@/api/enrollments';
-import { programsApi } from '@/api/programs';
-import { visitsApi } from '@/api/visits';
-import { reportsApi } from '@/api/reports';
+
 import type {
   DashboardResponse,
   EnrollmentListItem,
@@ -17,6 +7,16 @@ import type {
   ReportResponse,
   VisitListItem,
 } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { dashboardApi } from '@/api/dashboard';
+import { enrollmentsApi } from '@/api/enrollments';
+import { programsApi } from '@/api/programs';
+import { reportsApi } from '@/api/reports';
+import { visitsApi } from '@/api/visits';
+import { DashboardPage } from '@/pages/DashboardPage';
 
 vi.mock('@/api/dashboard', () => ({
   dashboardApi: {
@@ -265,7 +265,7 @@ const renderPage = () => {
       <MemoryRouter>
         <DashboardPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -293,7 +293,7 @@ describe('DashboardPage', () => {
       limit: 100,
     });
     vi.mocked(reportsApi.fetchReport).mockImplementation(async (slug) =>
-      slug === 'newcomers' ? newcomersReport : graduationsReport
+      slug === 'newcomers' ? newcomersReport : graduationsReport,
     );
   });
 

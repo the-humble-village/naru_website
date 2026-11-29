@@ -1,14 +1,14 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import EnrollPage from '@/pages/enrollments/EnrollPage';
-import { programsApi } from '@/api/programs';
-import { enrollmentsApi, listEnrollments } from '@/api/enrollments';
-import { childrenApi } from '@/api/children';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
+import { childrenApi } from '@/api/children';
+import { enrollmentsApi, listEnrollments } from '@/api/enrollments';
+import { programsApi } from '@/api/programs';
+import EnrollPage from '@/pages/enrollments/EnrollPage';
 import { useAuthStore } from '@/store/auth';
 
 vi.mock('@/api/programs', () => ({
@@ -113,7 +113,7 @@ const renderPage = (entry: string) => {
           <Route path="/enrollments/:id" element={<div>enrollment-detail-route</div>} />
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -121,7 +121,15 @@ describe('EnrollPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseAuthStore.mockReturnValue({
-      user: { id: 1, login: 'u', email: null, firstName: 'A', lastName: 'B', role: 'CASEWORKER', lang: 'en' },
+      user: {
+        id: 1,
+        login: 'u',
+        email: null,
+        firstName: 'A',
+        lastName: 'B',
+        role: 'CASEWORKER',
+        lang: 'en',
+      },
       lang: 'en',
     });
     mockFetchProgram.mockResolvedValue(nutritionProgram);

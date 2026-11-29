@@ -1,12 +1,13 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { ZScoreRequestSchema, type ZScoreResponse } from '@naru/shared';
 import {
   ageInDays,
-  weightForAge,
   armCircumferenceForAge,
-  classifyZScore
+  classifyZScore,
+  weightForAge,
+  ZScoreRequestSchema,
+  type ZScoreResponse,
 } from '@naru/shared';
+import { Hono } from 'hono';
 import { auth } from '../middleware/auth.js';
 
 const app = new Hono();
@@ -49,7 +50,8 @@ app.post('/zscore', auth, zValidator('json', ZScoreRequestSchema), async (c) => 
     },
     armCircumferenceForAge: {
       value: armCircumferenceZScore,
-      classification: armCircumferenceZScore !== null ? classifyZScore(armCircumferenceZScore) : null,
+      classification:
+        armCircumferenceZScore !== null ? classifyZScore(armCircumferenceZScore) : null,
     },
   };
 

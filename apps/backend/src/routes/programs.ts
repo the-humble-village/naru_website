@@ -1,13 +1,13 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
   ProgramCreateSchema,
-  ProgramUpdateSchema,
   ProgramKindEnum,
-  type UserRead,
+  ProgramUpdateSchema,
   type TokenPayload,
+  type UserRead,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireAdmin } from '../middleware/role.js';
 import * as programService from '../services/program.service.js';
@@ -79,7 +79,7 @@ app.put(
 
     const program = await programService.updateProgram(id, data);
     return c.json(program);
-  }
+  },
 );
 
 /**

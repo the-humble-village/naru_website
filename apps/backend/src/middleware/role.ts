@@ -1,6 +1,6 @@
+import { type Role, type UserRead } from '@naru/shared';
 import { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { type Role, type UserRead } from '@naru/shared';
 
 /**
  * Role hierarchy for permission checks
@@ -33,7 +33,7 @@ export function requireRole(requiredRole: Role) {
 
     if (!user) {
       throw new HTTPException(401, {
-        message: 'Authentication required. Make sure to use auth middleware before requireRole.'
+        message: 'Authentication required. Make sure to use auth middleware before requireRole.',
       });
     }
 
@@ -42,7 +42,7 @@ export function requireRole(requiredRole: Role) {
 
     if (userRoleLevel < requiredRoleLevel) {
       throw new HTTPException(403, {
-        message: `Access denied. Required role: ${requiredRole} or higher. Your role: ${user.role}`
+        message: `Access denied. Required role: ${requiredRole} or higher. Your role: ${user.role}`,
       });
     }
 

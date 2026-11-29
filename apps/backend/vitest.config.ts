@@ -1,6 +1,6 @@
-import { defineConfig } from 'vitest/config'
-import { resolve } from 'path'
-import { resolveTestDatabaseUrl } from './tests/assert-test-database'
+import { resolve } from 'path';
+import { defineConfig } from 'vitest/config';
+import { resolveTestDatabaseUrl } from './tests/assert-test-database';
 
 export default defineConfig({
   test: {
@@ -17,7 +17,7 @@ export default defineConfig({
     },
     testTimeout: 30000,
     hookTimeout: 10000,
-    pool: 'forks',  // Use forks instead of threads to avoid shared state
+    pool: 'forks', // Use forks instead of threads to avoid shared state
     // Every test file TRUNCATEs the same database, so files running in parallel deadlock.
     fileParallelism: false,
   },
@@ -26,4 +26,4 @@ export default defineConfig({
       '@': resolve(__dirname, './src'),
     },
   },
-})
+});

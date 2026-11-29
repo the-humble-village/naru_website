@@ -1,23 +1,23 @@
+import type { EnrollmentListItem, VisitListItem } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { EnrollmentListItem, VisitListItem } from '@naru/shared';
-import { fetchChild, updateChild, deleteChild } from '../../api/children';
-import { fetchMother, listMothers } from '../../api/mothers';
-import { fetchFamily } from '../../api/families';
-import { listEnrollments } from '../../api/enrollments';
-import { listVisits } from '../../api/visits';
-import { listPrograms } from '../../api/programs';
 import { fetchCommunities, fetchSites } from '../../api/admin';
+import { deleteChild, fetchChild, updateChild } from '../../api/children';
+import { listEnrollments } from '../../api/enrollments';
+import { fetchFamily } from '../../api/families';
+import { fetchMother, listMothers } from '../../api/mothers';
+import { listPrograms } from '../../api/programs';
+import { listVisits } from '../../api/visits';
 import {
   ConfirmDialog,
   EmptyState,
   EnrollmentCard,
+  formatSubjectAge,
   LoadingState,
   PageHeader,
   RoleGate,
   ZScoreBadge,
-  formatSubjectAge,
 } from '../../components';
 import { useTranslation } from '../../hooks';
 
@@ -26,8 +26,7 @@ const FIELD =
   'w-full px-3 py-2 bg-white border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent';
 const SELECT =
   'w-full sm:w-auto px-3 py-2 bg-white border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent';
-const ACTION =
-  'bg-hv-green text-white px-4 py-2 rounded hover:bg-hv-green-hover transition-colors';
+const ACTION = 'bg-hv-green text-white px-4 py-2 rounded hover:bg-hv-green-hover transition-colors';
 const DANGER = 'bg-hv-crisis text-white px-4 py-2 rounded hover:bg-red-700 transition-colors';
 
 const byActiveThenDate = (a: EnrollmentListItem, b: EnrollmentListItem): number => {
@@ -77,7 +76,13 @@ const Sparkline: React.FC<{ points: TrendPoint[]; label: string }> = ({ points, 
         points={coords.map((coord) => `${coord.x},${coord.y}`).join(' ')}
       />
       {coords.map((coord, index) => (
-        <circle key={points[index]?.date ?? index} cx={coord.x} cy={coord.y} r={2.5} fill="#637dff" />
+        <circle
+          key={points[index]?.date ?? index}
+          cx={coord.x}
+          cy={coord.y}
+          r={2.5}
+          fill="#637dff"
+        />
       ))}
     </svg>
   );
@@ -238,7 +243,7 @@ export const ChildDetailPage: React.FC = () => {
 
   const enrollments = useMemo(
     () => [...(enrollmentsQuery.data?.items ?? [])].sort(byActiveThenDate),
-    [enrollmentsQuery.data]
+    [enrollmentsQuery.data],
   );
 
   const remove = useMutation({
@@ -266,7 +271,7 @@ export const ChildDetailPage: React.FC = () => {
   const community = communitiesQuery.data?.find((item) => item.id === child.communityId) ?? null;
   const site = sitesQuery.data?.find((item) => item.id === community?.siteId) ?? null;
   const enrollPrograms = (programsQuery.data?.items ?? []).filter(
-    (program) => program.subjectType === 'CHILD'
+    (program) => program.subjectType === 'CHILD',
   );
   const age = formatSubjectAge(child.birthDate);
 

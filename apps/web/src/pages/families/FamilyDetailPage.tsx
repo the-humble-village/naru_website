@@ -1,29 +1,28 @@
+import type { EnrollmentListItem } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { EnrollmentListItem } from '@naru/shared';
-import { fetchFamily, deleteFamily } from '../../api/families';
-import { listMothers } from '../../api/mothers';
+import { fetchCommunities, fetchSites } from '../../api/admin';
 import { listChildren } from '../../api/children';
 import { listEnrollments } from '../../api/enrollments';
+import { deleteFamily, fetchFamily } from '../../api/families';
+import { listMothers } from '../../api/mothers';
 import { listPrograms } from '../../api/programs';
-import { fetchCommunities, fetchSites } from '../../api/admin';
 import {
   ConfirmDialog,
   EmptyState,
   EnrollmentCard,
+  formatSubjectAge,
   LoadingState,
   PageHeader,
   RoleGate,
-  formatSubjectAge,
 } from '../../components';
 import { useTranslation } from '../../hooks';
 
 const CARD = 'bg-white p-4 sm:p-6 rounded-lg border border-hv-border shadow-sm';
 const SELECT =
   'w-full sm:w-auto px-3 py-2 bg-white border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent';
-const ACTION =
-  'bg-hv-green text-white px-4 py-2 rounded hover:bg-hv-green-hover transition-colors';
+const ACTION = 'bg-hv-green text-white px-4 py-2 rounded hover:bg-hv-green-hover transition-colors';
 const DANGER = 'bg-hv-crisis text-white px-4 py-2 rounded hover:bg-red-700 transition-colors';
 
 const byActiveThenDate = (a: EnrollmentListItem, b: EnrollmentListItem): number => {
@@ -91,7 +90,7 @@ export const FamilyDetailPage: React.FC = () => {
 
   const enrollments = useMemo(
     () => [...(enrollmentsQuery.data?.items ?? [])].sort(byActiveThenDate),
-    [enrollmentsQuery.data]
+    [enrollmentsQuery.data],
   );
 
   const remove = useMutation({
@@ -124,7 +123,7 @@ export const FamilyDetailPage: React.FC = () => {
   const children = childrenQuery.data?.items ?? [];
   const memberCount = mothers.length + children.length;
   const enrollPrograms = (programsQuery.data?.items ?? []).filter(
-    (program) => program.subjectType === 'FAMILY'
+    (program) => program.subjectType === 'FAMILY',
   );
 
   return (

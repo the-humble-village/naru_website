@@ -1,24 +1,24 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
-import { z } from 'zod';
-import { usersApi } from '../../api/users';
 import {
-  UserRead,
-  UserCreate,
-  UserUpdate,
-  UserCreateSchema,
-  UserPasswordResetSchema,
   Role,
   type TranslationKey,
+  UserCreate,
+  UserCreateSchema,
+  UserPasswordResetSchema,
+  UserRead,
+  UserUpdate,
 } from '@naru/shared';
-import { parseZodErrors } from '../../hooks/useFieldErrors';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { z } from 'zod';
+import { usersApi } from '../../api/users';
 import { RoleGate } from '../../components/RoleGate';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { NameInput } from '../../components/ui/NameInput';
-import { useAuthStore } from '../../store/auth';
 import { useTranslation } from '../../hooks';
+import { parseZodErrors } from '../../hooks/useFieldErrors';
+import { useAuthStore } from '../../store/auth';
 import { formatDate } from '../../utils/datetime';
 
 interface UserFormData {
@@ -157,7 +157,11 @@ export const AdminUsersPage: React.FC = () => {
   const queryClient = useQueryClient();
 
   // Fetch users
-  const { data: users = [], isLoading, error } = useQuery({
+  const {
+    data: users = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['users'],
     queryFn: usersApi.fetchUsers,
   });
@@ -172,8 +176,7 @@ export const AdminUsersPage: React.FC = () => {
 
   // Update user mutation
   const updateUserMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: UserUpdate }) =>
-      usersApi.updateUser(id, data),
+    mutationFn: ({ id, data }: { id: number; data: UserUpdate }) => usersApi.updateUser(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
     },
@@ -454,9 +457,12 @@ export const AdminUsersPage: React.FC = () => {
 
   const getRoleDisplayName = (role: Role) => {
     switch (role) {
-      case 'ADMIN': return t('role.admin');
-      case 'SUPERVISOR': return t('role.supervisor');
-      case 'CASEWORKER': return t('role.caseworker');
+      case 'ADMIN':
+        return t('role.admin');
+      case 'SUPERVISOR':
+        return t('role.supervisor');
+      case 'CASEWORKER':
+        return t('role.caseworker');
     }
   };
 
@@ -511,7 +517,8 @@ export const AdminUsersPage: React.FC = () => {
   };
 
   // Mirrors the server guard: an admin may not demote themselves out of ADMIN.
-  const roleLocked = editingUser !== null && isCurrentUser(editingUser) && editingUser.role === 'ADMIN';
+  const roleLocked =
+    editingUser !== null && isCurrentUser(editingUser) && editingUser.role === 'ADMIN';
   const selfRoleTitle = 'You cannot change your own admin role. Ask another admin to do it.';
   const selfDeleteTitle = 'You cannot delete your own account';
 
@@ -522,11 +529,10 @@ export const AdminUsersPage: React.FC = () => {
     return (
       <div>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
-          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">{t('common.user_management')}</h1>
-          <Link
-            to="/admin"
-            className="text-hv-terracotta hover:underline transition-colors"
-          >
+          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">
+            {t('common.user_management')}
+          </h1>
+          <Link to="/admin" className="text-hv-terracotta hover:underline transition-colors">
             ← {t('common.back_to_admin')}
           </Link>
         </div>
@@ -541,11 +547,10 @@ export const AdminUsersPage: React.FC = () => {
     return (
       <div>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
-          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">{t('common.user_management')}</h1>
-          <Link
-            to="/admin"
-            className="text-hv-terracotta hover:underline transition-colors"
-          >
+          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">
+            {t('common.user_management')}
+          </h1>
+          <Link to="/admin" className="text-hv-terracotta hover:underline transition-colors">
             ← {t('common.back_to_admin')}
           </Link>
         </div>
@@ -560,18 +565,19 @@ export const AdminUsersPage: React.FC = () => {
     <RoleGate requiredRole="ADMIN">
       <div>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
-          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">{t('common.user_management')}</h1>
-          <Link
-            to="/admin"
-            className="text-hv-terracotta hover:underline transition-colors"
-          >
+          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">
+            {t('common.user_management')}
+          </h1>
+          <Link to="/admin" className="text-hv-terracotta hover:underline transition-colors">
             ← {t('common.back_to_admin')}
           </Link>
         </div>
 
         <div className="bg-white rounded-xl border border-hv-border">
           <div className="flex justify-between items-center p-6 border-b border-hv-border">
-            <h2 className="text-lg font-serif font-semibold text-hv-charcoal">{t('admin.users')} ({users.length})</h2>
+            <h2 className="text-lg font-serif font-semibold text-hv-charcoal">
+              {t('admin.users')} ({users.length})
+            </h2>
             <button
               onClick={() => setShowCreateForm(true)}
               className="bg-hv-terracotta text-white px-4 py-2 rounded-md hover:bg-hv-terracotta-hover transition-colors"
@@ -589,7 +595,10 @@ export const AdminUsersPage: React.FC = () => {
               <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="user-login" className="block text-sm font-medium text-hv-charcoal mb-1">
+                    <label
+                      htmlFor="user-login"
+                      className="block text-sm font-medium text-hv-charcoal mb-1"
+                    >
                       {t('common.col_login')} <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -617,7 +626,10 @@ export const AdminUsersPage: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <label htmlFor="user-email" className="block text-sm font-medium text-hv-charcoal mb-1">
+                    <label
+                      htmlFor="user-email"
+                      className="block text-sm font-medium text-hv-charcoal mb-1"
+                    >
                       {t('common.col_email')}
                       {requiredMark('email')}
                     </label>
@@ -633,7 +645,10 @@ export const AdminUsersPage: React.FC = () => {
                     {renderFieldError('email')}
                   </div>
                   <div>
-                    <label htmlFor="user-firstName" className="block text-sm font-medium text-hv-charcoal mb-1">
+                    <label
+                      htmlFor="user-firstName"
+                      className="block text-sm font-medium text-hv-charcoal mb-1"
+                    >
                       {t('common.first_name')}
                       {requiredMark('firstName')}
                     </label>
@@ -647,7 +662,10 @@ export const AdminUsersPage: React.FC = () => {
                     {renderFieldError('firstName')}
                   </div>
                   <div>
-                    <label htmlFor="user-lastName" className="block text-sm font-medium text-hv-charcoal mb-1">
+                    <label
+                      htmlFor="user-lastName"
+                      className="block text-sm font-medium text-hv-charcoal mb-1"
+                    >
                       {t('common.last_name')}
                       {requiredMark('lastName')}
                     </label>
@@ -661,8 +679,17 @@ export const AdminUsersPage: React.FC = () => {
                     {renderFieldError('lastName')}
                   </div>
                   <div>
-                    <label htmlFor="user-password" className="block text-sm font-medium text-hv-charcoal mb-1">
-                      {editingUser ? t('common.new_password') : <>{t('common.password')} <span className="text-red-500">*</span></>}
+                    <label
+                      htmlFor="user-password"
+                      className="block text-sm font-medium text-hv-charcoal mb-1"
+                    >
+                      {editingUser ? (
+                        t('common.new_password')
+                      ) : (
+                        <>
+                          {t('common.password')} <span className="text-red-500">*</span>
+                        </>
+                      )}
                     </label>
                     <input
                       id="user-password"
@@ -678,7 +705,11 @@ export const AdminUsersPage: React.FC = () => {
                       required={!editingUser}
                       minLength={12}
                       autoComplete="new-password"
-                      placeholder={editingUser ? t('admin.placeholder_password_keep') : t('admin.placeholder_password')}
+                      placeholder={
+                        editingUser
+                          ? t('admin.placeholder_password_keep')
+                          : t('admin.placeholder_password')
+                      }
                     />
                     {passwordError && (
                       <p id="user-password-error" className="text-red-500 text-sm mt-1">
@@ -694,14 +725,25 @@ export const AdminUsersPage: React.FC = () => {
                     </p>
                   </div>
                   <div>
-                    <label htmlFor="user-confirmPassword" className="block text-sm font-medium text-hv-charcoal mb-1">
-                      {editingUser ? t('common.confirm_new_password') : <>{t('common.confirm_password')} <span className="text-red-500">*</span></>}
+                    <label
+                      htmlFor="user-confirmPassword"
+                      className="block text-sm font-medium text-hv-charcoal mb-1"
+                    >
+                      {editingUser ? (
+                        t('common.confirm_new_password')
+                      ) : (
+                        <>
+                          {t('common.confirm_password')} <span className="text-red-500">*</span>
+                        </>
+                      )}
                     </label>
                     <input
                       id="user-confirmPassword"
                       type="password"
                       value={formData.confirmPassword}
-                      onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, confirmPassword: e.target.value })
+                      }
                       onBlur={() => setConfirmTouched(true)}
                       className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent ${
                         confirmError ? 'border-red-500' : 'border-hv-border-input'
@@ -718,7 +760,10 @@ export const AdminUsersPage: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <label htmlFor="user-role" className="block text-sm font-medium text-hv-charcoal mb-1">
+                    <label
+                      htmlFor="user-role"
+                      className="block text-sm font-medium text-hv-charcoal mb-1"
+                    >
                       {t('common.col_role')}
                     </label>
                     <select
@@ -733,12 +778,13 @@ export const AdminUsersPage: React.FC = () => {
                       <option value="SUPERVISOR">{t('role.supervisor')}</option>
                       <option value="ADMIN">{t('role.admin')}</option>
                     </select>
-                    {roleLocked && (
-                      <p className="text-xs text-hv-gray mt-1">{selfRoleTitle}</p>
-                    )}
+                    {roleLocked && <p className="text-xs text-hv-gray mt-1">{selfRoleTitle}</p>}
                   </div>
                   <div>
-                    <label htmlFor="user-language" className="block text-sm font-medium text-hv-charcoal mb-1">
+                    <label
+                      htmlFor="user-language"
+                      className="block text-sm font-medium text-hv-charcoal mb-1"
+                    >
                       {t('admin.language')}
                     </label>
                     <select
@@ -813,7 +859,9 @@ export const AdminUsersPage: React.FC = () => {
                       <div className="font-medium text-hv-charcoal">
                         {formatUserName(user)}
                         {isCurrentUser(user) && (
-                          <span className="ml-2 text-xs font-normal text-hv-gray">({t('common.you')})</span>
+                          <span className="ml-2 text-xs font-normal text-hv-gray">
+                            ({t('common.you')})
+                          </span>
                         )}
                       </div>
                     </td>
@@ -821,13 +869,15 @@ export const AdminUsersPage: React.FC = () => {
                       {user.email || '—'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        user.role === 'ADMIN'
-                          ? 'bg-red-100 text-red-800'
-                          : user.role === 'SUPERVISOR'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-green-100 text-green-800'
-                      }`}>
+                      <span
+                        className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                          user.role === 'ADMIN'
+                            ? 'bg-red-100 text-red-800'
+                            : user.role === 'SUPERVISOR'
+                              ? 'bg-yellow-100 text-yellow-800'
+                              : 'bg-green-100 text-green-800'
+                        }`}
+                      >
                         {getRoleDisplayName(user.role)}
                       </span>
                     </td>
@@ -847,7 +897,9 @@ export const AdminUsersPage: React.FC = () => {
                       <button
                         onClick={() => requestDelete(user)}
                         disabled={isCurrentUser(user) || deleteUserMutation.isPending}
-                        title={isCurrentUser(user) ? selfDeleteTitle : `Delete ${formatUserName(user)}`}
+                        title={
+                          isCurrentUser(user) ? selfDeleteTitle : `Delete ${formatUserName(user)}`
+                        }
                         className="text-hv-crisis hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline transition-colors"
                       >
                         {t('common.delete')}
@@ -878,9 +930,7 @@ export const AdminUsersPage: React.FC = () => {
                   Delete <strong>{formatUserName(deleteTarget)}</strong> ({deleteTarget.login})?
                   They will immediately lose access and will no longer be able to sign in.
                 </p>
-                {deleteError && (
-                  <p className="text-hv-crisis font-medium">{deleteError}</p>
-                )}
+                {deleteError && <p className="text-hv-crisis font-medium">{deleteError}</p>}
               </div>
             }
             warning={

@@ -1,5 +1,5 @@
+import { type TokenPayload, type UserRead } from '@naru/shared';
 import { Hono } from 'hono';
-import { type UserRead, type TokenPayload } from '@naru/shared';
 import { auth } from '../middleware/auth.js';
 import * as dashboardService from '../services/dashboard.service.js';
 

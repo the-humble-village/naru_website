@@ -1,18 +1,18 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+
 import type { EnrollmentListItem } from '@naru/shared';
-import FamilyDetailPage from '@/pages/families/FamilyDetailPage';
-import { fetchFamily, deleteFamily } from '@/api/families';
-import { listMothers } from '@/api/mothers';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchCommunities, fetchSites } from '@/api/admin';
 import { listChildren } from '@/api/children';
 import { listEnrollments } from '@/api/enrollments';
+import { deleteFamily, fetchFamily } from '@/api/families';
+import { listMothers } from '@/api/mothers';
 import { listPrograms } from '@/api/programs';
-import { fetchCommunities, fetchSites } from '@/api/admin';
 import { listVisits } from '@/api/visits';
+import FamilyDetailPage from '@/pages/families/FamilyDetailPage';
 
 vi.mock('@/api/families', () => ({ fetchFamily: vi.fn(), deleteFamily: vi.fn() }));
 vi.mock('@/api/mothers', () => ({ listMothers: vi.fn() }));
@@ -98,7 +98,7 @@ const renderPage = () => {
       <MemoryRouter>
         <FamilyDetailPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -213,7 +213,7 @@ describe('FamilyDetailPage', () => {
     renderPage();
 
     await waitFor(() =>
-      expect(screen.getByText(/Xela \(.*: Quetzaltenango\)/)).toBeInTheDocument()
+      expect(screen.getByText(/Xela \(.*: Quetzaltenango\)/)).toBeInTheDocument(),
     );
   });
 
@@ -239,11 +239,11 @@ describe('FamilyDetailPage', () => {
 
     expect(await screen.findByRole('link', { name: /María López/ })).toHaveAttribute(
       'href',
-      '/mothers/5'
+      '/mothers/5',
     );
     expect(await screen.findByRole('link', { name: /José Ramírez/ })).toHaveAttribute(
       'href',
-      '/children/21'
+      '/children/21',
     );
     expect(listMothers).toHaveBeenCalledWith({ familyId: 1 });
     expect(listChildren).toHaveBeenCalledWith({ familyId: 1 });
@@ -255,7 +255,9 @@ describe('FamilyDetailPage', () => {
 
     renderPage();
 
-    await waitFor(() => expect(screen.getByText('No members are linked to this family yet.')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('No members are linked to this family yet.')).toBeInTheDocument(),
+    );
   });
 
   it('renders the PAF enrollment card with its own visit action', async () => {
@@ -263,11 +265,11 @@ describe('FamilyDetailPage', () => {
 
     expect(await screen.findByRole('link', { name: /PAF/ })).toHaveAttribute(
       'href',
-      '/enrollments/33'
+      '/enrollments/33',
     );
     expect(screen.getByRole('link', { name: /Add visit/ })).toHaveAttribute(
       'href',
-      '/enrollments/33/visits/new'
+      '/enrollments/33/visits/new',
     );
     expect(listEnrollments).toHaveBeenCalledWith({ familyId: 1, limit: 100 });
   });
@@ -277,7 +279,7 @@ describe('FamilyDetailPage', () => {
 
     const picker = await screen.findByRole('combobox');
     await waitFor(() =>
-      expect(within(picker).getByRole('option', { name: 'PAF' })).toBeInTheDocument()
+      expect(within(picker).getByRole('option', { name: 'PAF' })).toBeInTheDocument(),
     );
 
     fireEvent.change(picker, { target: { value: '6' } });

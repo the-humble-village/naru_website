@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'crypto';
-import { promises as fs, existsSync } from 'fs';
+import { existsSync, promises as fs } from 'fs';
 import path from 'path';
 import { appConfig } from '../config.js';
 import type { StorageDriver } from './types.js';
@@ -10,7 +10,7 @@ const DOWNLOAD_TTL_MS = 60 * 60 * 1000; // 1 hour
 /** Base directory on disk where uploaded files live (gitignored). */
 export const LOCAL_STORAGE_DIR = path.resolve(
   process.cwd(),
-  process.env.LOCAL_STORAGE_DIR || 'uploads'
+  process.env.LOCAL_STORAGE_DIR || 'uploads',
 );
 
 type Op = 'put' | 'get';

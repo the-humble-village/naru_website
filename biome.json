@@ -7,7 +7,15 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/pnpm-lock.yaml", "!**/dist", "!**/coverage"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/coverage",
+      "!**/*.md",
+      "!**/*.yml",
+      "!**/*.yaml",
+      "!packages/shared/src/health/who-data.ts"
+    ]
   },
   "formatter": {
     "enabled": true,

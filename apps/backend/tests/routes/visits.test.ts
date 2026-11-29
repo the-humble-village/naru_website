@@ -1,22 +1,30 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import type { Child, Enrollment, Program, Question, Resource, Training, User } from '@prisma/client';
+import type {
+  Child,
+  Enrollment,
+  Program,
+  Question,
+  Resource,
+  Training,
+  User,
+} from '@prisma/client';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
 import visitsRoutes from '@/routes/visits';
+import { mountRoutes, tokenFor } from '../http';
 import {
-  testDb,
-  createTestUser,
+  createTestChild,
+  createTestCommunity,
+  createTestEnrollment,
   createTestFamily,
   createTestMother,
   createTestPerson,
-  createTestChild,
-  createTestCommunity,
   createTestProgram,
-  createTestEnrollment,
-  createTestVisit,
   createTestTraining,
+  createTestUser,
+  createTestVisit,
+  testDb,
 } from '../setup';
-import { mountRoutes, tokenFor } from '../http';
 
 const client = mountRoutes('/visits', visitsRoutes);
 
@@ -38,7 +46,11 @@ describe('Visits Routes', () => {
 
   beforeEach(async () => {
     caseworker = await createTestUser({ login: 'cw', email: 'cw@example.com', role: 'CASEWORKER' });
-    const supervisor = await createTestUser({ login: 'sv', email: 'sv@example.com', role: 'SUPERVISOR' });
+    const supervisor = await createTestUser({
+      login: 'sv',
+      email: 'sv@example.com',
+      role: 'SUPERVISOR',
+    });
 
     caseworkerToken = tokenFor(caseworker);
     supervisorToken = tokenFor(supervisor);
@@ -118,7 +130,11 @@ describe('Visits Routes', () => {
     });
 
     it('rejects a visit dated before admission', async () => {
-      const res = await client.post('/visits', newVisit({ visitDate: '2025-12-01' }), caseworkerToken);
+      const res = await client.post(
+        '/visits',
+        newVisit({ visitDate: '2025-12-01' }),
+        caseworkerToken,
+      );
       expect(res.status).toBe(400);
       expect((await res.json()).error).toMatch(/earlier than the admission date/i);
     });
@@ -142,7 +158,7 @@ describe('Visits Routes', () => {
           enrollmentId: motherEnrollment.id,
           pregnancyDetail: { weight: 64.1, gestationMonths: 7, examinationTypeId: examType.id },
         }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -154,7 +170,7 @@ describe('Visits Routes', () => {
       const res = await client.post(
         '/visits',
         newVisit({ enrollmentId: motherEnrollment.id, nutritionDetail: { weight: 6 } }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -165,7 +181,7 @@ describe('Visits Routes', () => {
       const res = await client.post(
         '/visits',
         newVisit({ enrollmentId: familyEnrollment.id, nutritionDetail: { weight: 6 } }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -176,7 +192,7 @@ describe('Visits Routes', () => {
       const res = await client.post(
         '/visits',
         newVisit({ enrollmentId: familyEnrollment.id }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -192,7 +208,7 @@ describe('Visits Routes', () => {
           enrollmentId: motherEnrollment.id,
           pregnancyDetail: { examinationTypeId: 999999 },
         }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(404);
@@ -204,7 +220,7 @@ describe('Visits Routes', () => {
       const res = await client.post(
         '/visits',
         newVisit({ nutritionDetail: { weight: 6.0, height: 700, armCircumference: 110 } }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -221,7 +237,7 @@ describe('Visits Routes', () => {
       const res = await client.post(
         '/visits',
         newVisit({ nutritionDetail: { armCircumference: 110 } }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       // 110 mm is 11.0 cm — severe acute malnutrition. Passing 110 straight into
@@ -235,7 +251,7 @@ describe('Visits Routes', () => {
       const res = await client.post(
         '/visits',
         newVisit({ nutritionDetail: { weight: 6.0, armCircumference: 150 } }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       const { nutritionDetail } = await res.json();
@@ -248,7 +264,7 @@ describe('Visits Routes', () => {
       const res = await client.post(
         '/visits',
         newVisit({ nutritionDetail: { weight: 6.0 } }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       const { nutritionDetail } = await res.json();
@@ -260,7 +276,7 @@ describe('Visits Routes', () => {
       const res = await client.post(
         '/visits',
         newVisit({ nutritionDetail: { weight: 14.0 } }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       const { nutritionDetail } = await res.json();
@@ -272,7 +288,7 @@ describe('Visits Routes', () => {
       const res = await client.post(
         '/visits',
         newVisit({ nutritionDetail: { weight: null } }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       const { nutritionDetail } = await res.json();
@@ -287,7 +303,9 @@ describe('Visits Routes', () => {
     let question: Question;
 
     beforeEach(async () => {
-      incaparina = await testDb.resource.create({ data: { title: 'Incaparina', defaultUnit: 'bag' } });
+      incaparina = await testDb.resource.create({
+        data: { title: 'Incaparina', defaultUnit: 'bag' },
+      });
       milk = await testDb.resource.create({ data: { title: 'Milk', defaultUnit: 'litre' } });
       handwashing = await createTestTraining('Handwashing');
       question = await testDb.question.create({
@@ -306,14 +324,18 @@ describe('Visits Routes', () => {
           trainingIds: [handwashing.id],
           answers: [{ questionId: question.id, valueBool: false }],
         }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
       const body = await res.json();
 
       expect(body.resources).toHaveLength(2);
-      expect(body.resources).toContainEqual({ resourceId: incaparina.id, quantity: 2, unit: 'bag' });
+      expect(body.resources).toContainEqual({
+        resourceId: incaparina.id,
+        quantity: 2,
+        unit: 'bag',
+      });
       expect(body.resources).toContainEqual({ resourceId: milk.id, quantity: 1.5, unit: 'litre' });
       expect(body.trainingIds).toEqual([handwashing.id]);
       expect(body.answers).toEqual([
@@ -330,7 +352,7 @@ describe('Visits Routes', () => {
             { resourceId: incaparina.id, quantity: 2 },
           ],
         }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -338,7 +360,11 @@ describe('Visits Routes', () => {
     });
 
     it('404s on an unknown training', async () => {
-      const res = await client.post('/visits', newVisit({ trainingIds: [999999] }), caseworkerToken);
+      const res = await client.post(
+        '/visits',
+        newVisit({ trainingIds: [999999] }),
+        caseworkerToken,
+      );
       expect(res.status).toBe(404);
       expect((await res.json()).error).toMatch(/Training not found/);
     });
@@ -347,7 +373,7 @@ describe('Visits Routes', () => {
       const res = await client.post(
         '/visits',
         newVisit({ answers: [{ questionId: 999999, valueText: 'x' }] }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(404);
@@ -360,7 +386,7 @@ describe('Visits Routes', () => {
           resources: [{ resourceId: incaparina.id, quantity: 2 }],
           trainingIds: [999999],
         }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(await testDb.visit.count()).toBe(0);
@@ -374,7 +400,9 @@ describe('Visits Routes', () => {
     let visitId: number;
 
     beforeEach(async () => {
-      incaparina = await testDb.resource.create({ data: { title: 'Incaparina', defaultUnit: 'bag' } });
+      incaparina = await testDb.resource.create({
+        data: { title: 'Incaparina', defaultUnit: 'bag' },
+      });
       handwashing = await createTestTraining('Handwashing');
 
       const res = await client.post(
@@ -385,7 +413,7 @@ describe('Visits Routes', () => {
           trainingIds: [handwashing.id],
           nutritionDetail: { weight: 6.0, armCircumference: 110 },
         }),
-        caseworkerToken
+        caseworkerToken,
       );
 
       visitId = (await res.json()).id;
@@ -415,7 +443,7 @@ describe('Visits Routes', () => {
       const res = await client.put(
         `/visits/${visitId}`,
         { nutritionDetail: { weight: 6.0, armCircumference: 150 } },
-        caseworkerToken
+        caseworkerToken,
       );
 
       const { nutritionDetail } = await res.json();
@@ -426,7 +454,11 @@ describe('Visits Routes', () => {
     it('recomputes z-scores when only the visit date moves', async () => {
       // Same measurements, but the child is now 2 years old rather than 1, so the
       // WHO row is different and the stored scores would otherwise go stale.
-      const res = await client.put(`/visits/${visitId}`, { visitDate: '2027-02-15' }, caseworkerToken);
+      const res = await client.put(
+        `/visits/${visitId}`,
+        { visitDate: '2027-02-15' },
+        caseworkerToken,
+      );
       expect(res.status).toBe(200);
 
       const { nutritionDetail } = await res.json();
@@ -437,11 +469,15 @@ describe('Visits Routes', () => {
       const created = await client.post(
         '/visits',
         newVisit({ enrollmentId: motherEnrollment.id }),
-        caseworkerToken
+        caseworkerToken,
       );
       const id = (await created.json()).id;
 
-      const res = await client.put(`/visits/${id}`, { nutritionDetail: { weight: 6 } }, caseworkerToken);
+      const res = await client.put(
+        `/visits/${id}`,
+        { nutritionDetail: { weight: 6 } },
+        caseworkerToken,
+      );
       expect(res.status).toBe(400);
     });
 
@@ -481,10 +517,12 @@ describe('Visits Routes', () => {
       expect(body.items[0].program.kind).toBe('PREGNANCY');
     });
 
-
     it('searches subject names before pagination and returns the filtered total', async () => {
       await testDb.child.update({ where: { id: child.id }, data: { name: 'Ana Lopez' } });
-      const res = await client.get('/visits?search=%20LOPEZ%20ana%20&skip=1&limit=1', caseworkerToken);
+      const res = await client.get(
+        '/visits?search=%20LOPEZ%20ana%20&skip=1&limit=1',
+        caseworkerToken,
+      );
       expect(res.status).toBe(200);
       const body = await res.json();
       expect(body.total).toBe(2);
@@ -496,7 +534,11 @@ describe('Visits Routes', () => {
     it('searches mother, family and person names and combines search with other filters', async () => {
       await createTestVisit(familyEnrollment.id);
       const person = await createTestPerson({ name: 'Marta Perez' });
-      const program = await createTestProgram({ name: 'Midwives', kind: 'MIDWIFE', subjectType: 'PERSON' });
+      const program = await createTestProgram({
+        name: 'Midwives',
+        kind: 'MIDWIFE',
+        subjectType: 'PERSON',
+      });
       const enrollment = await createTestEnrollment(program.id, { personId: person.id });
       await createTestVisit(enrollment.id);
       for (const name of ['María', 'López', 'Marta Perez']) {
@@ -508,10 +550,13 @@ describe('Visits Routes', () => {
       }
       const filtered = await client.get(
         '/visits?search=Ana&from=2026-03-10&to=2026-04-10&programId=' + nutrition.id,
-        caseworkerToken
+        caseworkerToken,
       );
       expect((await filtered.json()).total).toBe(1);
-      const noMatch = await client.get('/visits?search=Ana&programId=' + pregnancy.id, caseworkerToken);
+      const noMatch = await client.get(
+        '/visits?search=Ana&programId=' + pregnancy.id,
+        caseworkerToken,
+      );
       expect((await noMatch.json()).total).toBe(0);
     });
 
@@ -523,7 +568,10 @@ describe('Visits Routes', () => {
     });
 
     it('still excludes soft-deleted enrollments when searching', async () => {
-      await testDb.enrollment.update({ where: { id: childEnrollment.id }, data: { deletedAt: new Date() } });
+      await testDb.enrollment.update({
+        where: { id: childEnrollment.id },
+        data: { deletedAt: new Date() },
+      });
       const res = await client.get('/visits?search=Ana', caseworkerToken);
       expect((await res.json()).total).toBe(0);
     });
@@ -533,14 +581,20 @@ describe('Visits Routes', () => {
       ['Ana', null, 'Ana'],
       [null, 'Perez', 'Perez'],
       [' Ana ', ' Perez ', 'Ana Perez'],
-    ])('formats missing and partial recorder names (%s, %s)', async (firstName, lastName, expected) => {
-      await testDb.user.update({ where: { id: caseworker.id }, data: { firstName, lastName } });
-      const visit = await createTestVisit(childEnrollment.id, { recordedById: caseworker.id, visitDate: new Date('2026-05-01') });
-      const res = await client.get('/visits?recordedById=' + caseworker.id, caseworkerToken);
-      const body = await res.json();
-      expect(body.items[0].id).toBe(visit.id);
-      expect(body.items[0].recordedByName).toBe(expected);
-    });
+    ])(
+      'formats missing and partial recorder names (%s, %s)',
+      async (firstName, lastName, expected) => {
+        await testDb.user.update({ where: { id: caseworker.id }, data: { firstName, lastName } });
+        const visit = await createTestVisit(childEnrollment.id, {
+          recordedById: caseworker.id,
+          visitDate: new Date('2026-05-01'),
+        });
+        const res = await client.get('/visits?recordedById=' + caseworker.id, caseworkerToken);
+        const body = await res.json();
+        expect(body.items[0].id).toBe(visit.id);
+        expect(body.items[0].recordedByName).toBe(expected);
+      },
+    );
 
     it('filters by enrollment', async () => {
       const res = await client.get(`/visits?enrollmentId=${childEnrollment.id}`, caseworkerToken);
@@ -598,9 +652,11 @@ describe('Visits Routes', () => {
       const res = await client.delete(`/visits/${visit.id}`, supervisorToken);
       expect(res.status).toBe(200);
 
-      const row = await testDb.visit.findFirst(withDeleted({
-        where: { id: visit.id },
-      }));
+      const row = await testDb.visit.findFirst(
+        withDeleted({
+          where: { id: visit.id },
+        }),
+      );
       expect(row?.deletedAt).not.toBeNull();
 
       const list = await client.get('/visits', caseworkerToken);
@@ -614,7 +670,10 @@ describe('Visits Routes', () => {
       const community = await createTestCommunity({ title: 'Xela', siteId: site.id });
       await testDb.child.update({ where: { id: child.id }, data: { communityId: community.id } });
 
-      const res = await client.get(`/visits/prefill?enrollmentId=${childEnrollment.id}`, caseworkerToken);
+      const res = await client.get(
+        `/visits/prefill?enrollmentId=${childEnrollment.id}`,
+        caseworkerToken,
+      );
       expect(res.status).toBe(200);
 
       expect(await res.json()).toEqual({
@@ -637,7 +696,10 @@ describe('Visits Routes', () => {
         communityId: community.id,
       });
 
-      const res = await client.get(`/visits/prefill?enrollmentId=${childEnrollment.id}`, caseworkerToken);
+      const res = await client.get(
+        `/visits/prefill?enrollmentId=${childEnrollment.id}`,
+        caseworkerToken,
+      );
 
       expect(await res.json()).toEqual({
         locationType: 'MOBILE_CLINIC',
@@ -648,7 +710,10 @@ describe('Visits Routes', () => {
     });
 
     it('defaults to SITE when the subject has no community', async () => {
-      const res = await client.get(`/visits/prefill?enrollmentId=${childEnrollment.id}`, caseworkerToken);
+      const res = await client.get(
+        `/visits/prefill?enrollmentId=${childEnrollment.id}`,
+        caseworkerToken,
+      );
 
       expect(await res.json()).toEqual({
         locationType: 'SITE',

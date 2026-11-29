@@ -19,11 +19,13 @@ export const ProgramCreateSchema = z.object({
 export const ProgramUpdateSchema = ProgramCreateSchema.omit({
   kind: true,
   subjectType: true,
-}).partial().extend({
-  // Redeclared without their defaults: see FamilyUpdateSchema.
-  active: z.boolean().optional(),
-  sortOrder: z.number().int().optional(),
-});
+})
+  .partial()
+  .extend({
+    // Redeclared without their defaults: see FamilyUpdateSchema.
+    active: z.boolean().optional(),
+    sortOrder: z.number().int().optional(),
+  });
 
 export const ProgramReadSchema = z.object({
   id: z.number().int().positive(),

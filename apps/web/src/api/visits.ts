@@ -1,5 +1,5 @@
+import { VisitCreate, VisitListItem, VisitPrefill, VisitRead, VisitUpdate } from '@naru/shared';
 import { apiClient } from './client';
-import { VisitRead, VisitListItem, VisitCreate, VisitUpdate, VisitPrefill } from '@naru/shared';
 
 export interface ListVisitsParams {
   search?: string;

@@ -1,13 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { MothersPage } from '@/pages/mothers/MothersPage';
-import { mothersApi } from '@/api/mothers';
-import { adminApi } from '@/api/admin';
+
 import type { MotherRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminApi } from '@/api/admin';
+import { mothersApi } from '@/api/mothers';
+import { MothersPage } from '@/pages/mothers/MothersPage';
 
 vi.mock('@/api/mothers', () => ({
   mothersApi: {
@@ -57,7 +57,7 @@ const renderPage = () => {
       <QueryClientProvider client={queryClient}>
         <MothersPage />
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -108,7 +108,7 @@ describe('MothersPage', () => {
 
     await waitFor(() => {
       expect(mothersApi.listMothers).toHaveBeenLastCalledWith(
-        expect.objectContaining({ siteId: 9, skip: 0 })
+        expect.objectContaining({ siteId: 9, skip: 0 }),
       );
     });
   });
@@ -127,21 +127,41 @@ describe('MothersPage', () => {
   });
 
   it('clears search and location filters and returns to the first page', async () => {
-    vi.mocked(mothersApi.listMothers).mockResolvedValue({ items: [mother], total: 60, skip: 0, limit: 25 });
+    vi.mocked(mothersApi.listMothers).mockResolvedValue({
+      items: [mother],
+      total: 60,
+      skip: 0,
+      limit: 25,
+    });
     renderPage();
     await screen.findAllByRole('link', { name: 'Maria Lopez' });
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Maria' } });
     fireEvent.change(screen.getByLabelText('Site'), { target: { value: '9' } });
     fireEvent.change(screen.getByLabelText('Community'), { target: { value: '3' } });
-    await waitFor(() => expect(mothersApi.listMothers).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'Maria', siteId: 9, communityId: 3, skip: 0 })));
+    await waitFor(() =>
+      expect(mothersApi.listMothers).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: 'Maria', siteId: 9, communityId: 3, skip: 0 }),
+      ),
+    );
     await screen.findAllByRole('link', { name: 'Maria Lopez' });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    await waitFor(() => expect(mothersApi.listMothers).toHaveBeenLastCalledWith(expect.objectContaining({ skip: 25 })));
+    await waitFor(() =>
+      expect(mothersApi.listMothers).toHaveBeenLastCalledWith(
+        expect.objectContaining({ skip: 25 }),
+      ),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-    await waitFor(() => expect(mothersApi.listMothers).toHaveBeenLastCalledWith({ search: undefined, siteId: undefined, communityId: undefined, skip: 0, limit: 25 }));
+    await waitFor(() =>
+      expect(mothersApi.listMothers).toHaveBeenLastCalledWith({
+        search: undefined,
+        siteId: undefined,
+        communityId: undefined,
+        skip: 0,
+        limit: 25,
+      }),
+    );
     expect(screen.getByRole('searchbox')).toHaveValue('');
     expect(screen.getByLabelText('Site')).toHaveValue('');
     expect(screen.getByLabelText('Community')).toHaveValue('');
   });
-
 });

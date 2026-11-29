@@ -1,13 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { AddPersonPage } from '@/pages/people/AddPersonPage';
-import { peopleApi } from '@/api/people';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
+import { peopleApi } from '@/api/people';
+import { AddPersonPage } from '@/pages/people/AddPersonPage';
 
 vi.mock('@/api/people', () => ({
   peopleApi: {
@@ -35,7 +35,7 @@ const renderPage = () => {
       <QueryClientProvider client={queryClient}>
         <AddPersonPage />
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -75,7 +75,7 @@ describe('AddPersonPage', () => {
     expect(screen.getByLabelText('Phone')).toHaveAttribute('placeholder', 'e.g. 5512-3344');
     expect(screen.getByLabelText('Notes')).toHaveAttribute(
       'placeholder',
-      'Anything the team should know about this person'
+      'Anything the team should know about this person',
     );
   });
 
@@ -101,7 +101,7 @@ describe('AddPersonPage', () => {
 
     await waitFor(() => {
       expect(peopleApi.createPerson).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'Carmen Say', sex: null, communityId: null })
+        expect.objectContaining({ name: 'Carmen Say', sex: null, communityId: null }),
       );
     });
   });

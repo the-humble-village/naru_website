@@ -1,11 +1,12 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect, afterAll } from 'vitest';
+
+import { promises as fs } from 'fs';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { promises as fs } from 'fs';
 import path from 'path';
-import { LocalStorage, LOCAL_STORAGE_DIR, verifyToken } from '@/storage/local';
+import { afterAll, describe, expect, it } from 'vitest';
 import fileRoutes from '@/routes/files';
+import { LOCAL_STORAGE_DIR, LocalStorage, verifyToken } from '@/storage/local';
 
 // Extract the ?token=... value from a URL produced by the driver
 function tokenOf(url: string): string {
@@ -70,7 +71,10 @@ describe('LocalStorage driver', () => {
   });
 
   it('rejects the local routes without a valid token', async () => {
-    const putRes = await app.request('http://localhost/api/files/local?token=bad', { method: 'PUT', body: 'x' });
+    const putRes = await app.request('http://localhost/api/files/local?token=bad', {
+      method: 'PUT',
+      body: 'x',
+    });
     expect(putRes.status).toBe(403);
 
     const getRes = await app.request('http://localhost/api/files/local?token=bad');

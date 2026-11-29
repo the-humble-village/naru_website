@@ -1,19 +1,14 @@
+import type { EnrollmentListItem, LocationType, TranslationKey, VisitListItem } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type {
-  EnrollmentListItem,
-  LocationType,
-  TranslationKey,
-  VisitListItem,
-} from '@naru/shared';
-import { listVisits } from '../api/visits';
 import { reopenEnrollment } from '../api/enrollments';
+import { listVisits } from '../api/visits';
 import { useTranslation } from '../hooks/useTranslation';
-import { WeightDelta } from './WeightDelta';
 import { ExitReasonBadge } from './ExitReasonBadge';
-import { RoleGate } from './RoleGate';
 import { NutritionStatusBadge } from './NutritionStatusBadge';
+import { RoleGate } from './RoleGate';
+import { WeightDelta } from './WeightDelta';
 
 export interface EnrollmentCardProps {
   enrollment: EnrollmentListItem;
@@ -57,7 +52,9 @@ export const EnrollmentCard: React.FC<EnrollmentCardProps> = ({
     enabled: !supplied && expanded,
   });
 
-  const recentVisits = [...(supplied ? (visits as VisitListItem[]) : visitQuery.data?.items ?? [])]
+  const recentVisits = [
+    ...(supplied ? (visits as VisitListItem[]) : (visitQuery.data?.items ?? [])),
+  ]
     .sort(byDateDesc)
     .slice(0, 3);
 
@@ -80,7 +77,9 @@ export const EnrollmentCard: React.FC<EnrollmentCardProps> = ({
 
   if (!isActive && !expanded) {
     return (
-      <div className={`rounded-lg border border-hv-border bg-white${className ? ` ${className}` : ''}`}>
+      <div
+        className={`rounded-lg border border-hv-border bg-white${className ? ` ${className}` : ''}`}
+      >
         <button
           type="button"
           onClick={toggle}
@@ -142,12 +141,7 @@ export const EnrollmentCard: React.FC<EnrollmentCardProps> = ({
           </div>
           <p className="mt-1 text-sm text-hv-gray">
             {t('enrollment.since')} {enrollment.enrolledAt}
-            {!isActive && enrollment.exitedAt && (
-              <>
-                {' '}
-                &rarr; {enrollment.exitedAt}
-              </>
-            )}
+            {!isActive && enrollment.exitedAt && <> &rarr; {enrollment.exitedAt}</>}
           </p>
         </div>
 
@@ -187,7 +181,10 @@ export const EnrollmentCard: React.FC<EnrollmentCardProps> = ({
           <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
             {kind === 'PREGNANCY' && (
               <>
-                <Detail label={t('enrollment.due_date')} value={enrollment.pregnancyDetail?.dueDate} />
+                <Detail
+                  label={t('enrollment.due_date')}
+                  value={enrollment.pregnancyDetail?.dueDate}
+                />
                 <Detail
                   label={t('enrollment.pregnancy_number')}
                   value={
@@ -196,10 +193,7 @@ export const EnrollmentCard: React.FC<EnrollmentCardProps> = ({
                       : null
                   }
                 />
-                <Detail
-                  label={t('enrollment.birthing_assistant')}
-                  value={birthingAssistantName}
-                />
+                <Detail label={t('enrollment.birthing_assistant')} value={birthingAssistantName} />
               </>
             )}
 
@@ -256,7 +250,9 @@ export const EnrollmentCard: React.FC<EnrollmentCardProps> = ({
                         className="flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded px-2 py-1 text-sm text-hv-charcoal hover:bg-hv-page transition-colors"
                       >
                         <span className="tabular-nums font-medium">{visit.visitDate}</span>
-                        <span className="text-hv-gray">{t(LOCATION_LABEL[visit.locationType])}</span>
+                        <span className="text-hv-gray">
+                          {t(LOCATION_LABEL[visit.locationType])}
+                        </span>
                         {weight !== null && (
                           <span className="tabular-nums">{weight.toFixed(1)} kg</span>
                         )}

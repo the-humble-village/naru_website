@@ -1,6 +1,6 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect } from 'vitest';
-import { toDateTimeLocal, fromDateTimeLocal, nowDateTimeLocal } from '@/utils/datetime';
+import { describe, expect, it } from 'vitest';
+import { fromDateTimeLocal, nowDateTimeLocal, toDateTimeLocal } from '@/utils/datetime';
 
 describe('datetime-local helpers', () => {
   describe('toDateTimeLocal', () => {

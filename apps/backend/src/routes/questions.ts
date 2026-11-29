@@ -1,12 +1,12 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
   QuestionCreateSchema,
   QuestionUpdateSchema,
-  type UserRead,
   type TokenPayload,
+  type UserRead,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireAdmin } from '../middleware/role.js';
 import * as questionService from '../services/question.service.js';
@@ -37,9 +37,9 @@ app.put(
   zValidator('json', QuestionUpdateSchema),
   async (c) => {
     return c.json(
-      await questionService.updateQuestion(c.req.valid('param').id, c.req.valid('json'))
+      await questionService.updateQuestion(c.req.valid('param').id, c.req.valid('json')),
     );
-  }
+  },
 );
 
 app.delete('/:id', auth, requireAdmin, zValidator('param', IdParamSchema), async (c) => {

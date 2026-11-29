@@ -1,8 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+
 import type { SubjectType } from '@naru/shared';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import SubjectTypeBadge from '@/components/SubjectTypeBadge';
 
 vi.mock('@/hooks/useTranslation', () => ({
@@ -26,6 +26,6 @@ describe('SubjectTypeBadge', () => {
       const chip = screen.getByText(`subject_type.${type.toLowerCase()}`);
       expect(chip).toHaveClass('px-2', 'py-1', 'rounded-full', 'text-xs');
       expect(chip).toHaveClass(tone, 'text-white');
-    }
+    },
   );
 });

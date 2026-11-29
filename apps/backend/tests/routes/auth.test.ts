@@ -1,12 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect, beforeEach } from 'vitest';
+
+import bcrypt from 'bcrypt';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { appConfig } from '@/config';
 import authRoutes from '@/routes/auth';
 import { testDb } from '../setup';
-import { appConfig } from '@/config';
 
 // Create test app with auth routes and error handler
 const app = new Hono();
@@ -92,7 +93,10 @@ describe('Auth Routes', () => {
       expect(accessPayload.role).toBe('SUPERVISOR');
       expect(accessPayload.lang).toBe('es');
 
-      const refreshPayload = jwt.verify(result.refreshToken, appConfig.JWT_REFRESH_SECRET) as jwt.JwtPayload;
+      const refreshPayload = jwt.verify(
+        result.refreshToken,
+        appConfig.JWT_REFRESH_SECRET,
+      ) as jwt.JwtPayload;
       expect(refreshPayload.userId).toBeDefined();
       expect(refreshPayload.role).toBe('SUPERVISOR');
     });
@@ -172,7 +176,7 @@ describe('Auth Routes', () => {
       refreshToken = jwt.sign(
         { userId: user.id, role: user.role, lang: user.lang },
         appConfig.JWT_REFRESH_SECRET,
-        { expiresIn: '30d' }
+        { expiresIn: '30d' },
       );
     });
 
@@ -192,7 +196,10 @@ describe('Auth Routes', () => {
       expect(accessPayload.userId).toBe(userId);
       expect(accessPayload.role).toBe('ADMIN');
 
-      const newRefreshPayload = jwt.verify(result.refreshToken, appConfig.JWT_REFRESH_SECRET) as jwt.JwtPayload;
+      const newRefreshPayload = jwt.verify(
+        result.refreshToken,
+        appConfig.JWT_REFRESH_SECRET,
+      ) as jwt.JwtPayload;
       expect(newRefreshPayload.userId).toBe(userId);
     });
 
@@ -213,7 +220,7 @@ describe('Auth Routes', () => {
       const expiredToken = jwt.sign(
         { userId, role: 'ADMIN', lang: 'en' },
         appConfig.JWT_REFRESH_SECRET,
-        { expiresIn: '-1d' } // Expired
+        { expiresIn: '-1d' }, // Expired
       );
 
       const response = await testClient.post('/auth/refresh', {
@@ -284,9 +291,12 @@ describe('Auth Routes', () => {
       const result = await response.json();
 
       expect(response.status).toBe(200);
-      expect((jwt.verify(result.accessToken, appConfig.JWT_SECRET) as jwt.JwtPayload).tokenVersion).toBe(2);
       expect(
-        (jwt.verify(result.refreshToken, appConfig.JWT_REFRESH_SECRET) as jwt.JwtPayload).tokenVersion
+        (jwt.verify(result.accessToken, appConfig.JWT_SECRET) as jwt.JwtPayload).tokenVersion,
+      ).toBe(2);
+      expect(
+        (jwt.verify(result.refreshToken, appConfig.JWT_REFRESH_SECRET) as jwt.JwtPayload)
+          .tokenVersion,
       ).toBe(2);
       // Internal counter — must never reach the client on the user object.
       expect(result.user.tokenVersion).toBeUndefined();
@@ -298,7 +308,7 @@ describe('Auth Routes', () => {
       const staleToken = jwt.sign(
         { userId, role: 'CASEWORKER', lang: 'en', tokenVersion: 2 },
         appConfig.JWT_REFRESH_SECRET,
-        { expiresIn: '30d' }
+        { expiresIn: '30d' },
       );
 
       await testDb.user.update({
@@ -316,7 +326,7 @@ describe('Auth Routes', () => {
       const token = jwt.sign(
         { userId, role: 'CASEWORKER', lang: 'en', tokenVersion: 2 },
         appConfig.JWT_REFRESH_SECRET,
-        { expiresIn: '30d' }
+        { expiresIn: '30d' },
       );
 
       const response = await testClient.post('/auth/refresh', { refreshToken: token });
@@ -324,7 +334,9 @@ describe('Auth Routes', () => {
 
       expect(response.status).toBe(200);
       expect(result.user.tokenVersion).toBeUndefined();
-      expect((jwt.verify(result.accessToken, appConfig.JWT_SECRET) as jwt.JwtPayload).tokenVersion).toBe(2);
+      expect(
+        (jwt.verify(result.accessToken, appConfig.JWT_SECRET) as jwt.JwtPayload).tokenVersion,
+      ).toBe(2);
     });
   });
 });

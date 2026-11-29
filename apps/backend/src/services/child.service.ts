@@ -1,12 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { type ChildCreate, type ChildRead, type ChildUpdate, type UserRead } from '@naru/shared';
 import type { Prisma } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
-import {
-  type ChildCreate,
-  type ChildUpdate,
-  type ChildRead,
-  type UserRead,
-} from '@naru/shared';
 import prisma from '../db.js';
 
 const CHILD_SELECT = {
@@ -163,7 +159,11 @@ export async function getChildById(childId: number, user: UserRead): Promise<Chi
 /**
  * Update child by ID
  */
-export async function updateChild(childId: number, data: ChildUpdate, user: UserRead): Promise<ChildRead> {
+export async function updateChild(
+  childId: number,
+  data: ChildUpdate,
+  user: UserRead,
+): Promise<ChildRead> {
   const existingChild = await prisma.child.findUnique({
     where: { id: childId },
     select: { id: true, localId: true },

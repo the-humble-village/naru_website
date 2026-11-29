@@ -1,16 +1,16 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+
 import type { EnrollmentListItem } from '@naru/shared';
-import PersonDetailPage from '@/pages/people/PersonDetailPage';
-import { fetchPerson, fetchAssignedMothers, deletePerson } from '@/api/people';
-import { listEnrollments } from '@/api/enrollments';
-import { listPrograms } from '@/api/programs';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchCommunities, fetchSites } from '@/api/admin';
+import { listEnrollments } from '@/api/enrollments';
+import { deletePerson, fetchAssignedMothers, fetchPerson } from '@/api/people';
+import { listPrograms } from '@/api/programs';
 import { listVisits } from '@/api/visits';
+import PersonDetailPage from '@/pages/people/PersonDetailPage';
 
 vi.mock('@/api/people', () => ({
   fetchPerson: vi.fn(),
@@ -107,7 +107,7 @@ const renderPage = () => {
       <MemoryRouter>
         <PersonDetailPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -210,7 +210,7 @@ describe('PersonDetailPage', () => {
 
     const picker = await screen.findByRole('combobox');
     await waitFor(() =>
-      expect(within(picker).getByRole('option', { name: 'Midwives' })).toBeInTheDocument()
+      expect(within(picker).getByRole('option', { name: 'Midwives' })).toBeInTheDocument(),
     );
 
     fireEvent.change(picker, { target: { value: '4' } });

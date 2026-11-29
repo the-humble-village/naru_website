@@ -1,48 +1,48 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { NUTRITION_STATUS_STYLE } from '../../utils/nutritionStatus';
-import React, { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+
 import {
+  ageInDays,
+  computeNutritionZScores,
   EnrollmentCreate,
   EnrollmentCreateSchema,
   KIND_ENROLLMENT_DETAIL,
   NutritionalStatus,
-  SUBJECT_FK,
   Sex,
+  SUBJECT_FK,
   SubjectType,
   TranslationKey,
-  ageInDays,
-  computeNutritionZScores,
 } from '@naru/shared';
-import { programsApi } from '../../api/programs';
-import { enrollmentsApi } from '../../api/enrollments';
-import { mothersApi } from '../../api/mothers';
-import { childrenApi } from '../../api/children';
-import { peopleApi } from '../../api/people';
-import { familiesApi } from '../../api/families';
-import { birthingAssistantsApi } from '../../api/birthing-assistants';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import React, { useMemo, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { adminApi } from '../../api/admin';
+import { birthingAssistantsApi } from '../../api/birthing-assistants';
+import { childrenApi } from '../../api/children';
+import { enrollmentsApi } from '../../api/enrollments';
+import { familiesApi } from '../../api/families';
+import { mothersApi } from '../../api/mothers';
+import { peopleApi } from '../../api/people';
+import { programsApi } from '../../api/programs';
+import type { PickedSubject } from '../../components';
 import {
   FormSelect,
   PageHeader,
+  PhoneInput,
   PhotoUpload,
   SubjectPicker,
   SubjectTypeBadge,
   ZScoreBadge,
-  PhoneInput,
 } from '../../components';
-import type { PickedSubject } from '../../components';
 import { useTranslation } from '../../hooks';
 import { firstFieldError } from '../../hooks/useFieldErrors';
+import { NUTRITION_STATUS_STYLE } from '../../utils/nutritionStatus';
 
 const FIELD =
   'w-full min-h-[44px] px-3 py-2 bg-white border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent';
 const LABEL = 'block text-sm font-medium text-hv-charcoal mb-1';
 const SECTION = 'text-lg font-semibold text-hv-green';
 const CARD = 'bg-white p-4 sm:p-6 rounded-lg border border-hv-border shadow-sm space-y-4';
-
 
 const STATUS_LABEL: Record<NutritionalStatus, TranslationKey> = {
   SEVERE: 'nutritional_status.severe',
@@ -62,7 +62,7 @@ export interface SubjectSummary {
 
 export const fetchSubjectSummary = async (
   type: SubjectType,
-  id: number
+  id: number,
 ): Promise<SubjectSummary> => {
   switch (type) {
     case 'MOTHER': {
@@ -139,10 +139,7 @@ export const todayLocal = (): string => {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
 
-export const ageDaysAt = (
-  birthDate: string | null | undefined,
-  onDate: string
-): number | null => {
+export const ageDaysAt = (birthDate: string | null | undefined, onDate: string): number | null => {
   if (!birthDate || onDate === '') return null;
   const reference = new Date(onDate);
   if (Number.isNaN(reference.getTime())) return null;
@@ -298,7 +295,7 @@ export const EnrollPage: React.FC = () => {
     return computeNutritionZScores(
       { weightKg: entryWeightKg, heightMm: lengthMm, armCircumferenceMm: null },
       admissionAgeDays,
-      subject.sex
+      subject.sex,
     );
   }, [detailKind, subject, admissionAgeDays, entryWeightKg, lengthMm]);
 
@@ -519,7 +516,9 @@ export const EnrollPage: React.FC = () => {
               <span className={LABEL}>{t('enroll.entry_photo')}</span>
               <PhotoUpload
                 photos={entryPhotoId === null ? [] : [entryPhotoId]}
-                onChange={(ids) => setEntryPhotoId(ids.length === 0 ? null : ids[ids.length - 1] ?? null)}
+                onChange={(ids) =>
+                  setEntryPhotoId(ids.length === 0 ? null : (ids[ids.length - 1] ?? null))
+                }
                 maxPhotos={1}
               />
             </div>

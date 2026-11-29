@@ -1,28 +1,28 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { useAuthStore } from '../store/auth';
-import { useTranslation } from '../hooks/useTranslation';
-import { SearchBar } from './SearchBar';
-import { programsApi } from '../api/programs';
-import { dashboardApi } from '../api/dashboard';
 import {
-  Layers,
-  Users,
-  User,
+  AlertTriangle,
   Baby,
-  Home,
-  ClipboardList,
   BarChart3,
   Calendar,
-  ShieldCheck,
-  AlertTriangle,
+  ChevronDown,
+  ClipboardList,
+  Home,
+  Languages,
+  Layers,
   LogOut,
   Menu,
+  ShieldCheck,
+  User,
+  Users,
   X,
-  ChevronDown,
-  Languages,
 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { dashboardApi } from '../api/dashboard';
+import { programsApi } from '../api/programs';
+import { useTranslation } from '../hooks/useTranslation';
+import { useAuthStore } from '../store/auth';
+import { SearchBar } from './SearchBar';
 
 const topLinkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors ${
@@ -187,7 +187,9 @@ export const Layout: React.FC = () => {
                 <>
                   <Users size={16} />
                   {t('nav.people')}
-                  {unenrolledCount > 0 && <span className={countBadgeClass}>{unenrolledCount}</span>}
+                  {unenrolledCount > 0 && (
+                    <span className={countBadgeClass}>{unenrolledCount}</span>
+                  )}
                   <ChevronDown
                     size={14}
                     className={`transition-transform ${open ? 'rotate-180' : ''}`}
@@ -198,12 +200,7 @@ export const Layout: React.FC = () => {
               {(close) => (
                 <>
                   {peopleLinks.map((link) => (
-                    <NavLink
-                      key={link.to}
-                      to={link.to}
-                      className={menuItemClass}
-                      onClick={close}
-                    >
+                    <NavLink key={link.to} to={link.to} className={menuItemClass} onClick={close}>
                       <span className="flex items-center gap-2">
                         <span className="text-hv-sage">{link.icon}</span>
                         {link.label}

@@ -1,18 +1,18 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { UnenrolledPage } from '@/pages/UnenrolledPage';
-import { mothersApi } from '@/api/mothers';
-import { childrenApi } from '@/api/children';
-import { peopleApi } from '@/api/people';
-import { familiesApi } from '@/api/families';
-import { programsApi } from '@/api/programs';
-import { dashboardApi } from '@/api/dashboard';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
+import { childrenApi } from '@/api/children';
+import { dashboardApi } from '@/api/dashboard';
+import { familiesApi } from '@/api/families';
+import { mothersApi } from '@/api/mothers';
+import { peopleApi } from '@/api/people';
+import { programsApi } from '@/api/programs';
+import { UnenrolledPage } from '@/pages/UnenrolledPage';
 
 vi.mock('@/api/mothers', () => ({
   mothersApi: {
@@ -82,7 +82,7 @@ const renderPage = () => {
           <Route path="/programs/:id/enroll" element={<div>enroll wizard</div>} />
         </Routes>
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -224,11 +224,11 @@ describe('UnenrolledPage', () => {
 
     expect((await screen.findAllByRole('link', { name: 'Maria Lopez' }))[0]).toHaveAttribute(
       'href',
-      '/mothers/7'
+      '/mothers/7',
     );
     expect(screen.getAllByRole('link', { name: 'Jose Ramirez' })[0]).toHaveAttribute(
       'href',
-      '/children/5'
+      '/children/5',
     );
     expect(screen.getAllByText('Mother').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Child').length).toBeGreaterThan(0);
@@ -249,11 +249,11 @@ describe('UnenrolledPage', () => {
 
     expect((await screen.findAllByRole('link', { name: 'Ramirez Family' }))[0]).toHaveAttribute(
       'href',
-      '/families/11'
+      '/families/11',
     );
     expect(screen.getAllByText('Family').length).toBeGreaterThan(0);
     expect(familiesApi.listFamilies).toHaveBeenCalledWith(
-      expect.objectContaining({ unenrolled: true })
+      expect.objectContaining({ unenrolled: true }),
     );
   });
 
@@ -288,17 +288,38 @@ describe('UnenrolledPage', () => {
     await user.type(screen.getByRole('searchbox'), 'Maria');
     await user.selectOptions(screen.getByLabelText('Site'), '9');
     await user.selectOptions(screen.getByLabelText('Community'), '3');
-    await waitFor(() => expect(mothersApi.listMothers).toHaveBeenLastCalledWith(expect.objectContaining({ unenrolled: true, search: 'Maria', siteId: 9, communityId: 3, skip: 0 })));
+    await waitFor(() =>
+      expect(mothersApi.listMothers).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          unenrolled: true,
+          search: 'Maria',
+          siteId: 9,
+          communityId: 3,
+          skip: 0,
+        }),
+      ),
+    );
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
-    await waitFor(() => expect(mothersApi.listMothers).toHaveBeenLastCalledWith(expect.objectContaining({ unenrolled: true, search: undefined, siteId: undefined, communityId: undefined, skip: 0 })));
+    await waitFor(() =>
+      expect(mothersApi.listMothers).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          unenrolled: true,
+          search: undefined,
+          siteId: undefined,
+          communityId: undefined,
+          skip: 0,
+        }),
+      ),
+    );
     expect(screen.getByRole('tab', { name: /^Mothers/ })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('shows a failed request rather than an empty worklist', async () => {
     vi.mocked(childrenApi.listChildren).mockRejectedValue(new Error('Request failed'));
     renderPage();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load unenrolled records.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load unenrolled records.',
+    );
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
-
 });

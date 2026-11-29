@@ -1,16 +1,16 @@
-import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
-import { HTTPException } from 'hono/http-exception';
-import { ZodError } from 'zod';
 import {
-  TokenPayloadSchema,
-  type Login,
   type AuthResponse,
+  type Login,
+  type TokenPayload,
+  TokenPayloadSchema,
   type UserRead,
-  type TokenPayload
 } from '@naru/shared';
-import { prisma } from '../db.js';
+import bcrypt from 'bcrypt';
+import { HTTPException } from 'hono/http-exception';
+import jwt from 'jsonwebtoken';
+import { ZodError } from 'zod';
 import { appConfig } from '../config.js';
+import { prisma } from '../db.js';
 
 const BCRYPT_ROUNDS = 12;
 const ACCESS_TOKEN_EXPIRY = '1h';
@@ -82,7 +82,7 @@ export async function refreshToken(refreshToken: string): Promise<AuthResponse> 
     // Verify refresh token. Parsed rather than cast so a validly signed but
     // malformed payload is a 401 here, not an unhandled 500 downstream.
     const decoded = TokenPayloadSchema.parse(
-      jwt.verify(refreshToken, appConfig.JWT_REFRESH_SECRET, { algorithms: ['HS256'] })
+      jwt.verify(refreshToken, appConfig.JWT_REFRESH_SECRET, { algorithms: ['HS256'] }),
     );
 
     // Fetch current user data
@@ -158,7 +158,7 @@ export async function refreshToken(refreshToken: string): Promise<AuthResponse> 
  */
 function generateTokens(
   user: UserRead,
-  tokenVersion: number
+  tokenVersion: number,
 ): { accessToken: string; refreshToken: string } {
   const payload: TokenPayload = {
     userId: user.id,

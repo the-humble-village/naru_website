@@ -6,7 +6,8 @@ export const en = {
   'directory.children_description': 'Browse children and their family connections.',
   'directory.persons_description': 'Browse people across communities.',
   'directory.families_description': 'Browse families, communities, and support needs.',
-  'directory.unenrolled_description': 'Find people and families without an active program enrollment.',
+  'directory.unenrolled_description':
+    'Find people and families without an active program enrollment.',
   'directory.search_mothers': 'Search mothers',
   'directory.search_children': 'Search children',
   'directory.search_persons': 'Search persons',
@@ -514,7 +515,8 @@ export const en = {
   'admin.ba_add': 'Add Birthing Assistant',
   'admin.ba_communities_served': 'Communities Served',
   'admin.ba_trainings_received': 'Trainings Received',
-  'admin.ba_empty_hint': 'No birthing assistants found. Create your first birthing assistant to get started.',
+  'admin.ba_empty_hint':
+    'No birthing assistants found. Create your first birthing assistant to get started.',
 
   // Admin sections
   'admin.users': 'Users',
@@ -1086,8 +1088,7 @@ export const en = {
   'events.save_error': 'Could not save the event.',
   'events.delete_error': 'Could not delete the event.',
   'events.delete_title': 'Delete event',
-  'events.delete_message':
-    'This event will be hidden from lists. Visits recorded at it are kept.',
+  'events.delete_message': 'This event will be hidden from lists. Visits recorded at it are kept.',
   'events.not_found': 'Event not found.',
   'events.col_date': 'Date',
   'events.col_visits': 'Visits',

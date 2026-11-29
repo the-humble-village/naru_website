@@ -1,21 +1,21 @@
-import { NUTRITION_STATUS_STYLE } from '../utils/nutritionStatus';
-import React, { useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import type {
   EnrollmentListItem,
   NutritionalStatus,
   TranslationKey,
   VisitListItem,
 } from '@naru/shared';
+import { useQuery } from '@tanstack/react-query';
+import React, { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { dashboardApi } from '../api/dashboard';
 import { enrollmentsApi } from '../api/enrollments';
 import { programsApi } from '../api/programs';
-import { visitsApi } from '../api/visits';
 import { reportsApi } from '../api/reports';
-import { EmptyState, LoadingState, StatStrip } from '../components';
+import { visitsApi } from '../api/visits';
 import type { StatStripItem } from '../components';
+import { EmptyState, LoadingState, StatStrip } from '../components';
 import { useTranslation } from '../hooks';
+import { NUTRITION_STATUS_STYLE } from '../utils/nutritionStatus';
 
 const MS_PER_DAY = 86_400_000;
 const FETCH_PAGE_SIZE = 100;
@@ -30,7 +30,6 @@ const STATUS_LABEL: Record<NutritionalStatus, TranslationKey> = {
   MILD: 'nutritional_status.mild',
   NORMAL: 'nutritional_status.normal',
 };
-
 
 const STATUS_RANK: Record<NutritionalStatus, number> = {
   NORMAL: 0,
@@ -50,7 +49,7 @@ const daysSince = (value: string): number | null => {
 
 const isoDate = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
-    date.getDate()
+    date.getDate(),
   ).padStart(2, '0')}`;
 
 interface AttentionRow {
@@ -132,7 +131,7 @@ export const DashboardPage: React.FC = () => {
   const intervalByProgram = useMemo(() => {
     const map = new Map<number, number | null>();
     (programsQuery.data?.items ?? []).forEach((program) =>
-      map.set(program.id, program.visitIntervalDays)
+      map.set(program.id, program.visitIntervalDays),
     );
     return map;
   }, [programsQuery.data]);
@@ -273,7 +272,9 @@ export const DashboardPage: React.FC = () => {
                       <span className="font-medium text-hv-green sm:w-48 sm:shrink-0">
                         {row.name}
                       </span>
-                      <span className="text-sm text-hv-gray sm:w-48 sm:shrink-0">{row.context}</span>
+                      <span className="text-sm text-hv-gray sm:w-48 sm:shrink-0">
+                        {row.context}
+                      </span>
                       <span className="text-sm text-hv-crisis font-medium">{row.detail}</span>
                       <span className="ml-auto hidden text-hv-gray sm:inline" aria-hidden="true">
                         &rarr;
@@ -310,7 +311,10 @@ export const DashboardPage: React.FC = () => {
               <ul className="space-y-3">
                 {programBars.map((bar) => (
                   <li key={bar.programId}>
-                    <Link to={`/programs/${bar.programId}`} className="flex items-center gap-3 group">
+                    <Link
+                      to={`/programs/${bar.programId}`}
+                      className="flex items-center gap-3 group"
+                    >
                       <span className="w-40 shrink-0 truncate text-sm text-hv-charcoal group-hover:text-hv-green transition-colors">
                         {bar.programName}
                       </span>

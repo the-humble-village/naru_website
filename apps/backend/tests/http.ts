@@ -1,5 +1,5 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { Hono, type Env } from 'hono';
+import { type Env, Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import jwt from 'jsonwebtoken';
 import { appConfig } from '../src/config';
@@ -27,7 +27,7 @@ export function mountRoutes<E extends Env>(basePath: string, routes: Hono<E>) {
     method: string,
     path: string,
     body?: unknown,
-    accessToken?: string
+    accessToken?: string,
   ): Promise<Response> => {
     const headers: Record<string, string> = {};
     if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
@@ -38,7 +38,7 @@ export function mountRoutes<E extends Env>(basePath: string, routes: Hono<E>) {
         method,
         headers,
         body: body !== undefined ? JSON.stringify(body) : undefined,
-      })
+      }),
     );
   };
 
@@ -52,8 +52,6 @@ export function mountRoutes<E extends Env>(basePath: string, routes: Hono<E>) {
 }
 
 export const tokenFor = (user: { id: number; role: string; lang?: string }): string =>
-  jwt.sign(
-    { userId: user.id, role: user.role, lang: user.lang || 'en' },
-    appConfig.JWT_SECRET,
-    { expiresIn: '15m' }
-  );
+  jwt.sign({ userId: user.id, role: user.role, lang: user.lang || 'en' }, appConfig.JWT_SECRET, {
+    expiresIn: '15m',
+  });

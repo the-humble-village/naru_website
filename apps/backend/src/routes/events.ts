@@ -1,13 +1,13 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
+  DateOnlySchema,
   EventCreateSchema,
   EventUpdateSchema,
-  DateOnlySchema,
-  type UserRead,
   type TokenPayload,
+  type UserRead,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireSupervisor } from '../middleware/role.js';
 import * as eventService from '../services/event.service.js';
@@ -98,7 +98,7 @@ app.put(
 
     const event = await eventService.updateEvent(id, data, user);
     return c.json(event);
-  }
+  },
 );
 
 /**

@@ -1,32 +1,31 @@
+import type { EnrollmentListItem } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { EnrollmentListItem } from '@naru/shared';
-import { fetchMother, deleteMother } from '../../api/mothers';
-import { fetchPerson } from '../../api/people';
-import { listChildren } from '../../api/children';
-import { fetchFamily } from '../../api/families';
-import { listEnrollments } from '../../api/enrollments';
-import { listPrograms } from '../../api/programs';
 import { fetchCommunities, fetchSites } from '../../api/admin';
 import { fetchBirthingAssistants } from '../../api/birthing-assistants';
+import { listChildren } from '../../api/children';
+import { listEnrollments } from '../../api/enrollments';
+import { fetchFamily } from '../../api/families';
+import { deleteMother, fetchMother } from '../../api/mothers';
+import { fetchPerson } from '../../api/people';
+import { listPrograms } from '../../api/programs';
 import {
   ConfirmDialog,
   EmptyState,
   EnrollmentCard,
+  formatSubjectAge,
   LoadingState,
   PageHeader,
   RoleGate,
   StatStrip,
-  formatSubjectAge,
 } from '../../components';
 import { useTranslation } from '../../hooks';
 
 const CARD = 'bg-white p-4 sm:p-6 rounded-lg border border-hv-border shadow-sm';
 const SELECT =
   'w-full sm:w-auto px-3 py-2 bg-white border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent';
-const ACTION =
-  'bg-hv-green text-white px-4 py-2 rounded hover:bg-hv-green-hover transition-colors';
+const ACTION = 'bg-hv-green text-white px-4 py-2 rounded hover:bg-hv-green-hover transition-colors';
 const DANGER = 'bg-hv-crisis text-white px-4 py-2 rounded hover:bg-red-700 transition-colors';
 
 const byActiveThenDate = (a: EnrollmentListItem, b: EnrollmentListItem): number => {
@@ -73,7 +72,7 @@ export const MotherDetailPage: React.FC = () => {
   const mother = motherQuery.data;
   const enrollments = useMemo(
     () => [...(enrollmentsQuery.data?.items ?? [])].sort(byActiveThenDate),
-    [enrollmentsQuery.data]
+    [enrollmentsQuery.data],
   );
 
   const midwifeId = mother?.midwifeId ?? 0;
@@ -131,7 +130,7 @@ export const MotherDetailPage: React.FC = () => {
   const site = sitesQuery.data?.find((item) => item.id === community?.siteId) ?? null;
   const children = childrenQuery.data?.items ?? [];
   const enrollPrograms = (programsQuery.data?.items ?? []).filter(
-    (program) => program.subjectType === 'MOTHER'
+    (program) => program.subjectType === 'MOTHER',
   );
 
   const age = formatSubjectAge(mother.birthDate);

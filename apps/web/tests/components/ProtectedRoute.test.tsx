@@ -1,7 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
 import { render } from '@testing-library/react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import React from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { useAuthStore } from '@/store/auth';
 
@@ -53,7 +54,13 @@ describe('ProtectedRoute', () => {
     });
 
     // Mock useLocation to return a test location
-    const mockLocation = { pathname: '/protected', state: null, search: '', hash: '', key: 'default' };
+    const mockLocation = {
+      pathname: '/protected',
+      state: null,
+      search: '',
+      hash: '',
+      key: 'default',
+    };
     vi.doMock('react-router-dom', async () => {
       const actual = await vi.importActual('react-router-dom');
       return {
@@ -70,7 +77,7 @@ describe('ProtectedRoute', () => {
         <ProtectedRoute>
           <TestComponent />
         </ProtectedRoute>
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     expect(getByText('Protected Content')).toBeInTheDocument();
@@ -92,7 +99,13 @@ describe('ProtectedRoute', () => {
     });
 
     // Mock useLocation to return a test location
-    const mockLocation = { pathname: '/protected', state: null, search: '', hash: '', key: 'default' };
+    const mockLocation = {
+      pathname: '/protected',
+      state: null,
+      search: '',
+      hash: '',
+      key: 'default',
+    };
     vi.doMock('react-router-dom', async () => {
       const actual = await vi.importActual('react-router-dom');
       return {
@@ -109,7 +122,7 @@ describe('ProtectedRoute', () => {
         <ProtectedRoute>
           <TestComponent />
         </ProtectedRoute>
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     expect(queryByText('Protected Content')).not.toBeInTheDocument();
@@ -140,7 +153,13 @@ describe('ProtectedRoute', () => {
     });
 
     // Mock useLocation to return a test location
-    const mockLocation = { pathname: '/protected', state: null, search: '', hash: '', key: 'default' };
+    const mockLocation = {
+      pathname: '/protected',
+      state: null,
+      search: '',
+      hash: '',
+      key: 'default',
+    };
     vi.doMock('react-router-dom', async () => {
       const actual = await vi.importActual('react-router-dom');
       return {
@@ -157,7 +176,7 @@ describe('ProtectedRoute', () => {
         <ProtectedRoute>
           <TestComponent />
         </ProtectedRoute>
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     expect(queryByText('Protected Content')).not.toBeInTheDocument();

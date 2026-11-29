@@ -1,5 +1,5 @@
-import React from 'react';
 import type { ExitReason, TranslationKey } from '@naru/shared';
+import React from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 
 export interface ExitReasonBadgeProps {

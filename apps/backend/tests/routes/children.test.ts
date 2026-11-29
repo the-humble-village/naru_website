@@ -1,21 +1,21 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { Child, Family, User } from '@prisma/client';
-import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import jwt from 'jsonwebtoken';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { appConfig } from '@/config';
+import { withDeleted } from '@/middleware/soft-delete';
 import childrenRoutes from '@/routes/children';
 import {
-  testDb,
-  createTestUser,
-  createTestFamily,
   createTestChild,
+  createTestEnrollment,
+  createTestFamily,
   createTestMother,
   createTestProgram,
-  createTestEnrollment,
+  createTestUser,
+  testDb,
 } from '../setup';
-import { appConfig } from '@/config';
 
 // Create test app with children routes and error handler
 const app = new Hono();
@@ -32,11 +32,7 @@ app.route('/children', childrenRoutes);
 
 // Helper to create JWT tokens
 const createTokens = (userId: number, role: string, lang: string = 'en') => {
-  const accessToken = jwt.sign(
-    { userId, role, lang },
-    appConfig.JWT_SECRET,
-    { expiresIn: '15m' }
-  );
+  const accessToken = jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
   return accessToken;
 };
 
@@ -198,10 +194,14 @@ describe('Children Routes', () => {
     it('should treat an exited enrollment as unenrolled', async () => {
       const child = await createTestChild({ name: 'Graduated Child' });
       const program = await createTestProgram();
-      await createTestEnrollment(program.id, { childId: child.id }, {
-        exitedAt: new Date('2026-03-01'),
-        exitReason: 'GRADUATED',
-      });
+      await createTestEnrollment(
+        program.id,
+        { childId: child.id },
+        {
+          exitedAt: new Date('2026-03-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const response = await testClient.get('/children?unenrolled=true', caseworkerToken);
       const result = await response.json();
@@ -260,12 +260,16 @@ describe('Children Routes', () => {
     it('should link a child to a mother', async () => {
       const mother = await createTestMother({ name: 'Linked Mother' });
 
-      const response = await testClient.post('/children', {
-        name: 'Linked Child',
-        birthDate: '2025-02-01T00:00:00.000Z',
-        sex: 'FEMALE' as const,
-        motherId: mother.id,
-      }, caseworkerToken);
+      const response = await testClient.post(
+        '/children',
+        {
+          name: 'Linked Child',
+          birthDate: '2025-02-01T00:00:00.000Z',
+          sex: 'FEMALE' as const,
+          motherId: mother.id,
+        },
+        caseworkerToken,
+      );
       const result = await response.json();
 
       expect(response.status).toBe(201);
@@ -291,12 +295,16 @@ describe('Children Routes', () => {
       const localId = '550e8400-e29b-41d4-a716-446655440001';
       await createTestChild({ name: 'First Child', localId });
 
-      const response = await testClient.post('/children', {
-        name: 'Duplicate LocalId Child',
-        birthDate: '2022-05-01T00:00:00.000Z',
-        sex: 'MALE' as const,
-        localId,
-      }, caseworkerToken);
+      const response = await testClient.post(
+        '/children',
+        {
+          name: 'Duplicate LocalId Child',
+          birthDate: '2022-05-01T00:00:00.000Z',
+          sex: 'MALE' as const,
+          localId,
+        },
+        caseworkerToken,
+      );
 
       expect(response.status).toBe(400);
 
@@ -307,23 +315,31 @@ describe('Children Routes', () => {
     });
 
     it('should return 404 for non-existent family', async () => {
-      const response = await testClient.post('/children', {
-        name: 'Orphan Child',
-        birthDate: '2022-01-01T00:00:00.000Z',
-        sex: 'FEMALE' as const,
-        familyId: 99999,
-      }, caseworkerToken);
+      const response = await testClient.post(
+        '/children',
+        {
+          name: 'Orphan Child',
+          birthDate: '2022-01-01T00:00:00.000Z',
+          sex: 'FEMALE' as const,
+          familyId: 99999,
+        },
+        caseworkerToken,
+      );
 
       expect(response.status).toBe(404);
     });
 
     it('should return 404 for non-existent mother', async () => {
-      const response = await testClient.post('/children', {
-        name: 'Orphan Child',
-        birthDate: '2022-01-01T00:00:00.000Z',
-        sex: 'FEMALE' as const,
-        motherId: 99999,
-      }, caseworkerToken);
+      const response = await testClient.post(
+        '/children',
+        {
+          name: 'Orphan Child',
+          birthDate: '2022-01-01T00:00:00.000Z',
+          sex: 'FEMALE' as const,
+          motherId: 99999,
+        },
+        caseworkerToken,
+      );
 
       expect(response.status).toBe(404);
     });
@@ -339,10 +355,14 @@ describe('Children Routes', () => {
     });
 
     it('should validate request body', async () => {
-      const response = await testClient.post('/children', {
-        name: 'Invalid Child',
-        // Missing required birthDate and sex
-      }, caseworkerToken);
+      const response = await testClient.post(
+        '/children',
+        {
+          name: 'Invalid Child',
+          // Missing required birthDate and sex
+        },
+        caseworkerToken,
+      );
 
       expect(response.status).toBe(400);
     });
@@ -406,7 +426,11 @@ describe('Children Routes', () => {
         notes: 'Updated notes',
       };
 
-      const response = await testClient.put(`/children/${testChild.id}`, updateData, caseworkerToken);
+      const response = await testClient.put(
+        `/children/${testChild.id}`,
+        updateData,
+        caseworkerToken,
+      );
       const result = await response.json();
 
       expect(response.status).toBe(200);
@@ -414,16 +438,22 @@ describe('Children Routes', () => {
       expect(result.name).toBe(updateData.name);
       expect(result.notes).toBe(updateData.notes);
 
-      const dbChild = await testDb.child.findUnique(withDeleted({
-        where: { id: testChild.id },
-      }));
+      const dbChild = await testDb.child.findUnique(
+        withDeleted({
+          where: { id: testChild.id },
+        }),
+      );
       expect(dbChild?.name).toBe(updateData.name);
     });
 
     it('should handle partial updates', async () => {
-      const response = await testClient.put(`/children/${testChild.id}`, {
-        notes: 'Only the notes changed',
-      }, caseworkerToken);
+      const response = await testClient.put(
+        `/children/${testChild.id}`,
+        {
+          notes: 'Only the notes changed',
+        },
+        caseworkerToken,
+      );
       const result = await response.json();
 
       expect(response.status).toBe(200);
@@ -434,9 +464,13 @@ describe('Children Routes', () => {
     it('should reparent a child to a family', async () => {
       const orphan = await createTestChild({ name: 'Orphan Child' });
 
-      const response = await testClient.put(`/children/${orphan.id}`, {
-        familyId: testFamily.id,
-      }, caseworkerToken);
+      const response = await testClient.put(
+        `/children/${orphan.id}`,
+        {
+          familyId: testFamily.id,
+        },
+        caseworkerToken,
+      );
       const result = await response.json();
 
       expect(response.status).toBe(200);
@@ -448,7 +482,11 @@ describe('Children Routes', () => {
         localId: '661f9511-f30c-52e5-b827-557766551111',
       };
 
-      const response = await testClient.put(`/children/${testChild.id}`, updateData, caseworkerToken);
+      const response = await testClient.put(
+        `/children/${testChild.id}`,
+        updateData,
+        caseworkerToken,
+      );
       const result = await response.json();
 
       expect(response.status).toBe(200);
@@ -459,9 +497,13 @@ describe('Children Routes', () => {
       const existingLocalId = '772a0622-042d-43f6-8938-668877662222';
       await createTestChild({ name: 'Other Child', localId: existingLocalId });
 
-      const response = await testClient.put(`/children/${testChild.id}`, {
-        localId: existingLocalId,
-      }, caseworkerToken);
+      const response = await testClient.put(
+        `/children/${testChild.id}`,
+        {
+          localId: existingLocalId,
+        },
+        caseworkerToken,
+      );
 
       expect(response.status).toBe(400);
 
@@ -499,9 +541,11 @@ describe('Children Routes', () => {
         expect(result.message).toContain('deleted successfully');
       }
 
-      const dbChild = await testDb.child.findUnique(withDeleted({
-        where: { id: testChild.id },
-      }));
+      const dbChild = await testDb.child.findUnique(
+        withDeleted({
+          where: { id: testChild.id },
+        }),
+      );
       expect(dbChild?.deletedAt).toBeTruthy();
     });
 
@@ -510,9 +554,11 @@ describe('Children Routes', () => {
 
       expect(response.status).toBe(200);
 
-      const dbChild = await testDb.child.findUnique(withDeleted({
-        where: { id: testChild.id },
-      }));
+      const dbChild = await testDb.child.findUnique(
+        withDeleted({
+          where: { id: testChild.id },
+        }),
+      );
       expect(dbChild?.deletedAt).toBeTruthy();
     });
 
@@ -526,9 +572,11 @@ describe('Children Routes', () => {
         expect(result.message).toContain('Access denied');
       }
 
-      const dbChild = await testDb.child.findUnique(withDeleted({
-        where: { id: testChild.id },
-      }));
+      const dbChild = await testDb.child.findUnique(
+        withDeleted({
+          where: { id: testChild.id },
+        }),
+      );
       expect(dbChild?.deletedAt).toBeNull();
     });
 

@@ -1,11 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { type QuestionSetCreate, type QuestionSetRead, type QuestionSetUpdate } from '@naru/shared';
 import type { Prisma } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
-import {
-  type QuestionSetCreate,
-  type QuestionSetUpdate,
-  type QuestionSetRead,
-} from '@naru/shared';
 import prisma from '../db.js';
 
 const SET_SELECT = {
@@ -63,10 +60,9 @@ function fmt(set: QuestionSetRow): QuestionSetRead {
  * every program, and it is what the visit form asks for. Without it the filter is
  * an exact match, which is what the admin screen wants.
  */
-export async function listQuestionSets(options: {
-  programId?: number;
-  includeShared?: boolean;
-} = {}): Promise<QuestionSetRead[]> {
+export async function listQuestionSets(
+  options: { programId?: number; includeShared?: boolean } = {},
+): Promise<QuestionSetRead[]> {
   const where: Prisma.QuestionSetWhereInput = {};
 
   if (options.programId !== undefined) {
@@ -120,7 +116,7 @@ export async function createQuestionSet(data: QuestionSetCreate): Promise<Questi
  */
 export async function updateQuestionSet(
   id: number,
-  data: QuestionSetUpdate
+  data: QuestionSetUpdate,
 ): Promise<QuestionSetRead> {
   const existing = await prisma.questionSet.findUnique({ where: { id }, select: { id: true } });
   if (!existing) throw new HTTPException(404, { message: 'Question set not found' });
@@ -128,8 +124,7 @@ export async function updateQuestionSet(
   await assertProgramExists(data.programId);
   if (data.questionIds !== undefined) await assertQuestionsExist(data.questionIds);
 
-  const retiredQuestionIds =
-    data.questionIds === undefined ? [] : await findRetiredMemberIds(id);
+  const retiredQuestionIds = data.questionIds === undefined ? [] : await findRetiredMemberIds(id);
 
   const set = await prisma.questionSet.update({
     where: { id },

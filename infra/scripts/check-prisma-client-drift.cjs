@@ -36,7 +36,9 @@ const src = fs.readFileSync(schemaPath, 'utf8');
 const models = [...src.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)];
 
 if (models.length === 0) {
-  console.error('FATAL: parsed 0 models out of ' + schemaPath + ' — refusing to report a clean bill of health.');
+  console.error(
+    'FATAL: parsed 0 models out of ' + schemaPath + ' — refusing to report a clean bill of health.',
+  );
   process.exit(1);
 }
 
@@ -64,9 +66,17 @@ for (const [, name, body] of models) {
 }
 
 if (problems.length) {
-  console.error('Generated Prisma client is STALE — ' + problems.length + ' of ' + models.length + ' models disagree with the schema:');
+  console.error(
+    'Generated Prisma client is STALE — ' +
+      problems.length +
+      ' of ' +
+      models.length +
+      ' models disagree with the schema:',
+  );
   for (const p of problems) console.error('  - ' + p);
-  console.error('Fix: run `npx prisma generate` where @prisma/client resolves, then restart the service.');
+  console.error(
+    'Fix: run `npx prisma generate` where @prisma/client resolves, then restart the service.',
+  );
   process.exit(1);
 }
 

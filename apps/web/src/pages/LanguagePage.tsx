@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { UserRead } from '@naru/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import React, { useState } from 'react';
 import { usersApi } from '../api/users';
-import { useAuthStore } from '../store/auth';
 import { useTranslation } from '../hooks/useTranslation';
+import { useAuthStore } from '../store/auth';
 
 /**
  * LanguagePage - Language selection and preference setting.
@@ -58,7 +58,9 @@ export const LanguagePage: React.FC = () => {
       <h1 className="text-2xl font-serif font-bold text-hv-charcoal mb-6">{t('lang.title')}</h1>
 
       <div className="bg-white p-6 rounded-xl border border-hv-border max-w-md">
-        <h2 className="text-lg font-serif font-semibold text-hv-charcoal mb-4">{t('lang.label')}</h2>
+        <h2 className="text-lg font-serif font-semibold text-hv-charcoal mb-4">
+          {t('lang.label')}
+        </h2>
 
         <div className="space-y-3">
           <label className="flex items-center">

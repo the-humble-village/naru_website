@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { EventCreateSchema } from '@naru/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
-import { EventCreateSchema } from '@naru/shared';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { eventsApi } from '../../api/events';
 import { FormField, PageHeader } from '../../components';
 import { parseZodErrors, useTranslation } from '../../hooks';
@@ -53,9 +53,7 @@ export const AddEventPage: React.FC = () => {
     },
   });
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {

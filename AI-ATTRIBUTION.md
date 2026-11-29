@@ -120,3 +120,8 @@ Task: Replaced Zod's default messages in the web forms with plain English and Sp
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Bumped turbo from 2.11.10 to 2.11.13 to pick up the latest patch release.
+
+## 2026-11-28: biome.json (new file), package.json, pnpm-lock.yaml, .github/workflows/pipeline.yml, AGENTS.md, AI-ATTRIBUTION.md, plus 295 .ts/.tsx/.js/.cjs/.json/.css files across apps/ and packages/ reformatted by Biome
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Added Biome so `pnpm format` formats code, sorts imports and deletes unused imports, and CI checks it, because the repo had no formatter or linter and unused imports were never removed. Ran it once over the codebase, which removed 58 unused imports.

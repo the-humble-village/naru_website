@@ -1,12 +1,12 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
 import { render, screen } from '@testing-library/react';
+import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { PageHeader } from '@/components/ui/PageHeader';
 
-const renderWithRouter = (ui: React.ReactElement) =>
-  render(<MemoryRouter>{ui}</MemoryRouter>);
+const renderWithRouter = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe('PageHeader', () => {
   describe('Title', () => {
@@ -18,7 +18,9 @@ describe('PageHeader', () => {
 
   describe('Back link', () => {
     it('renders back link when backTo and backLabel are provided', () => {
-      renderWithRouter(<PageHeader title="Details" backTo="/families" backLabel="Back to Families" />);
+      renderWithRouter(
+        <PageHeader title="Details" backTo="/families" backLabel="Back to Families" />,
+      );
       const link = screen.getByRole('link', { name: /back to families/i });
       expect(link).toBeInTheDocument();
       expect(link).toHaveAttribute('href', '/families');
@@ -37,12 +39,7 @@ describe('PageHeader', () => {
 
   describe('Actions slot', () => {
     it('renders action elements when provided', () => {
-      renderWithRouter(
-        <PageHeader
-          title="Details"
-          actions={<button>Edit</button>}
-        />
-      );
+      renderWithRouter(<PageHeader title="Details" actions={<button>Edit</button>} />);
       expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
     });
 
@@ -61,7 +58,7 @@ describe('PageHeader', () => {
               <button>Delete</button>
             </>
           }
-        />
+        />,
       );
       expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();

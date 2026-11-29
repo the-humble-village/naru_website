@@ -1,22 +1,22 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { User } from '@prisma/client';
-import { describe, it, expect, beforeEach } from 'vitest';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import jwt from 'jsonwebtoken';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { appConfig } from '@/config';
 import dashboardRoutes from '@/routes/dashboard';
 import {
-  testDb,
-  createTestUser,
-  createTestFamily,
   createTestChild,
+  createTestEnrollment,
+  createTestFamily,
   createTestMother,
   createTestPerson,
   createTestProgram,
-  createTestEnrollment,
+  createTestUser,
   createTestVisit,
+  testDb,
 } from '../setup';
-import { appConfig } from '@/config';
 
 // Create test app with dashboard routes and error handler
 const app = new Hono();
@@ -33,11 +33,7 @@ app.route('/', dashboardRoutes);
 
 // Helper to create JWT tokens
 const createTokens = (userId: number, role: string, lang: string = 'en') => {
-  const accessToken = jwt.sign(
-    { userId, role, lang },
-    appConfig.JWT_SECRET,
-    { expiresIn: '15m' }
-  );
+  const accessToken = jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
   return accessToken;
 };
 
@@ -122,8 +118,16 @@ describe('Dashboard Routes', () => {
       await createTestChild({ familyId: family.id });
       await createTestChild({ familyId: family.id, deletedAt });
 
-      const program = await createTestProgram({ name: 'PAF', kind: 'FAMILY_PAF', subjectType: 'FAMILY' });
-      const other = await createTestProgram({ name: 'PAF 2', kind: 'FAMILY_PAF', subjectType: 'FAMILY' });
+      const program = await createTestProgram({
+        name: 'PAF',
+        kind: 'FAMILY_PAF',
+        subjectType: 'FAMILY',
+      });
+      const other = await createTestProgram({
+        name: 'PAF 2',
+        kind: 'FAMILY_PAF',
+        subjectType: 'FAMILY',
+      });
       const enrollment = await createTestEnrollment(program.id, { familyId: family.id });
       await createTestVisit(enrollment.id, { visitDate: new Date('2026-02-01') });
       await createTestVisit(enrollment.id, { visitDate: new Date('2026-03-01'), deletedAt });
@@ -144,7 +148,7 @@ describe('Dashboard Routes', () => {
       const enrollment = await createTestEnrollment(
         program.id,
         { childId: child.id },
-        { deletedAt: new Date() }
+        { deletedAt: new Date() },
       );
       await createTestVisit(enrollment.id, { visitDate: new Date() });
 
@@ -224,15 +228,21 @@ describe('Dashboard Routes', () => {
       const exited = await createTestChild({ name: 'Exited Child' });
 
       await createTestEnrollment(program.id, { childId: active.id });
-      await createTestEnrollment(program.id, { childId: exited.id }, {
-        exitedAt: new Date('2026-03-01'),
-        exitReason: 'GRADUATED',
-      });
+      await createTestEnrollment(
+        program.id,
+        { childId: exited.id },
+        {
+          exitedAt: new Date('2026-03-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const response = await testClient.get('/', accessToken);
       const data = await response.json();
 
-      const row = data.enrollmentsByProgram.find((p: { programId: unknown }) => p.programId === program.id);
+      const row = data.enrollmentsByProgram.find(
+        (p: { programId: unknown }) => p.programId === program.id,
+      );
       expect(row.active).toBe(1);
       expect(data.stats.activeEnrollments).toBe(1);
     });
@@ -274,7 +284,9 @@ describe('Dashboard Routes', () => {
       const response = await testClient.get('/', accessToken);
       const data = await response.json();
 
-      const row = data.communityBreakdown.find((c: { communityId: unknown }) => c.communityId === community.id);
+      const row = data.communityBreakdown.find(
+        (c: { communityId: unknown }) => c.communityId === community.id,
+      );
       expect(row.families).toBe(1);
       expect(row.children).toBe(1);
       expect(row.activeEnrollments).toBe(1);
@@ -338,7 +350,7 @@ describe('Dashboard Routes', () => {
       await createTestEnrollment(
         program.id,
         { childId: child.id },
-        { exitedAt: new Date('2026-06-01'), exitReason: 'GRADUATED' }
+        { exitedAt: new Date('2026-06-01'), exitReason: 'GRADUATED' },
       );
 
       const response = await testClient.get('/unenrolled-count', accessToken);

@@ -1,18 +1,19 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { beforeEach, describe, expect, it } from 'vitest';
 import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
 import mothersRoutes from '@/routes/mothers';
+import { mountRoutes, tokenFor } from '../http';
 import {
-  testDb,
-  createTestUser,
+  createTestCommunity,
+  createTestEnrollment,
   createTestFamily,
   createTestMother,
   createTestPerson,
-  createTestCommunity,
   createTestProgram,
-  createTestEnrollment,
+  createTestUser,
+  testDb,
 } from '../setup';
-import { mountRoutes, tokenFor } from '../http';
 
 const client = mountRoutes('/mothers', mothersRoutes);
 
@@ -21,8 +22,16 @@ describe('Mothers Routes', () => {
   let supervisorToken: string;
 
   beforeEach(async () => {
-    const caseworker = await createTestUser({ login: 'cw', email: 'cw@example.com', role: 'CASEWORKER' });
-    const supervisor = await createTestUser({ login: 'sv', email: 'sv@example.com', role: 'SUPERVISOR' });
+    const caseworker = await createTestUser({
+      login: 'cw',
+      email: 'cw@example.com',
+      role: 'CASEWORKER',
+    });
+    const supervisor = await createTestUser({
+      login: 'sv',
+      email: 'sv@example.com',
+      role: 'SUPERVISOR',
+    });
 
     caseworkerToken = tokenFor(caseworker);
     supervisorToken = tokenFor(supervisor);
@@ -55,8 +64,14 @@ describe('Mothers Routes', () => {
     it('stores the birth-history counts', async () => {
       const res = await client.post(
         '/mothers',
-        { name: 'Counts', pregnancies: 3, childrenCount: 2, breastfedCount: 2, malnutritionDeaths: 0 },
-        caseworkerToken
+        {
+          name: 'Counts',
+          pregnancies: 3,
+          childrenCount: 2,
+          breastfedCount: 2,
+          malnutritionDeaths: 0,
+        },
+        caseworkerToken,
       );
 
       const body = await res.json();
@@ -73,7 +88,7 @@ describe('Mothers Routes', () => {
       const res = await client.post(
         '/mothers',
         { name: 'Linked', familyId: family.id, communityId: community.id, midwifeId: midwife.id },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -171,10 +186,14 @@ describe('Mothers Routes', () => {
       await createTestMother({ name: 'Never enrolled' });
 
       await createTestEnrollment(program.id, { motherId: enrolled.id });
-      await createTestEnrollment(program.id, { motherId: exited.id }, {
-        exitedAt: new Date('2026-03-01'),
-        exitReason: 'GRADUATED',
-      });
+      await createTestEnrollment(
+        program.id,
+        { motherId: exited.id },
+        {
+          exitedAt: new Date('2026-03-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const res = await client.get('/mothers?unenrolled=true', caseworkerToken);
       const body = await res.json();
@@ -224,7 +243,7 @@ describe('Mothers Routes', () => {
       const res = await client.put(
         `/mothers/${mother.id}`,
         { name: 'After', pregnancies: 4 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(200);
@@ -263,9 +282,11 @@ describe('Mothers Routes', () => {
       const res = await client.delete(`/mothers/${mother.id}`, supervisorToken);
       expect(res.status).toBe(200);
 
-      const row = await testDb.mother.findFirst(withDeleted({
-        where: { id: mother.id },
-      }));
+      const row = await testDb.mother.findFirst(
+        withDeleted({
+          where: { id: mother.id },
+        }),
+      );
       expect(row!.deletedAt).not.toBeNull();
     });
 

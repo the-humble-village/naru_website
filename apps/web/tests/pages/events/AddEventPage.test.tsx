@@ -1,11 +1,11 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { AddEventPage } from '@/pages/events/AddEventPage';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { eventsApi } from '@/api/events';
+import { AddEventPage } from '@/pages/events/AddEventPage';
 
 vi.mock('@/api/events', () => ({
   eventsApi: {
@@ -40,7 +40,7 @@ const renderPage = () => {
       <MemoryRouter>
         <AddEventPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -62,7 +62,7 @@ describe('AddEventPage', () => {
 
     const now = new Date();
     const expected = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
-      now.getDate()
+      now.getDate(),
     ).padStart(2, '0')}`;
     expect(screen.getByLabelText(/events.field_date/)).toHaveValue(expected);
   });

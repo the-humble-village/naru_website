@@ -1,7 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { Hono } from 'hono';
+
 import { zValidator } from '@hono/zod-validator';
 import { LoginSchema } from '@naru/shared';
+import { Hono } from 'hono';
 import { z } from 'zod';
 import { loginRateLimit } from '../middleware/rate-limit.js';
 import * as authService from '../services/auth.service.js';
@@ -27,12 +28,19 @@ app.post('/login', loginRateLimit, zValidator('json', LoginSchema), async (c) =>
  * POST /refresh
  * Exchange refresh token for new access token
  */
-app.post('/refresh', zValidator('json', z.object({
-  refreshToken: z.string().min(1),
-})), async (c) => {
-  const { refreshToken } = c.req.valid('json');
-  const authResponse = await authService.refreshToken(refreshToken);
-  return c.json(authResponse);
-});
+app.post(
+  '/refresh',
+  zValidator(
+    'json',
+    z.object({
+      refreshToken: z.string().min(1),
+    }),
+  ),
+  async (c) => {
+    const { refreshToken } = c.req.valid('json');
+    const authResponse = await authService.refreshToken(refreshToken);
+    return c.json(authResponse);
+  },
+);
 
 export default app;

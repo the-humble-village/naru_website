@@ -16,7 +16,11 @@ export const FileReadSchema = z.object({
 export const PresignUploadRequestSchema = z.object({
   filename: z.string().min(1).max(256),
   mimeType: z.string().min(1).max(128),
-  size: z.number().int().positive().max(10 * 1024 * 1024), // 10 MB max
+  size: z
+    .number()
+    .int()
+    .positive()
+    .max(10 * 1024 * 1024), // 10 MB max
 });
 
 // Presign upload response — server returns a presigned PUT URL
@@ -43,10 +47,12 @@ export const PresignDownloadRequestSchema = z.object({
 
 // Presign download response — server returns presigned GET URLs
 export const PresignDownloadResponseSchema = z.object({
-  urls: z.array(z.object({
-    fileId: z.number().int().positive(),
-    url: z.string(),
-  })),
+  urls: z.array(
+    z.object({
+      fileId: z.number().int().positive(),
+      url: z.string(),
+    }),
+  ),
 });
 
 // Inferred types for TypeScript

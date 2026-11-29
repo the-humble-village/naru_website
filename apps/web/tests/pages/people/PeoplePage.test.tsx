@@ -1,13 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { PeoplePage } from '@/pages/people/PeoplePage';
-import { peopleApi } from '@/api/people';
-import { adminApi } from '@/api/admin';
+
 import type { PersonRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminApi } from '@/api/admin';
+import { peopleApi } from '@/api/people';
+import { PeoplePage } from '@/pages/people/PeoplePage';
 
 vi.mock('@/api/people', () => ({
   peopleApi: {
@@ -53,7 +53,7 @@ const renderPage = () => {
       <QueryClientProvider client={queryClient}>
         <PeoplePage />
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -102,7 +102,7 @@ describe('PeoplePage', () => {
 
     await waitFor(() => {
       expect(peopleApi.listPeople).toHaveBeenLastCalledWith(
-        expect.objectContaining({ siteId: 9, skip: 0 })
+        expect.objectContaining({ siteId: 9, skip: 0 }),
       );
     });
   });

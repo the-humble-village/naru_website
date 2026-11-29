@@ -28,10 +28,7 @@ export const DeferredReportSlugEnum = z.enum(DEFERRED_REPORT_SLUGS);
 const emptyToUndefined = (value: unknown) => (value === '' || value === null ? undefined : value);
 
 const OptionalDate = z.preprocess(emptyToUndefined, DateOnlySchema.optional());
-const OptionalId = z.preprocess(
-  emptyToUndefined,
-  z.coerce.number().int().positive().optional()
-);
+const OptionalId = z.preprocess(emptyToUndefined, z.coerce.number().int().positive().optional());
 
 // One filter shape for every report. `siteId` and `communityId` mean the
 // subject's home site/community on subject-scoped reports and where the visit

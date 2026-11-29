@@ -1,13 +1,14 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+
+import { FamilyListItem, LookupRead } from '@naru/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { vi } from 'vitest';
-import { FamiliesPage } from '@/pages/families/FamiliesPage';
-import { familiesApi } from '@/api/families';
 import { adminApi } from '@/api/admin';
-import { FamilyListItem, LookupRead } from '@naru/shared';
+import { familiesApi } from '@/api/families';
+import { FamiliesPage } from '@/pages/families/FamiliesPage';
 
 // Mock the API modules
 vi.mock('@/api/families');
@@ -18,8 +19,18 @@ const mockAdminApi = vi.mocked(adminApi);
 
 // Test data
 const mockCommunities: LookupRead[] = [
-  { id: 1, title: 'Community A', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
-  { id: 2, title: 'Community B', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
+  {
+    id: 1,
+    title: 'Community A',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+  },
+  {
+    id: 2,
+    title: 'Community B',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+  },
 ];
 
 const mockSites: LookupRead[] = [
@@ -78,7 +89,7 @@ const renderWithProviders = (component: React.ReactElement) => {
   return render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>{component}</BrowserRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -118,7 +129,7 @@ describe('FamiliesPage', () => {
       await waitFor(() => {
         const communitySelect = screen.getByLabelText(/community/i);
         const options = communitySelect.querySelectorAll('option');
-        const optionTexts = Array.from(options).map(option => option.textContent);
+        const optionTexts = Array.from(options).map((option) => option.textContent);
 
         expect(optionTexts).toContain('Community A');
         expect(optionTexts).toContain('Community B');
@@ -323,8 +334,12 @@ describe('FamiliesPage', () => {
       await waitFor(() => {
         // Check table headers
         expect(within(screen.getByRole('table')).getByText('Family Name')).toBeInTheDocument();
-        expect(within(screen.getByRole('table')).getByRole('columnheader', { name: /Community/ })).toBeInTheDocument();
-        expect(within(screen.getByRole('table')).getByRole('columnheader', { name: /Crisis Status/ })).toBeInTheDocument();
+        expect(
+          within(screen.getByRole('table')).getByRole('columnheader', { name: /Community/ }),
+        ).toBeInTheDocument();
+        expect(
+          within(screen.getByRole('table')).getByRole('columnheader', { name: /Crisis Status/ }),
+        ).toBeInTheDocument();
         expect(within(screen.getByRole('table')).getByText('Last Visited')).toBeInTheDocument();
 
         // Check family data
@@ -473,18 +488,30 @@ describe('FamiliesPage', () => {
     });
   });
 
-
   it('clears the family search, community, and crisis filter together', async () => {
     renderWithProviders(<FamiliesPage />);
     await screen.findAllByText('Garcia Family');
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Garcia' } });
     fireEvent.change(screen.getByLabelText('Community'), { target: { value: '1' } });
     fireEvent.click(screen.getByRole('checkbox', { name: /in crisis/i }));
-    await waitFor(() => expect(mockFamiliesApi.listFamilies).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'Garcia', communityId: 1, inCrisis: true })));
+    await waitFor(() =>
+      expect(mockFamiliesApi.listFamilies).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: 'Garcia', communityId: 1, inCrisis: true }),
+      ),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-    await waitFor(() => expect(mockFamiliesApi.listFamilies).toHaveBeenLastCalledWith(expect.objectContaining({ search: undefined, siteId: undefined, communityId: undefined, inCrisis: undefined, skip: 0 })));
+    await waitFor(() =>
+      expect(mockFamiliesApi.listFamilies).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          search: undefined,
+          siteId: undefined,
+          communityId: undefined,
+          inCrisis: undefined,
+          skip: 0,
+        }),
+      ),
+    );
     expect(screen.getByRole('checkbox', { name: /in crisis/i })).not.toBeChecked();
     expect(screen.getByRole('searchbox')).toHaveValue('');
   });
-
 });

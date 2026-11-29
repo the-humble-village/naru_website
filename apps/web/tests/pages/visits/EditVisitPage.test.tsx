@@ -1,15 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useParams } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { enrollmentsApi } from '@/api/enrollments';
+import { mothersApi } from '@/api/mothers';
+import { programsApi } from '@/api/programs';
+import { visitsApi } from '@/api/visits';
 import type { VisitFormProps } from '@/components/VisitForm';
 import EditVisitPage from '@/pages/visits/EditVisitPage';
-import { visitsApi } from '@/api/visits';
-import { enrollmentsApi } from '@/api/enrollments';
-import { programsApi } from '@/api/programs';
-import { mothersApi } from '@/api/mothers';
 
 const { mockVisitForm, mockNavigate } = vi.hoisted(() => ({
   mockVisitForm: vi.fn(),
@@ -133,7 +133,7 @@ const renderPage = () => {
       <MemoryRouter>
         <EditVisitPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 

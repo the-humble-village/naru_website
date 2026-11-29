@@ -1,9 +1,5 @@
+import { type ReportIndexResponse, type ReportResponse, type ReportSlug } from '@naru/shared';
 import { apiClient } from './client';
-import {
-  type ReportIndexResponse,
-  type ReportResponse,
-  type ReportSlug,
-} from '@naru/shared';
 
 export interface ReportParams {
   from?: string;
@@ -36,7 +32,7 @@ export const listReports = async (): Promise<ReportIndexResponse> => {
 
 export const fetchReport = async (
   slug: ReportSlug,
-  params: ReportParams = {}
+  params: ReportParams = {},
 ): Promise<ReportResponse> => {
   const response = await apiClient.get<ReportResponse>(`/reports/${slug}${toQuery(params)}`);
   return response.data;
@@ -44,7 +40,7 @@ export const fetchReport = async (
 
 export const exportReport = async (
   slug: ReportSlug,
-  params: ReportParams = {}
+  params: ReportParams = {},
 ): Promise<{ blob: Blob; filename: string }> => {
   const response = await apiClient.get<Blob>(`/reports/${slug}/export${toQuery(params)}`, {
     responseType: 'blob',
@@ -62,7 +58,7 @@ export const exportReport = async (
  */
 export const downloadReport = async (
   slug: ReportSlug,
-  params: ReportParams = {}
+  params: ReportParams = {},
 ): Promise<void> => {
   const { blob, filename } = await exportReport(slug, params);
   const url = URL.createObjectURL(blob);

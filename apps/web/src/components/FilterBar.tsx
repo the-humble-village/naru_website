@@ -47,17 +47,17 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
   const has = (field: FilterField) => fields.includes(field);
 
-  const selectId = (key: 'siteId' | 'programId' | 'communityId') => (
-    event: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    onChange({ ...value, [key]: event.target.value === '' ? null : Number(event.target.value) });
-  };
+  const selectId =
+    (key: 'siteId' | 'programId' | 'communityId') =>
+    (event: React.ChangeEvent<HTMLSelectElement>) => {
+      onChange({ ...value, [key]: event.target.value === '' ? null : Number(event.target.value) });
+    };
 
   const renderSelect = (
     id: string,
     label: string,
     key: 'siteId' | 'programId' | 'communityId',
-    options: FilterOption[]
+    options: FilterOption[],
   ) => (
     <div className="min-w-0 md:w-48">
       <label htmlFor={id} className={LABEL}>
@@ -91,7 +91,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               type="date"
               value={value.dateFrom ?? ''}
               onChange={(event) =>
-                onChange({ ...value, dateFrom: event.target.value === '' ? null : event.target.value })
+                onChange({
+                  ...value,
+                  dateFrom: event.target.value === '' ? null : event.target.value,
+                })
               }
               className={FIELD}
             />
@@ -105,7 +108,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               type="date"
               value={value.dateTo ?? ''}
               onChange={(event) =>
-                onChange({ ...value, dateTo: event.target.value === '' ? null : event.target.value })
+                onChange({
+                  ...value,
+                  dateTo: event.target.value === '' ? null : event.target.value,
+                })
               }
               className={FIELD}
             />

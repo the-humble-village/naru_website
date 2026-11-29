@@ -1,7 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+
+import { DateOnlySchema, EventCreateSchema, en, es, LoginSchema, PhoneSchema } from '@naru/shared';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { DateOnlySchema, en, es, EventCreateSchema, LoginSchema, PhoneSchema } from '@naru/shared';
 import { parseZodErrors } from '@/hooks/useFieldErrors';
 import { installValidationMessages } from '@/utils/validationMessages';
 
@@ -24,10 +25,25 @@ describe('validation messages', () => {
     ['a blank string', z.string().min(1), '', en['validation.required']],
     ['a missing value', z.number(), null, en['validation.required']],
     ['a blank choice', z.enum(['A']), '', en['validation.required']],
-    ['a short string', z.string().min(12), 'abc', en['validation.too_short'].replace('{min}', '12')],
+    [
+      'a short string',
+      z.string().min(12),
+      'abc',
+      en['validation.too_short'].replace('{min}', '12'),
+    ],
     ['a long string', z.string().max(2), 'abc', en['validation.too_long'].replace('{max}', '2')],
-    ['a small number', z.number().min(0), -1, en['validation.number_too_small'].replace('{min}', '0')],
-    ['a large number', z.number().max(11), 12, en['validation.number_too_big'].replace('{max}', '11')],
+    [
+      'a small number',
+      z.number().min(0),
+      -1,
+      en['validation.number_too_small'].replace('{min}', '0'),
+    ],
+    [
+      'a large number',
+      z.number().max(11),
+      12,
+      en['validation.number_too_big'].replace('{max}', '11'),
+    ],
     ['a bad email', z.string().email(), 'nope', en['validation.invalid_email']],
     ['a bad date', DateOnlySchema, 'soon', en['validation.invalid_date']],
     ['a bad phone number', PhoneSchema, 'call me', en['validation.invalid_phone']],

@@ -1,5 +1,5 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -24,11 +24,12 @@ vi.mock('@/store/auth', () => ({
   useAuthStore: () => mockUseAuthStore(),
 }));
 
-const renderPage = () => render(
-  <MemoryRouter>
-    <AdminPage />
-  </MemoryRouter>
-);
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <AdminPage />
+    </MemoryRouter>,
+  );
 
 describe('AdminPage', () => {
   beforeEach(() => {
@@ -75,7 +76,9 @@ describe('AdminPage', () => {
     ]) {
       expect(screen.getByRole('link', { name })).toHaveAttribute('href', `/admin/${path}`);
     }
-    expect(screen.getByRole('link', { name: 'My Team' })).toHaveAccessibleDescription('Accounts and permissions');
+    expect(screen.getByRole('link', { name: 'My Team' })).toHaveAccessibleDescription(
+      'Accounts and permissions',
+    );
   });
 
   it('translates the heading, sections, and descriptions into Spanish', () => {
@@ -85,7 +88,9 @@ describe('AdminPage', () => {
     expect(screen.getByRole('region', { name: 'Personas' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Programas' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Datos de referencia' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Mi Equipo' })).toHaveAccessibleDescription('Cuentas y permisos');
+    expect(screen.getByRole('link', { name: 'Mi Equipo' })).toHaveAccessibleDescription(
+      'Cuentas y permisos',
+    );
   });
 
   it('shows only the permitted People section for a supervisor', () => {
@@ -104,16 +109,23 @@ describe('AdminPage', () => {
     const { rerender } = renderPage();
     expect(screen.getAllByRole('link')).toHaveLength(9);
     mockUseAuthStore.mockReturnValue({ user: { ...mockUser, role: 'SUPERVISOR' }, lang: 'en' });
-    rerender(<MemoryRouter><AdminPage /></MemoryRouter>);
+    rerender(
+      <MemoryRouter>
+        <AdminPage />
+      </MemoryRouter>,
+    );
     expect(screen.getAllByRole('region')).toHaveLength(1);
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Birthing Assistants' })).toBeInTheDocument();
   });
 
-  it.each(['CASEWORKER', null])('hides all admin destinations without a staff role (%s)', role => {
-    mockUseAuthStore.mockReturnValue({ user: role ? { ...mockUser, role } : null, lang: 'en' });
-    renderPage();
-    expect(screen.queryAllByRole('region')).toHaveLength(0);
-    expect(screen.queryAllByRole('link')).toHaveLength(0);
-  });
+  it.each(['CASEWORKER', null])(
+    'hides all admin destinations without a staff role (%s)',
+    (role) => {
+      mockUseAuthStore.mockReturnValue({ user: role ? { ...mockUser, role } : null, lang: 'en' });
+      renderPage();
+      expect(screen.queryAllByRole('region')).toHaveLength(0);
+      expect(screen.queryAllByRole('link')).toHaveLength(0);
+    },
+  );
 });

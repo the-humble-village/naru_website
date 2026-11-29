@@ -1,12 +1,12 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { User } from '@prisma/client';
-import { describe, it, expect, beforeEach } from 'vitest';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import jwt from 'jsonwebtoken';
-import adminRoutes from '@/routes/admin';
-import { testDb, createTestUser } from '../setup';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { appConfig } from '@/config';
+import adminRoutes from '@/routes/admin';
+import { createTestUser, testDb } from '../setup';
 
 // Create test app with admin routes and error handler
 const app = new Hono();
@@ -23,11 +23,7 @@ app.route('/admin', adminRoutes);
 
 // Helper to create JWT tokens
 const createTokens = (userId: number, role: string, lang: string = 'en') => {
-  const accessToken = jwt.sign(
-    { userId, role, lang },
-    appConfig.JWT_SECRET,
-    { expiresIn: '15m' }
-  );
+  const accessToken = jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
   return accessToken;
 };
 
@@ -171,13 +167,7 @@ describe('Admin Routes', () => {
 
     it('should work for all lookup table types', async () => {
       // Test each lookup table type
-      const tables = [
-        'communities',
-        'sites',
-        'resources',
-        'training',
-        'examination-types'
-      ];
+      const tables = ['communities', 'sites', 'resources', 'training', 'examination-types'];
 
       for (const table of tables) {
         const response = await testClient.get(`/admin/${table}`, adminToken);
@@ -232,7 +222,7 @@ describe('Admin Routes', () => {
   describe('POST /admin/:table', () => {
     it('should create community successfully', async () => {
       const newCommunity = {
-        title: 'New Test Community'
+        title: 'New Test Community',
       };
 
       const response = await testClient.post('/admin/communities', newCommunity, adminToken);
@@ -295,7 +285,11 @@ describe('Admin Routes', () => {
 
       // Title too long (over 1024 chars)
       const longTitle = 'x'.repeat(1025);
-      const response3 = await testClient.post('/admin/communities', { title: longTitle }, adminToken);
+      const response3 = await testClient.post(
+        '/admin/communities',
+        { title: longTitle },
+        adminToken,
+      );
       expect(response3.status).toBe(400);
     });
 
@@ -303,23 +297,28 @@ describe('Admin Routes', () => {
       await createTestCommunity('Test Community');
 
       // Exact duplicate
-      const response1 = await testClient.post('/admin/communities',
-        { title: 'Test Community' }, adminToken);
+      const response1 = await testClient.post(
+        '/admin/communities',
+        { title: 'Test Community' },
+        adminToken,
+      );
       expect(response1.status).toBe(400);
       const error1 = await response1.json();
       expect(error1.message).toContain('already exists');
 
       // Case-insensitive duplicate
-      const response2 = await testClient.post('/admin/communities',
-        { title: 'TEST COMMUNITY' }, adminToken);
+      const response2 = await testClient.post(
+        '/admin/communities',
+        { title: 'TEST COMMUNITY' },
+        adminToken,
+      );
       expect(response2.status).toBe(400);
       const error2 = await response2.json();
       expect(error2.message).toContain('already exists');
     });
 
     it('should return 400 for invalid table name', async () => {
-      const response = await testClient.post('/admin/invalid-table',
-        { title: 'Test' }, adminToken);
+      const response = await testClient.post('/admin/invalid-table', { title: 'Test' }, adminToken);
       expect(response.status).toBe(400);
     });
   });
@@ -329,8 +328,11 @@ describe('Admin Routes', () => {
       const community = await createTestCommunity('Original Title');
       const updatedData = { title: 'Updated Title' };
 
-      const response = await testClient.put(`/admin/communities/${community.id}`,
-        updatedData, adminToken);
+      const response = await testClient.put(
+        `/admin/communities/${community.id}`,
+        updatedData,
+        adminToken,
+      );
       expect(response.status).toBe(200);
       const updated = await response.json();
       expect(updated.title).toBe(updatedData.title);
@@ -348,8 +350,11 @@ describe('Admin Routes', () => {
 
       for (const { table, creator } of testData) {
         const entry = await creator('Original Title');
-        const response = await testClient.put(`/admin/${table}/${entry.id}`,
-          { title: 'Updated Title' }, adminToken);
+        const response = await testClient.put(
+          `/admin/${table}/${entry.id}`,
+          { title: 'Updated Title' },
+          adminToken,
+        );
         expect(response.status).toBe(200);
         const updated = await response.json();
         expect(updated.title).toBe('Updated Title');
@@ -361,24 +366,36 @@ describe('Admin Routes', () => {
       const updatedData = { title: 'Updated Title' };
 
       // Caseworker should be denied
-      const response1 = await testClient.put(`/admin/communities/${community.id}`,
-        updatedData, caseworkerToken);
+      const response1 = await testClient.put(
+        `/admin/communities/${community.id}`,
+        updatedData,
+        caseworkerToken,
+      );
       expect(response1.status).toBe(403);
 
       // Supervisor should be denied
-      const response2 = await testClient.put(`/admin/communities/${community.id}`,
-        updatedData, supervisorToken);
+      const response2 = await testClient.put(
+        `/admin/communities/${community.id}`,
+        updatedData,
+        supervisorToken,
+      );
       expect(response2.status).toBe(403);
 
       // Admin should succeed
-      const response3 = await testClient.put(`/admin/communities/${community.id}`,
-        updatedData, adminToken);
+      const response3 = await testClient.put(
+        `/admin/communities/${community.id}`,
+        updatedData,
+        adminToken,
+      );
       expect(response3.status).toBe(200);
     });
 
     it('should return 404 for non-existent entry', async () => {
-      const response = await testClient.put('/admin/communities/99999',
-        { title: 'Updated' }, adminToken);
+      const response = await testClient.put(
+        '/admin/communities/99999',
+        { title: 'Updated' },
+        adminToken,
+      );
       expect(response.status).toBe(404);
       const error = await response.json();
       expect(error.message).toContain('not found');
@@ -389,8 +406,11 @@ describe('Admin Routes', () => {
       const community2 = await createTestCommunity('Community 2');
 
       // Try to update community2 to have same title as community1
-      const response = await testClient.put(`/admin/communities/${community2.id}`,
-        { title: 'Community 1' }, adminToken);
+      const response = await testClient.put(
+        `/admin/communities/${community2.id}`,
+        { title: 'Community 1' },
+        adminToken,
+      );
       expect(response.status).toBe(400);
       const error = await response.json();
       expect(error.message).toContain('already exists');
@@ -399,8 +419,11 @@ describe('Admin Routes', () => {
     it('should allow updating to same title (no-op)', async () => {
       const community = await createTestCommunity('Test Community');
 
-      const response = await testClient.put(`/admin/communities/${community.id}`,
-        { title: 'Test Community' }, adminToken);
+      const response = await testClient.put(
+        `/admin/communities/${community.id}`,
+        { title: 'Test Community' },
+        adminToken,
+      );
       expect(response.status).toBe(200);
       const updated = await response.json();
       expect(updated.title).toBe('Test Community');
@@ -410,14 +433,20 @@ describe('Admin Routes', () => {
       const community = await createTestCommunity('Test Community');
 
       // Empty title
-      const response1 = await testClient.put(`/admin/communities/${community.id}`,
-        { title: '' }, adminToken);
+      const response1 = await testClient.put(
+        `/admin/communities/${community.id}`,
+        { title: '' },
+        adminToken,
+      );
       expect(response1.status).toBe(400);
 
       // Title too long
       const longTitle = 'x'.repeat(1025);
-      const response2 = await testClient.put(`/admin/communities/${community.id}`,
-        { title: longTitle }, adminToken);
+      const response2 = await testClient.put(
+        `/admin/communities/${community.id}`,
+        { title: longTitle },
+        adminToken,
+      );
       expect(response2.status).toBe(400);
     });
   });
@@ -457,11 +486,17 @@ describe('Admin Routes', () => {
       const community = await createTestCommunity('Test Community');
 
       // Caseworker should be denied
-      const response1 = await testClient.delete(`/admin/communities/${community.id}`, caseworkerToken);
+      const response1 = await testClient.delete(
+        `/admin/communities/${community.id}`,
+        caseworkerToken,
+      );
       expect(response1.status).toBe(403);
 
       // Supervisor should be denied
-      const response2 = await testClient.delete(`/admin/communities/${community.id}`, supervisorToken);
+      const response2 = await testClient.delete(
+        `/admin/communities/${community.id}`,
+        supervisorToken,
+      );
       expect(response2.status).toBe(403);
 
       // Admin should succeed

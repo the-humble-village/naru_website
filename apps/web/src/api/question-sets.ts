@@ -1,5 +1,5 @@
+import { QuestionSetCreate, QuestionSetRead, QuestionSetUpdate } from '@naru/shared';
 import { apiClient } from './client';
-import { QuestionSetRead, QuestionSetCreate, QuestionSetUpdate } from '@naru/shared';
 
 export interface ListQuestionSetsParams {
   programId?: number;
@@ -7,7 +7,7 @@ export interface ListQuestionSetsParams {
 }
 
 export const listQuestionSets = async (
-  params: ListQuestionSetsParams = {}
+  params: ListQuestionSetsParams = {},
 ): Promise<QuestionSetRead[]> => {
   const searchParams = new URLSearchParams();
 
@@ -32,7 +32,7 @@ export const createQuestionSet = async (data: QuestionSetCreate): Promise<Questi
 
 export const updateQuestionSet = async (
   id: number,
-  data: QuestionSetUpdate
+  data: QuestionSetUpdate,
 ): Promise<QuestionSetRead> => {
   const response = await apiClient.put<QuestionSetRead>(`/question-sets/${id}`, data);
   return response.data;

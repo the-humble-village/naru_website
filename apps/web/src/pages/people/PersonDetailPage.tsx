@@ -1,27 +1,26 @@
+import type { EnrollmentListItem } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { EnrollmentListItem } from '@naru/shared';
-import { fetchPerson, deletePerson, fetchAssignedMothers } from '../../api/people';
-import { listEnrollments } from '../../api/enrollments';
-import { listPrograms } from '../../api/programs';
 import { fetchCommunities, fetchSites } from '../../api/admin';
+import { listEnrollments } from '../../api/enrollments';
+import { deletePerson, fetchAssignedMothers, fetchPerson } from '../../api/people';
+import { listPrograms } from '../../api/programs';
 import {
   ConfirmDialog,
   EmptyState,
   EnrollmentCard,
+  formatSubjectAge,
   LoadingState,
   PageHeader,
   RoleGate,
-  formatSubjectAge,
 } from '../../components';
 import { useTranslation } from '../../hooks';
 
 const CARD = 'bg-white p-4 sm:p-6 rounded-lg border border-hv-border shadow-sm';
 const SELECT =
   'w-full sm:w-auto px-3 py-2 bg-white border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent';
-const ACTION =
-  'bg-hv-green text-white px-4 py-2 rounded hover:bg-hv-green-hover transition-colors';
+const ACTION = 'bg-hv-green text-white px-4 py-2 rounded hover:bg-hv-green-hover transition-colors';
 const DANGER = 'bg-hv-crisis text-white px-4 py-2 rounded hover:bg-red-700 transition-colors';
 
 const byActiveThenDate = (a: EnrollmentListItem, b: EnrollmentListItem): number => {
@@ -61,7 +60,7 @@ export const PersonDetailPage: React.FC = () => {
 
   const enrollments = useMemo(
     () => [...(enrollmentsQuery.data?.items ?? [])].sort(byActiveThenDate),
-    [enrollmentsQuery.data]
+    [enrollmentsQuery.data],
   );
 
   const isMidwife = enrollments.some((item) => item.program.kind === 'MIDWIFE');
@@ -98,7 +97,7 @@ export const PersonDetailPage: React.FC = () => {
   const community = communitiesQuery.data?.find((item) => item.id === person.communityId) ?? null;
   const site = sitesQuery.data?.find((item) => item.id === community?.siteId) ?? null;
   const enrollPrograms = (programsQuery.data?.items ?? []).filter(
-    (program) => program.subjectType === 'PERSON'
+    (program) => program.subjectType === 'PERSON',
   );
   const assigned = assignedQuery.data?.items ?? [];
   const age = formatSubjectAge(person.birthDate);

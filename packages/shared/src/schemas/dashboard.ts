@@ -23,17 +23,21 @@ export const DashboardResponseSchema = z.object({
 
   // Active enrollment counts per program — the census the church asks for,
   // measured as of now.
-  enrollmentsByProgram: z.array(z.object({
-    programId: z.number().int().positive(),
-    programName: z.string(),
-    programKind: ProgramKindEnum,
-    active: z.number().int(),
-  })),
+  enrollmentsByProgram: z.array(
+    z.object({
+      programId: z.number().int().positive(),
+      programName: z.string(),
+      programKind: ProgramKindEnum,
+      active: z.number().int(),
+    }),
+  ),
 
-  familiesInCrisis: z.array(FamilyReadSchema.extend({
-    childrenCount: z.number().int(),
-    lastVisitDate: DateOnlySchema.nullable(),
-  })),
+  familiesInCrisis: z.array(
+    FamilyReadSchema.extend({
+      childrenCount: z.number().int(),
+      lastVisitDate: DateOnlySchema.nullable(),
+    }),
+  ),
 
   stats: z.object({
     activeEnrollments: z.number().int(),
@@ -49,22 +53,28 @@ export const DashboardResponseSchema = z.object({
   }),
 
   // Oldest → newest, six months.
-  visitsPerMonth: z.array(z.object({
-    month: z.string(),
-    count: z.number().int(),
-  })),
+  visitsPerMonth: z.array(
+    z.object({
+      month: z.string(),
+      count: z.number().int(),
+    }),
+  ),
 
-  newcomersPerMonth: z.array(z.object({
-    month: z.string(),
-    count: z.number().int(),
-  })),
+  newcomersPerMonth: z.array(
+    z.object({
+      month: z.string(),
+      count: z.number().int(),
+    }),
+  ),
 
-  communityBreakdown: z.array(z.object({
-    communityId: z.number().int().nullable(),
-    families: z.number().int(),
-    children: z.number().int(),
-    activeEnrollments: z.number().int(),
-  })),
+  communityBreakdown: z.array(
+    z.object({
+      communityId: z.number().int().nullable(),
+      families: z.number().int(),
+      children: z.number().int(),
+      activeEnrollments: z.number().int(),
+    }),
+  ),
 });
 
 export type DashboardVisit = z.infer<typeof DashboardVisitSchema>;

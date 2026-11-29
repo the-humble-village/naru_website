@@ -1,7 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { type SiteCreate, type SiteRead, type SiteUpdate } from '@naru/shared';
 import { Prisma, type Site } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
-import { type SiteCreate, type SiteUpdate, type SiteRead } from '@naru/shared';
 import prisma from '../db.js';
 
 function fmt(s: Site): SiteRead {

@@ -29,7 +29,7 @@ export const TrainingPicker: React.FC<TrainingPickerProps> = ({
     onChange(
       selectedIds.includes(id)
         ? selectedIds.filter((selected) => selected !== id)
-        : [...selectedIds, id]
+        : [...selectedIds, id],
     );
   };
 

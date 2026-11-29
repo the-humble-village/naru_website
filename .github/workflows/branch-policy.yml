@@ -2,7 +2,8 @@ name: Branch Policy
 
 # main is the production branch — every push to it deploys to EC2. Work is
 # expected to accumulate on dev and reach main as a single integration PR, so
-# this rejects PRs opened against main from anywhere else.
+# this rejects PRs opened against main from anywhere else, except hotfix/*
+# branches, the emergency path for an urgent production fix.
 
 on:
   pull_request:
@@ -25,14 +26,17 @@ jobs:
         env:
           HEAD_REF: ${{ github.head_ref }}
         run: |
-          # Allowed sources for a PR into main. Add hotfix/* here if you want an
-          # emergency path that skips dev.
+          # Allowed sources for a PR into main. A hotfix/* branch skips dev, so
+          # main must be merged back into dev afterwards (see AGENTS.md, Branches).
           case "$HEAD_REF" in
             dev)
               echo "✅ PR into main from '$HEAD_REF'."
               ;;
+            hotfix/*)
+              echo "✅ Hotfix PR into main from '$HEAD_REF'. Merge main back into dev after it lands."
+              ;;
             *)
-              echo "::error title=Wrong source branch::PRs into main must come from 'dev', not '$HEAD_REF'."
+              echo "::error title=Wrong source branch::PRs into main must come from 'dev' or a 'hotfix/*' branch, not '$HEAD_REF'."
               echo ""
               echo "Merge '$HEAD_REF' into dev first, then open a dev → main PR."
               exit 1

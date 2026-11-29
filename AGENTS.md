@@ -376,6 +376,28 @@ If a TypeScript file (`.ts` or `.tsx`) you created or changed does not already s
 // AI-assisted: see AI-ATTRIBUTION.md
 ```
 
+## Branches
+
+`main` is production, and every push to it deploys to EC2. `dev` is the integration branch. Work branches come off `dev` and merge back into it by PR. `dev` reaches `main` as a single dev → main PR.
+
+Name every new branch `<type>/<short-description>`, in lowercase kebab-case, for example `fix/tabs-scrollbar` or `chore/tailwind-4`:
+
+| Type | Use for |
+|---|---|
+| `feat/` | A new feature or user-visible behaviour |
+| `fix/` | A bug fix that can wait for the next dev → main release |
+| `hotfix/` | An urgent production fix that cannot wait for dev |
+| `chore/` | Dependencies, tooling, config, CI and other housekeeping |
+| `docs/` | Documentation only |
+| `refactor/` | Restructuring with no behaviour change |
+| `test/` | Tests only |
+
+`dependabot/*` branches are created automatically and are exempt.
+
+**Hotfixes are the one exception to dev → main.** `.github/workflows/branch-policy.yml` lets a PR into `main` come from `dev` or a `hotfix/*` branch, and nothing else. Branch a hotfix from `main`, PR it into `main`, then merge `main` back into `dev` through a branch, so `dev` doesn't fall behind.
+
+The naming rule is documented, not enforced by CI.
+
 ## Git Commits
 
 Git commits should end with '[agent-assisted]'

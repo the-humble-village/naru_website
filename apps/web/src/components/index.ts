@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 export type { EnrollmentCardProps } from './EnrollmentCard';
 export { EnrollmentCard } from './EnrollmentCard';
 export type { ExitReasonBadgeProps } from './ExitReasonBadge';
@@ -5,8 +6,6 @@ export { ExitReasonBadge } from './ExitReasonBadge';
 export type { FilterBarProps, FilterField, FilterOption, FilterValues } from './FilterBar';
 export { FilterBar } from './FilterBar';
 export { Layout } from './Layout';
-export type { MapPickerValue } from './MapPicker';
-export { MapPicker } from './MapPicker';
 export { NutritionStatusBadge } from './NutritionStatusBadge';
 export type { OverdueBadgeProps } from './OverdueBadge';
 export { OverdueBadge } from './OverdueBadge';

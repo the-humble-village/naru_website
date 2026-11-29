@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { z } from 'zod';
 
 // Generic lookup table creation schema
@@ -35,23 +36,9 @@ export const CommunityReadSchema = LookupReadSchema.extend({
   siteId: z.number().int().nullable().optional(),
 });
 
-export const SiteCreateSchema = LookupCreateSchema.extend({
-  lat: z.number().nullable().optional(),
-  lng: z.number().nullable().optional(),
-  boundary: z
-    .array(z.tuple([z.number(), z.number()]))
-    .nullable()
-    .optional(),
-});
-export const SiteUpdateSchema = SiteCreateSchema.partial();
-export const SiteReadSchema = LookupReadSchema.extend({
-  lat: z.number().nullable().optional(),
-  lng: z.number().nullable().optional(),
-  boundary: z
-    .array(z.tuple([z.number(), z.number()]))
-    .nullable()
-    .optional(),
-});
+export const SiteCreateSchema = LookupCreateSchema;
+export const SiteUpdateSchema = LookupUpdateSchema;
+export const SiteReadSchema = LookupReadSchema;
 
 export const ResourceCreateSchema = LookupCreateSchema.extend({
   defaultUnit: z.string().max(32).nullable().optional(),
@@ -81,7 +68,6 @@ export type CommunityRead = z.infer<typeof CommunityReadSchema>;
 export type SiteCreate = z.infer<typeof SiteCreateSchema>;
 export type SiteUpdate = z.infer<typeof SiteUpdateSchema>;
 export type SiteRead = z.infer<typeof SiteReadSchema>;
-export type LatLng = [number, number]; // [lng, lat] GeoJSON order
 
 export type ResourceCreate = z.infer<typeof ResourceCreateSchema>;
 export type ResourceUpdate = z.infer<typeof ResourceUpdateSchema>;

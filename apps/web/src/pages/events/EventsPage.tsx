@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import type { EventWithCount } from '@naru/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Flag, Plus, Search, X } from 'lucide-react';
@@ -489,7 +490,7 @@ export const EventsPage: React.FC = () => {
                               className="shrink-0 text-hv-terracotta"
                             />
                             <span>
-                              <span className="sr-only">{formatDateUTC(event.eventDate)}. </span>
+                              <span className="sr-only">{formatDateUTC(event.eventDate)}.</span>{' '}
                               {t(`holidays.${event.category}`)}
                             </span>
                           </p>
@@ -529,7 +530,9 @@ export const EventsPage: React.FC = () => {
                             id={`agenda-description-${event.id}`}
                             className="mt-1 block text-sm text-hv-gray"
                           >
-                            <span className="sr-only">{formatDateUTC(event.eventDate)}. </span>
+                            {/* The space sits outside the sr-only span: a trailing space inside it
+                                is trimmed when the description is computed. */}
+                            <span className="sr-only">{formatDateUTC(event.eventDate)}.</span>{' '}
                             {linkedVisits(event.visitCount)}
                           </span>
                         </span>

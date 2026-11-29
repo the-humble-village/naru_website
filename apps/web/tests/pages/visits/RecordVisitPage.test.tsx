@@ -1,14 +1,14 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useParams } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { VisitFormProps } from '@/components/VisitForm';
-import RecordVisitPage from '@/pages/visits/RecordVisitPage';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { childrenApi } from '@/api/children';
 import { enrollmentsApi } from '@/api/enrollments';
 import { programsApi } from '@/api/programs';
-import { childrenApi } from '@/api/children';
+import type { VisitFormProps } from '@/components/VisitForm';
+import RecordVisitPage from '@/pages/visits/RecordVisitPage';
 
 const { mockVisitForm, mockNavigate } = vi.hoisted(() => ({
   mockVisitForm: vi.fn(),
@@ -133,7 +133,7 @@ const renderPage = () => {
       <MemoryRouter>
         <RecordVisitPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -183,7 +183,7 @@ describe('RecordVisitPage', () => {
 
   it('shows an error when the enrollment fails to load', async () => {
     (enrollmentsApi.fetchEnrollment as ReturnType<typeof vi.fn>).mockRejectedValue(
-      new Error('boom')
+      new Error('boom'),
     );
     renderPage();
 

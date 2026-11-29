@@ -1,15 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import { type ProgramRead, type QuestionRead, type QuestionSetRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { AdminQuestionSetsPage } from '@/pages/admin/AdminQuestionSetsPage';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { programsApi } from '@/api/programs';
 import { questionSetsApi } from '@/api/question-sets';
 import { questionsApi } from '@/api/questions';
-import { programsApi } from '@/api/programs';
-import { type ProgramRead, type QuestionRead, type QuestionSetRead } from '@naru/shared';
+import { AdminQuestionSetsPage } from '@/pages/admin/AdminQuestionSetsPage';
 
 vi.mock('@/api/question-sets', () => ({
   questionSetsApi: {
@@ -103,8 +103,22 @@ const programSet: QuestionSetRead = {
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z',
   items: [
-    { id: 1, questionId: 10, questionTitle: questions[0]!.title, answerType: 'BOOL', choices: null, sortOrder: 0 },
-    { id: 2, questionId: 11, questionTitle: questions[1]!.title, answerType: 'CHOICE', choices: ['Well', 'River'], sortOrder: 1 },
+    {
+      id: 1,
+      questionId: 10,
+      questionTitle: questions[0]!.title,
+      answerType: 'BOOL',
+      choices: null,
+      sortOrder: 0,
+    },
+    {
+      id: 2,
+      questionId: 11,
+      questionTitle: questions[1]!.title,
+      answerType: 'CHOICE',
+      choices: ['Well', 'River'],
+      sortOrder: 1,
+    },
   ],
 };
 
@@ -126,7 +140,7 @@ const renderPage = () => {
       <QueryClientProvider client={queryClient}>
         <AdminQuestionSetsPage />
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -147,7 +161,9 @@ describe('AdminQuestionSetsPage', () => {
 
     await waitFor(() => expect(screen.getAllByRole('table').length).toBe(2));
     expect(within(setsTable()).getByText('Nutrition Infant')).toBeInTheDocument();
-    const sharedRow = within(setsTable()).getByText('Household basics').closest('tr') as HTMLElement;
+    const sharedRow = within(setsTable())
+      .getByText('Household basics')
+      .closest('tr') as HTMLElement;
     expect(within(sharedRow).getByText('All programs')).toBeInTheDocument();
   });
 
@@ -162,7 +178,7 @@ describe('AdminQuestionSetsPage', () => {
       expect(questionSetsApi.listQuestionSets).toHaveBeenCalledWith({ programId: 3 });
     });
     expect(questionSetsApi.listQuestionSets).not.toHaveBeenCalledWith(
-      expect.objectContaining({ includeShared: true })
+      expect.objectContaining({ includeShared: true }),
     );
   });
 
@@ -264,7 +280,7 @@ describe('AdminQuestionSetsPage', () => {
           title: 'Water source',
           answerType: 'CHOICE',
           choices: ['Well'],
-        })
+        }),
       );
     });
   });
@@ -280,7 +296,11 @@ describe('AdminQuestionSetsPage', () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Retire question')).toBeInTheDocument();
-    expect(within(dialog).getByText('The question stops appearing on new visit forms. Answers already recorded are kept and stay readable.')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        'The question stops appearing on new visit forms. Answers already recorded are kept and stay readable.',
+      ),
+    ).toBeInTheDocument();
     expect(questionsApi.deleteQuestion).not.toHaveBeenCalled();
   });
 });

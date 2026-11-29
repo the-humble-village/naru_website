@@ -1,14 +1,14 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
   PhotoAttachmentCreateSchema,
-  PhotoAttachmentUpdateSchema,
   PhotoAttachmentReorderSchema,
+  PhotoAttachmentUpdateSchema,
   PhotoOwnerTypeEnum,
-  type UserRead,
   type TokenPayload,
+  type UserRead,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireSupervisor } from '../middleware/role.js';
 import * as photoService from '../services/photo-attachment.service.js';
@@ -113,7 +113,7 @@ app.put(
 
     const photo = await photoService.updatePhotoAttachment(id, data, user);
     return c.json(photo);
-  }
+  },
 );
 
 /**

@@ -60,3 +60,68 @@ Task: On a new branch, make the soft-delete middleware filter findFirstOrThrow, 
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: On a new branch, fix the known dependency vulnerabilities, including the moves to Zod 4, React Router 7 and @hono/node-server 2. Also add a local rule to explain long commands before running them.
+
+## 2026-11-25: apps/backend/package.json, apps/backend/src/routes/auth.ts, packages/shared/package.json, packages/shared/tsconfig.json, packages/shared/tsconfig.build.json (new file), packages/shared/vitest.config.ts (new file), AGENTS.md, .claude/skills/naru-backend/SKILL.md, AI-ATTRIBUTION.md, apps/backend/tests/config-validation.test.ts, and these moved test files: apps/backend/tests/routes/ (admin, auth, birthing-assistants, children, dashboard, enrollments, events, families, files, health, mothers, people, photos, programs, questions, reports, search, users, visits).test.ts; apps/backend/tests/middleware/ (auth, rate-limit, soft-delete).test.ts; apps/backend/tests/storage/local.test.ts; packages/shared/tests/health/zscore.test.ts; packages/shared/tests/schemas/ (phone, update-schemas).test.ts
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Moved the backend and shared tests into folders that mirror src, so every package follows the web layout, and limited the deploy bundle to the files production needs, because it was shipping tests. The user approved a one-off script for the import paths and header lines.
+
+## 2026-11-25: AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Changed the attribution rule to record what was done and why, so entries explain the change rather than the process, and added a rule to keep AGENTS.md current and report discrepancies, so it doesn't drift from the code.
+
+## 2026-11-25: CLAUDE.md, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Merged dev into the infra/ pull request and resolved the CLAUDE.md conflict by moving its infra/ line to AGENTS.md, because the project instructions now live there.
+
+## 2026-11-25: .github/dependabot.yml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Grouped Dependabot's weekly minor and patch updates into one pull request, and its GitHub Actions updates into another, because separate pull requests for each package were piling up.
+
+## 2026-11-25: AGENTS.md, .claude/skills/naru-backend/SKILL.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Corrected statements in AGENTS.md and the backend skill that no longer matched the code, such as which models have deletedAt, how tests are set up and what list endpoints return, because following them would produce wrong code.
+
+## 2026-11-25: apps/web/src/api/families.ts, apps/web/tests/pages/UnenrolledPage.test.tsx, apps/web/tests/pages/children/ (AddChildPage, EditChildPage).test.tsx, apps/web/tests/pages/families/FamiliesPage.test.tsx, apps/web/tests/pages/mothers/ (AddMotherPage, EditMotherPage).test.tsx, apps/web/tests/pages/programs/ProgramRosterPage.test.tsx, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Removed skip and limit from the families list response type and its test fixtures, because the API does not return them.
+
+## 2026-11-25: apps/backend/src/db.ts, apps/backend/src/middleware/soft-delete.ts, apps/backend/src/services/ (admin, birthing-assistant, child, dashboard, enrollment, event, family, mother, person, photo-attachment, program, question, question-set, search, site, user, visit).service.ts, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Gave the Prisma client its real type and replaced every any in the backend source, because the client was declared any, which turned off type-checking for every database query.
+
+## 2026-11-25: apps/backend/src/services/ (dashboard, family, site).service.ts, apps/backend/tests/routes/ (dashboard, families).test.ts, apps/backend/tests/routes/sites.test.ts (new file), AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Excluded soft-deleted children, visits and enrollments from the families list and dashboard, because the soft-delete filter does not reach nested data, and let a site's boundary be cleared, because null was treated as no change.
+
+## 2026-11-25: apps/backend/src/services/dashboard.service.ts, apps/backend/tests/routes/dashboard.test.ts, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Excluded visits on soft-deleted enrollments from the dashboard's recent visits and visit counts, because deleting an enrollment does not delete its visits.
+
+## 2026-11-25: apps/backend/package.json, apps/backend/tsconfig.json, apps/backend/tsconfig.build.json (new file), apps/backend/tests/ (http, setup).ts, apps/backend/tests/middleware/soft-delete.test.ts, apps/backend/tests/storage/local.test.ts, apps/backend/tests/routes/ (admin, auth, birthing-assistants, children, dashboard, enrollments, events, families, files, health, mothers, people, photos, programs, questions, search, users, visits).test.ts, apps/web/src/pages/auth/LoginPage.tsx, apps/web/tests/components/ (PhotoUpload, ZScoreBadge).test.tsx, apps/web/tests/pages/auth/LoginPage.test.tsx, apps/web/tests/pages/families/AddFamilyPage.test.tsx, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Removed any from the tests and LoginPage and made lint type-check the backend tests, because they were not checked at all and mistakes in them went unnoticed. The user approved one-off scripts for the repeated patterns.
+
+## 2026-11-25: apps/web/src/main.tsx, apps/web/src/utils/validationMessages.ts (new file), apps/web/tests/utils/validationMessages.test.ts (new file), apps/web/src/hooks/useFieldErrors.ts, apps/web/tests/hooks/firstFieldError.test.ts (new file), apps/web/src/components/VisitForm.tsx, apps/web/src/pages/enrollments/ (EnrollPage, EnrollmentDetailPage, ExitEnrollmentPage).tsx, packages/shared/src/i18n/ (en, es).ts, packages/shared/src/schemas/ (enums, phone).ts, packages/shared/src/schemas/message.ts (new file), AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Replaced Zod's default messages in the web forms with plain English and Spanish sentences and showed form labels instead of internal field names, because a blank required field showed "Too small: expected string to have >=1 characters".
+
+## 2026-11-28: package.json, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Bumped turbo from 2.11.10 to 2.11.13 to pick up the latest patch release.
+
+## 2026-11-28: biome.json (new file), package.json, pnpm-lock.yaml, .github/workflows/pipeline.yml, AGENTS.md, AI-ATTRIBUTION.md, plus 295 .ts/.tsx/.js/.cjs/.json/.css files across apps/ and packages/ reformatted by Biome
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Added Biome so `pnpm format` formats code, sorts imports and deletes unused imports, and CI checks it, because the repo had no formatter or linter and unused imports were never removed. Ran it once over the codebase, which removed 58 unused imports.

@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { type ChildCreate, ChildCreateSchema, type ChildRead, type Sex } from '@naru/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
-import { ChildCreateSchema, type ChildCreate, type ChildRead, type Sex } from '@naru/shared';
-import { childrenApi } from '../../api/children';
-import { mothersApi } from '../../api/mothers';
-import { familiesApi } from '../../api/families';
+import React, { useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { adminApi } from '../../api/admin';
+import { childrenApi } from '../../api/children';
+import { familiesApi } from '../../api/families';
+import { mothersApi } from '../../api/mothers';
 import { FormField, FormSelect, NameInput, PageHeader } from '../../components';
 import { parseZodErrors, useTranslation } from '../../hooks';
 
@@ -91,8 +91,7 @@ export const ChildForm: React.FC<ChildFormProps> = ({
   const { data: sites = [] } = useQuery({ queryKey: ['sites'], queryFn: adminApi.fetchSites });
   const { data: mothers } = useQuery({
     queryKey: ['mothers', { search: motherSearch.trim() || undefined, limit: 100 }],
-    queryFn: () =>
-      mothersApi.listMothers({ search: motherSearch.trim() || undefined, limit: 100 }),
+    queryFn: () => mothersApi.listMothers({ search: motherSearch.trim() || undefined, limit: 100 }),
   });
   const { data: families } = useQuery({
     queryKey: ['families', { limit: 100 }],
@@ -104,11 +103,11 @@ export const ChildForm: React.FC<ChildFormProps> = ({
     : undefined;
   const derivedSite =
     selectedCommunity && selectedCommunity.siteId
-      ? sites.find((site) => site.id === selectedCommunity.siteId)?.title ?? t('common.unknown')
+      ? (sites.find((site) => site.id === selectedCommunity.siteId)?.title ?? t('common.unknown'))
       : '—';
 
   const handleInput = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => {
     const { name, value } = event.target;
     if (name === 'sex') {
@@ -255,7 +254,10 @@ export const ChildForm: React.FC<ChildFormProps> = ({
       )}
 
       <div className="flex justify-end gap-3 pt-4 border-t border-hv-border">
-        <Link to={backTo} className="px-4 py-2 text-hv-sage hover:text-hv-charcoal transition-colors">
+        <Link
+          to={backTo}
+          className="px-4 py-2 text-hv-sage hover:text-hv-charcoal transition-colors"
+        >
           {t('common.cancel')}
         </Link>
         <button

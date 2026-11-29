@@ -1,8 +1,8 @@
 import React from 'react';
 import { DirectoryHeader } from '../../components/people/PeopleDirectory';
-import { useFamilyTable } from './useFamilyTable';
-import { FamiliesTable } from './FamiliesTable';
 import { useTranslation } from '../../hooks';
+import { FamiliesTable } from './FamiliesTable';
+import { useFamilyTable } from './useFamilyTable';
 
 export const FamiliesPage: React.FC = () => {
   const table = useFamilyTable();
@@ -10,8 +10,11 @@ export const FamiliesPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-screen-2xl py-1">
-      <DirectoryHeader title={t('nav.families')} description={t('directory.families_description')}
-        action={{ to: '/families/new', label: t('add_family.title') }} />
+      <DirectoryHeader
+        title={t('nav.families')}
+        description={t('directory.families_description')}
+        action={{ to: '/families/new', label: t('add_family.title') }}
+      />
       <FamiliesTable table={table} />
     </div>
   );

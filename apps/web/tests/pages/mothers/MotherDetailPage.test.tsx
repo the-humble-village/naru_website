@@ -1,20 +1,20 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+
 import type { EnrollmentListItem } from '@naru/shared';
-import MotherDetailPage from '@/pages/mothers/MotherDetailPage';
-import { fetchMother, deleteMother } from '@/api/mothers';
-import { fetchPerson } from '@/api/people';
-import { listChildren } from '@/api/children';
-import { fetchFamily } from '@/api/families';
-import { listEnrollments } from '@/api/enrollments';
-import { listPrograms } from '@/api/programs';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchCommunities, fetchSites } from '@/api/admin';
 import { fetchBirthingAssistants } from '@/api/birthing-assistants';
+import { listChildren } from '@/api/children';
+import { listEnrollments } from '@/api/enrollments';
+import { fetchFamily } from '@/api/families';
+import { deleteMother, fetchMother } from '@/api/mothers';
+import { fetchPerson } from '@/api/people';
+import { listPrograms } from '@/api/programs';
 import { listVisits } from '@/api/visits';
+import MotherDetailPage from '@/pages/mothers/MotherDetailPage';
 
 vi.mock('@/api/mothers', () => ({
   fetchMother: vi.fn(),
@@ -110,7 +110,7 @@ const renderPage = () => {
       <MemoryRouter>
         <MotherDetailPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -263,7 +263,7 @@ describe('MotherDetailPage', () => {
     expect(card).toHaveAttribute('href', '/enrollments/77');
     expect(screen.getByRole('link', { name: /Add visit/ })).toHaveAttribute(
       'href',
-      '/enrollments/77/visits/new'
+      '/enrollments/77/visits/new',
     );
     expect(await screen.findByText('Carmen Say')).toBeInTheDocument();
     expect(listEnrollments).toHaveBeenCalledWith({ motherId: 5, limit: 100 });
@@ -274,7 +274,7 @@ describe('MotherDetailPage', () => {
 
     const picker = await screen.findByRole('combobox');
     await waitFor(() =>
-      expect(within(picker).getByRole('option', { name: 'Expectant Mother' })).toBeInTheDocument()
+      expect(within(picker).getByRole('option', { name: 'Expectant Mother' })).toBeInTheDocument(),
     );
     expect(within(picker).queryByRole('option', { name: 'Nutrition Child' })).toBeNull();
 

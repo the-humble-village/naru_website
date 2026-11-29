@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { type PersonCreate, PersonCreateSchema, type PersonRead } from '@naru/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
-import { PersonCreateSchema, type PersonCreate, type PersonRead } from '@naru/shared';
-import { peopleApi } from '../../api/people';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { adminApi } from '../../api/admin';
+import { peopleApi } from '../../api/people';
 import { FormField, FormSelect, NameInput, PageHeader } from '../../components';
 import { parseZodErrors, useTranslation } from '../../hooks';
 
@@ -85,11 +85,11 @@ export const PersonForm: React.FC<PersonFormProps> = ({
     : undefined;
   const derivedSite =
     selectedCommunity && selectedCommunity.siteId
-      ? sites.find((site) => site.id === selectedCommunity.siteId)?.title ?? t('common.unknown')
+      ? (sites.find((site) => site.id === selectedCommunity.siteId)?.title ?? t('common.unknown'))
       : '—';
 
   const handleInput = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => onChange({ ...values, [event.target.name]: event.target.value });
 
   return (
@@ -192,7 +192,10 @@ export const PersonForm: React.FC<PersonFormProps> = ({
       )}
 
       <div className="flex justify-end gap-3 pt-4 border-t border-hv-border">
-        <Link to={backTo} className="px-4 py-2 text-hv-sage hover:text-hv-charcoal transition-colors">
+        <Link
+          to={backTo}
+          className="px-4 py-2 text-hv-sage hover:text-hv-charcoal transition-colors"
+        >
           {t('common.cancel')}
         </Link>
         <button

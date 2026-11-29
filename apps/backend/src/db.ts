@@ -1,28 +1,34 @@
-import { PrismaClient } from '@prisma/client';
+// AI-assisted: see AI-ATTRIBUTION.md
+
 import { Signer } from '@aws-sdk/rds-signer';
-import { softDeleteExtension } from './middleware/soft-delete.js';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { appConfig } from './config.js';
+import { softDeleteExtension } from './middleware/soft-delete.js';
 
 // Create base client with explicit datasource for tests
 function createBasePrismaClient(databaseUrl?: string) {
-  const options: any = {};
+  const options: Prisma.PrismaClientOptions = {};
 
   if (databaseUrl) {
     options.datasources = {
-      db: { url: databaseUrl }
+      db: { url: databaseUrl },
     };
   } else if (process.env.NODE_ENV === 'test') {
     options.datasources = {
-      db: { url: process.env.DATABASE_URL || 'postgresql://postgres:postgres@127.0.0.1:5432/naru_test' }
+      db: {
+        url: process.env.DATABASE_URL || 'postgresql://postgres:postgres@127.0.0.1:5432/naru_test',
+      },
     };
   }
 
   return new PrismaClient(options);
 }
 
+// The client type once the soft-delete extension is applied
+export type ExtendedPrismaClient = ReturnType<typeof createPrismaClient>;
+
 // Global Prisma client singleton instance
-// We use 'any' here because the extended client type is complex, but it still behaves like PrismaClient
-export let prisma: any = globalThis.__prisma || createBasePrismaClient().$extends(softDeleteExtension);
+export let prisma: ExtendedPrismaClient = globalThis.__prisma || createPrismaClient();
 
 // Ensure globalThis.__prisma is set for non-production environments
 if (process.env.NODE_ENV !== 'production' && !globalThis.__prisma) {
@@ -32,7 +38,7 @@ if (process.env.NODE_ENV !== 'production' && !globalThis.__prisma) {
 declare global {
   // Allow global `var` declarations
   // eslint-disable-next-line no-var
-  var __prisma: any | undefined;
+  var __prisma: ExtendedPrismaClient | undefined;
 }
 
 /**
@@ -40,7 +46,9 @@ declare global {
  * Equivalent to boto3's generate_db_auth_token
  */
 async function getRDSToken() {
-  const hostname = process.env.RDS_HOSTNAME || 'naru-website-cluster.cluster-cspumw4c8drx.us-east-1.rds.amazonaws.com';
+  const hostname =
+    process.env.RDS_HOSTNAME ||
+    'naru-website-cluster.cluster-cspumw4c8drx.us-east-1.rds.amazonaws.com';
   const port = parseInt(process.env.RDS_PORT || '5432');
   const username = process.env.RDS_USERNAME || 'postgres';
 
@@ -59,9 +67,9 @@ function createPrismaClient(databaseUrl?: string) {
 }
 
 async function initializePrisma() {
-  // If prisma is already initialized and not just a default one, we might still want to re-initialize 
+  // If prisma is already initialized and not just a default one, we might still want to re-initialize
   // if we need RDS IAM tokens in production.
-  
+
   let url = process.env.DATABASE_URL;
 
   // Handle RDS IAM Authentication
@@ -70,7 +78,9 @@ async function initializePrisma() {
     // Encode token because it contains special characters
     const encodedToken = encodeURIComponent(token);
 
-    const hostname = process.env.RDS_HOSTNAME || 'naru-website-cluster.cluster-cspumw4c8drx.us-east-1.rds.amazonaws.com';
+    const hostname =
+      process.env.RDS_HOSTNAME ||
+      'naru-website-cluster.cluster-cspumw4c8drx.us-east-1.rds.amazonaws.com';
     const port = process.env.RDS_PORT || '5432';
     const dbName = process.env.RDS_DB_NAME || 'postgres';
     const username = process.env.RDS_USERNAME || 'postgres';
@@ -78,21 +88,21 @@ async function initializePrisma() {
     const sslCert = process.env.RDS_SSL_CERT_PATH || '/etc/ssl/certs/ca-certificates.crt';
 
     url = `postgresql://${username}:${encodedToken}@${hostname}:${port}/${dbName}?sslmode=${sslMode}&sslrootcert=${sslCert}`;
-    
+
     // In this case, we definitely want a new client with the fresh token
     prisma = createPrismaClient(url);
   } else if (!prisma || prisma === globalThis.__prisma) {
     // If not production IAM, and we don't have a specific client yet (other than maybe the global one)
     if (!url) {
-        try {
-          url = appConfig.DATABASE_URL;
-        } catch (e) {
-          // ignore
-        }
+      try {
+        url = appConfig.DATABASE_URL;
+      } catch (e) {
+        // ignore
+      }
     }
-    
+
     if (url) {
-        prisma = createPrismaClient(url);
+      prisma = createPrismaClient(url);
     }
   }
 

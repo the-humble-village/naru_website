@@ -1,5 +1,5 @@
-import React from 'react';
 import { formatPhone } from '@naru/shared';
+import React from 'react';
 
 type PhoneInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>;
 

@@ -1,6 +1,6 @@
+import type { FileRead, PresignUploadResponse } from '@naru/shared';
 import { randomUUID } from 'crypto';
 import { HTTPException } from 'hono/http-exception';
-import type { FileRead, PresignUploadResponse } from '@naru/shared';
 import prisma from '../db.js';
 import { getStorage } from '../storage/index.js';
 
@@ -116,7 +116,7 @@ export async function confirmUpload(fileId: number): Promise<FileRead> {
  * Only returns URLs for confirmed files.
  */
 export async function presignDownload(
-  fileIds: number[]
+  fileIds: number[],
 ): Promise<Array<{ fileId: number; url: string }>> {
   const files = await prisma.file.findMany({
     where: { id: { in: fileIds }, confirmed: true, deletedAt: null },
@@ -127,7 +127,7 @@ export async function presignDownload(
     files.map(async (file: { id: number; s3Key: string; mimeType: string }) => {
       const url = await storage.getDownloadUrl(file.s3Key, file.mimeType);
       return { fileId: file.id, url };
-    })
+    }),
   );
 
   return urls;

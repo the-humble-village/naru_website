@@ -1,9 +1,9 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
 import { render } from '@testing-library/react';
 import { RoleGate } from '@/components/RoleGate';
-import { useAuthStore } from '@/store/auth';
 import type { User } from '@/store/auth';
+import { useAuthStore } from '@/store/auth';
 
 // Mock the auth store
 vi.mock('@/store/auth');
@@ -50,7 +50,7 @@ describe('RoleGate', () => {
     const { getByText } = render(
       <RoleGate>
         <TestComponent />
-      </RoleGate>
+      </RoleGate>,
     );
 
     expect(getByText('Protected Content')).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe('RoleGate', () => {
     const { getByText, queryByText } = render(
       <RoleGate requiredRole="CASEWORKER" fallback={<FallbackComponent />}>
         <TestComponent />
-      </RoleGate>
+      </RoleGate>,
     );
 
     expect(queryByText('Protected Content')).not.toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('RoleGate', () => {
     const { getByText, queryByText } = render(
       <RoleGate requiredRole={requiredRole} fallback={<FallbackComponent />}>
         <TestComponent />
-      </RoleGate>
+      </RoleGate>,
     );
 
     const [shown, hidden] = allowed
@@ -102,7 +102,7 @@ describe('RoleGate', () => {
     const { getByText } = render(
       <RoleGate requiredRole={['SUPERVISOR', 'ADMIN']}>
         <TestComponent />
-      </RoleGate>
+      </RoleGate>,
     );
 
     expect(getByText('Protected Content')).toBeInTheDocument();
@@ -115,7 +115,7 @@ describe('RoleGate', () => {
     const { getByText, queryByText } = render(
       <RoleGate requiredRole={['SUPERVISOR', 'ADMIN']} fallback={<FallbackComponent />}>
         <TestComponent />
-      </RoleGate>
+      </RoleGate>,
     );
 
     expect(queryByText('Protected Content')).not.toBeInTheDocument();
@@ -129,7 +129,7 @@ describe('RoleGate', () => {
     const { queryByText } = render(
       <RoleGate requiredRole="ADMIN">
         <TestComponent />
-      </RoleGate>
+      </RoleGate>,
     );
 
     expect(queryByText('Protected Content')).not.toBeInTheDocument();

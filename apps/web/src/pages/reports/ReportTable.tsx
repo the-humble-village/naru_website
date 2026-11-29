@@ -1,6 +1,6 @@
+import type { ReportCell, ReportColumn, ReportRow, TranslationKey } from '@naru/shared';
 import React, { useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import type { ReportCell, ReportColumn, ReportRow, TranslationKey } from '@naru/shared';
 import {
   Bar,
   BarChart,
@@ -13,9 +13,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useTranslation } from '../../hooks';
 import { NutritionStatusBadge } from '../../components/NutritionStatusBadge';
-import { isNutritionStatus, NUTRITION_STATUS_ORDER, NUTRITION_STATUS_STYLE } from '../../utils/nutritionStatus';
+import { useTranslation } from '../../hooks';
+import {
+  isNutritionStatus,
+  NUTRITION_STATUS_ORDER,
+  NUTRITION_STATUS_STYLE,
+} from '../../utils/nutritionStatus';
 
 const EM_DASH = '—';
 const CARD_FALLBACK_LIMIT = 20;
@@ -65,7 +69,7 @@ export const formatReportCell = (
   type: ReportColumn['type'],
   lang: string,
   yes: string,
-  no: string
+  no: string,
 ): string => {
   if (value === null || value === undefined || value === '') return EM_DASH;
   if (typeof value === 'boolean') return value ? yes : no;
@@ -102,28 +106,28 @@ export const useReportText = () => {
       }
       return fallback;
     },
-    [t]
+    [t],
   );
 
   const reportName = useCallback(
     (slug: string, fallback: string) => lookup([`report.${slug}.name`], fallback),
-    [lookup]
+    [lookup],
   );
 
   const reportDescription = useCallback(
     (slug: string, fallback: string) => lookup([`report.${slug}.description`], fallback),
-    [lookup]
+    [lookup],
   );
 
   const reportNote = useCallback(
     (slug: string, fallback: string) => lookup([`report.${slug}.note`], fallback),
-    [lookup]
+    [lookup],
   );
 
   const columnLabel = useCallback(
     (slug: string, column: ReportColumn) =>
       lookup([`report.${slug}.col.${column.key}`, `report.column.${column.key}`], column.label),
-    [lookup]
+    [lookup],
   );
 
   return { t, lang, reportName, reportDescription, reportNote, columnLabel };
@@ -137,7 +141,10 @@ interface ReportCellValueProps {
 
 const ReportCellValue: React.FC<ReportCellValueProps> = ({ column, row, text }) => {
   const status = row[column.key];
-  if (['fromStatus', 'toStatus', 'latestStatus'].includes(column.key) && isNutritionStatus(status)) {
+  if (
+    ['fromStatus', 'toStatus', 'latestStatus'].includes(column.key) &&
+    isNutritionStatus(status)
+  ) {
     return <NutritionStatusBadge status={status} />;
   }
   const link = CELL_LINKS[column.key];
@@ -167,7 +174,7 @@ export const ReportTable: React.FC<ReportTableProps> = ({ slug, columns, rows })
 
   const labels = useMemo(
     () => columns.map((column) => columnLabel(slug, column)),
-    [columns, columnLabel, slug]
+    [columns, columnLabel, slug],
   );
 
   const useCards = rows.length > 0 && rows.length <= CARD_FALLBACK_LIMIT;
@@ -197,10 +204,7 @@ export const ReportTable: React.FC<ReportTableProps> = ({ slug, columns, rows })
             {rows.map((row, rowIndex) => (
               <tr key={reportRowKey(row, rowIndex)} className="hover:bg-hv-page">
                 {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className={column.type === 'number' ? TD_NUMERIC : TD}
-                  >
+                  <td key={column.key} className={column.type === 'number' ? TD_NUMERIC : TD}>
                     <ReportCellValue
                       column={column}
                       row={row}
@@ -307,9 +311,10 @@ export const ReportChart: React.FC<ReportChartProps> = ({ slug, chart, columns, 
       return complete;
     });
 
-    const orderedSeries = slug === 'transitions'
-      ? NUTRITION_STATUS_ORDER.filter(status => seriesNames.includes(status))
-      : seriesNames.sort();
+    const orderedSeries =
+      slug === 'transitions'
+        ? NUTRITION_STATUS_ORDER.filter((status) => seriesNames.includes(status))
+        : seriesNames.sort();
     return { points: filled, series: orderedSeries };
   }, [rows, spec, slug]);
 
@@ -321,8 +326,8 @@ export const ReportChart: React.FC<ReportChartProps> = ({ slug, chart, columns, 
     slug === 'transitions' && isNutritionStatus(name)
       ? NUTRITION_STATUS_STYLE[name].chart
       : CHART_COLORS[index % CHART_COLORS.length];
-  const statusLabel = (value: string) => isNutritionStatus(value)
-    ? t(NUTRITION_STATUS_STYLE[value].label) : value;
+  const statusLabel = (value: string) =>
+    isNutritionStatus(value) ? t(NUTRITION_STATUS_STYLE[value].label) : value;
   const axisTick = { fontSize: 11, fill: '#7A8B76' };
   const tooltipStyle = {
     background: '#fff',
@@ -339,17 +344,33 @@ export const ReportChart: React.FC<ReportChartProps> = ({ slug, chart, columns, 
           {chart === 'bar' ? (
             <BarChart data={points} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" vertical={false} />
-              <XAxis dataKey="x" tick={axisTick} axisLine={false} tickLine={false}
-                tickFormatter={slug === 'transitions' ? statusLabel : undefined} />
+              <XAxis
+                dataKey="x"
+                tick={axisTick}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={slug === 'transitions' ? statusLabel : undefined}
+              />
               <YAxis allowDecimals={false} tick={axisTick} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: '#1A1A1A' }} cursor={{ fill: '#faf7f2' }}
-                labelFormatter={slug === 'transitions' ? value => statusLabel(String(value)) : undefined} />
+              <Tooltip
+                contentStyle={tooltipStyle}
+                itemStyle={{ color: '#1A1A1A' }}
+                cursor={{ fill: '#faf7f2' }}
+                labelFormatter={
+                  slug === 'transitions' ? (value) => statusLabel(String(value)) : undefined
+                }
+              />
               <Legend
                 wrapperStyle={{ fontSize: 12 }}
-                itemSorter={slug === 'transitions'
-                  ? item => isNutritionStatus(item.dataKey) ? NUTRITION_STATUS_ORDER.indexOf(item.dataKey) : NUTRITION_STATUS_ORDER.length
-                  : undefined}
-                formatter={value => <span className="text-hv-charcoal">{value}</span>}
+                itemSorter={
+                  slug === 'transitions'
+                    ? (item) =>
+                        isNutritionStatus(item.dataKey)
+                          ? NUTRITION_STATUS_ORDER.indexOf(item.dataKey)
+                          : NUTRITION_STATUS_ORDER.length
+                    : undefined
+                }
+                formatter={(value) => <span className="text-hv-charcoal">{value}</span>}
               />
               {series.map((name, index) => (
                 <Bar

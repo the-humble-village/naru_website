@@ -1,13 +1,14 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+
+import { UserRead } from '@naru/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
-import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
 import { usersApi } from '@/api/users';
-import { UserRead } from '@naru/shared';
+import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
 
 // Mock the users API
 vi.mock('@/api/users', () => ({
@@ -105,10 +106,8 @@ const renderWithProviders = (component: React.ReactElement) => {
   const queryClient = createTestQueryClient();
   return render(
     <MemoryRouter>
-      <QueryClientProvider client={queryClient}>
-        {component}
-      </QueryClientProvider>
-    </MemoryRouter>
+      <QueryClientProvider client={queryClient}>{component}</QueryClientProvider>
+    </MemoryRouter>,
   );
 };
 
@@ -138,7 +137,7 @@ describe('AdminUsersPage', () => {
 
   it('should show loading state', () => {
     vi.mocked(usersApi.fetchUsers).mockImplementation(
-      () => new Promise(() => {}) // Never resolves
+      () => new Promise(() => {}), // Never resolves
     );
 
     renderWithProviders(<AdminUsersPage />);
@@ -432,7 +431,7 @@ describe('AdminUsersPage', () => {
       await user.tab();
 
       expect(
-        await screen.findByText("That username belonged to a deleted user and can't be reused")
+        await screen.findByText("That username belonged to a deleted user and can't be reused"),
       ).toBeInTheDocument();
       expect(usersApi.checkLoginAvailability).toHaveBeenCalledWith('olduser', undefined);
     });
@@ -492,7 +491,7 @@ describe('AdminUsersPage', () => {
         .getAllByRole('row')
         .slice(1)
         .map((row) =>
-          (within(row).getAllByRole('cell')[0]?.textContent ?? '').replace(/\(.*\)/, '').trim()
+          (within(row).getAllByRole('cell')[0]?.textContent ?? '').replace(/\(.*\)/, '').trim(),
         );
 
     it('keeps the server order until a header is clicked', async () => {
@@ -508,14 +507,14 @@ describe('AdminUsersPage', () => {
       expect(rowNames()).toEqual(['Admin User', 'Ana Zed', 'caseworker1', 'Jane Supervisor']);
       expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute(
         'aria-sort',
-        'ascending'
+        'ascending',
       );
 
       fireEvent.click(screen.getByRole('button', { name: 'Name' }));
       expect(rowNames()).toEqual(['Jane Supervisor', 'caseworker1', 'Ana Zed', 'Admin User']);
       expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute(
         'aria-sort',
-        'descending'
+        'descending',
       );
     });
 
@@ -538,7 +537,7 @@ describe('AdminUsersPage', () => {
 
       expect(screen.getByRole('columnheader', { name: 'Role' })).toHaveAttribute(
         'aria-sort',
-        'ascending'
+        'ascending',
       );
       expect(screen.getByRole('columnheader', { name: 'Name' })).not.toHaveAttribute('aria-sort');
     });
@@ -556,7 +555,10 @@ describe('AdminUsersPage', () => {
     expect(screen.getByLabelText(/^Email/)).toHaveAttribute('placeholder', 'name@example.com');
     expect(screen.getByLabelText(/First Name/)).toHaveAttribute('placeholder', 'e.g. María');
     expect(screen.getByLabelText(/Last Name/)).toHaveAttribute('placeholder', 'e.g. López');
-    expect(screen.getByLabelText(/^Password/)).toHaveAttribute('placeholder', 'At least 12 characters');
+    expect(screen.getByLabelText(/^Password/)).toHaveAttribute(
+      'placeholder',
+      'At least 12 characters',
+    );
   });
 
   describe('email validation', () => {
@@ -888,7 +890,7 @@ describe('AdminUsersPage', () => {
     expect(roleSelect).toBeDisabled();
     expect(roleSelect).toHaveAttribute(
       'title',
-      'You cannot change your own admin role. Ask another admin to do it.'
+      'You cannot change your own admin role. Ask another admin to do it.',
     );
   });
 
@@ -996,7 +998,7 @@ describe('AdminUsersPage', () => {
   it('should surface the server message when a delete is rejected', async () => {
     vi.mocked(usersApi.fetchUsers).mockResolvedValue(mockUsers);
     vi.mocked(usersApi.deleteUser).mockRejectedValue(
-      apiError('Cannot delete the last remaining admin')
+      apiError('Cannot delete the last remaining admin'),
     );
 
     renderWithProviders(<AdminUsersPage />);
@@ -1020,7 +1022,7 @@ describe('AdminUsersPage', () => {
     const user = userEvent.setup();
     vi.mocked(usersApi.fetchUsers).mockResolvedValue(mockUsers);
     vi.mocked(usersApi.updateUser).mockRejectedValue(
-      apiError('A user with this username already exists')
+      apiError('A user with this username already exists'),
     );
 
     renderWithProviders(<AdminUsersPage />);
@@ -1038,7 +1040,7 @@ describe('AdminUsersPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("Couldn't update user. A user with this username already exists")
+        screen.getByText("Couldn't update user. A user with this username already exists"),
       ).toBeInTheDocument();
     });
     // The form stays open on failure
@@ -1070,7 +1072,9 @@ describe('AdminUsersPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Users (0)')).toBeInTheDocument();
-      expect(screen.getByText('No users found. Create your first user to get started.')).toBeInTheDocument();
+      expect(
+        screen.getByText('No users found. Create your first user to get started.'),
+      ).toBeInTheDocument();
     });
   });
 

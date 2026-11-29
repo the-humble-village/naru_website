@@ -1,17 +1,17 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useParams } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import VisitDetailPage from '@/pages/visits/VisitDetailPage';
-import { visitsApi } from '@/api/visits';
-import { enrollmentsApi } from '@/api/enrollments';
-import { programsApi } from '@/api/programs';
-import { childrenApi } from '@/api/children';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
+import { childrenApi } from '@/api/children';
+import { enrollmentsApi } from '@/api/enrollments';
 import { photosApi } from '@/api/photos';
+import { programsApi } from '@/api/programs';
 import { questionsApi } from '@/api/questions';
+import { visitsApi } from '@/api/visits';
+import VisitDetailPage from '@/pages/visits/VisitDetailPage';
 import { useAuthStore } from '@/store/auth';
 
 const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
@@ -150,7 +150,7 @@ const renderPage = () => {
       <MemoryRouter>
         <VisitDetailPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -161,7 +161,9 @@ describe('VisitDetailPage', () => {
     (useParams as unknown as ReturnType<typeof vi.fn>).mockReturnValue({ id: '77' });
     (visitsApi.fetchVisit as ReturnType<typeof vi.fn>).mockResolvedValue(VISIT);
     (visitsApi.listVisits as ReturnType<typeof vi.fn>).mockResolvedValue({
-      items: [{ ...VISIT, program: PROGRAM, subjectName: 'Jose Lopez', recordedByName: 'Ana Perez' }],
+      items: [
+        { ...VISIT, program: PROGRAM, subjectName: 'Jose Lopez', recordedByName: 'Ana Perez' },
+      ],
       total: 1,
       skip: 0,
       limit: 100,
@@ -225,7 +227,7 @@ describe('VisitDetailPage', () => {
     expect(subjectLink).toHaveAttribute('href', '/children/5');
     expect(screen.getByRole('link', { name: 'common.edit' })).toHaveAttribute(
       'href',
-      '/visits/77/edit'
+      '/visits/77/edit',
     );
   });
 

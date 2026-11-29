@@ -1,12 +1,12 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
   FamilyCreateSchema,
   FamilyUpdateSchema,
-  type UserRead,
   type TokenPayload,
+  type UserRead,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireSupervisor } from '../middleware/role.js';
 import * as familyService from '../services/family.service.js';
@@ -46,7 +46,7 @@ app.get('/', auth, async (c) => {
     siteId,
     inCrisis,
     unenrolled: unenrolled === 'true',
-    user
+    user,
   });
 
   return c.json(result);
@@ -66,23 +66,36 @@ app.post('/', auth, zValidator('json', FamilyCreateSchema), async (c) => {
  * GET /families/:id
  * Get family by ID with related data
  */
-app.get('/:id', auth, zValidator('param', z.object({
-  id: z.string().transform(val => parseInt(val, 10)),
-})), async (c) => {
-  const { id } = c.req.valid('param');
-  const user = c.get('user') as UserRead;
-  const family = await familyService.getFamilyById(id, user);
-  return c.json(family);
-});
+app.get(
+  '/:id',
+  auth,
+  zValidator(
+    'param',
+    z.object({
+      id: z.string().transform((val) => parseInt(val, 10)),
+    }),
+  ),
+  async (c) => {
+    const { id } = c.req.valid('param');
+    const user = c.get('user') as UserRead;
+    const family = await familyService.getFamilyById(id, user);
+    return c.json(family);
+  },
+);
 
 /**
  * PUT /families/:id
  * Update family by ID
  */
-app.put('/:id', auth,
-  zValidator('param', z.object({
-    id: z.string().transform(val => parseInt(val, 10)),
-  })),
+app.put(
+  '/:id',
+  auth,
+  zValidator(
+    'param',
+    z.object({
+      id: z.string().transform((val) => parseInt(val, 10)),
+    }),
+  ),
   zValidator('json', FamilyUpdateSchema),
   async (c) => {
     const { id } = c.req.valid('param');
@@ -90,20 +103,29 @@ app.put('/:id', auth,
     const user = c.get('user') as UserRead;
     const family = await familyService.updateFamily(id, data, user);
     return c.json(family);
-  }
+  },
 );
 
 /**
  * DELETE /families/:id
  * Soft delete family (supervisor+ only)
  */
-app.delete('/:id', auth, requireSupervisor, zValidator('param', z.object({
-  id: z.string().transform(val => parseInt(val, 10)),
-})), async (c) => {
-  const { id } = c.req.valid('param');
-  const user = c.get('user') as UserRead;
-  await familyService.deleteFamily(id, user);
-  return c.json({ message: 'Family deleted successfully' });
-});
+app.delete(
+  '/:id',
+  auth,
+  requireSupervisor,
+  zValidator(
+    'param',
+    z.object({
+      id: z.string().transform((val) => parseInt(val, 10)),
+    }),
+  ),
+  async (c) => {
+    const { id } = c.req.valid('param');
+    const user = c.get('user') as UserRead;
+    await familyService.deleteFamily(id, user);
+    return c.json({ message: 'Family deleted successfully' });
+  },
+);
 
 export default app;

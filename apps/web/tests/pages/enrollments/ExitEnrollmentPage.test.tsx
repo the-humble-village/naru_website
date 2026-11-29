@@ -1,15 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import ExitEnrollmentPage from '@/pages/enrollments/ExitEnrollmentPage';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminApi } from '@/api/admin';
+import { childrenApi } from '@/api/children';
 import { enrollmentsApi } from '@/api/enrollments';
 import { programsApi } from '@/api/programs';
 import { visitsApi } from '@/api/visits';
-import { childrenApi } from '@/api/children';
-import { adminApi } from '@/api/admin';
+import ExitEnrollmentPage from '@/pages/enrollments/ExitEnrollmentPage';
 import { useAuthStore } from '@/store/auth';
 
 vi.mock('@/api/enrollments', () => ({
@@ -152,7 +152,7 @@ const renderPage = () => {
           <Route path="/enrollments/:id/exit" element={<ExitEnrollmentPage />} />
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -160,7 +160,15 @@ describe('ExitEnrollmentPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseAuthStore.mockReturnValue({
-      user: { id: 1, login: 'u', email: null, firstName: 'A', lastName: 'B', role: 'CASEWORKER', lang: 'en' },
+      user: {
+        id: 1,
+        login: 'u',
+        email: null,
+        firstName: 'A',
+        lastName: 'B',
+        role: 'CASEWORKER',
+        lang: 'en',
+      },
       lang: 'en',
     });
     mockFetchEnrollment.mockResolvedValue(enrollment);
@@ -198,7 +206,9 @@ describe('ExitEnrollmentPage', () => {
     fireEvent.change(screen.getByLabelText(/Reason/), { target: { value: 'GRADUATED' } });
     fireEvent.click(screen.getByRole('button', { name: 'Record exit' }));
 
-    expect(await screen.findByText('The exit date cannot be before the admission date.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('The exit date cannot be before the admission date.'),
+    ).toBeInTheDocument();
     expect(mockExitEnrollment).not.toHaveBeenCalled();
   });
 
@@ -221,7 +231,11 @@ describe('ExitEnrollmentPage', () => {
       exitWeight: 6.4,
     });
 
-    expect(await screen.findByText('A supervisor can reopen this enrollment if it was ended by mistake.')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'A supervisor can reopen this enrollment if it was ended by mistake.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('asks for confirmation before recording a death', async () => {

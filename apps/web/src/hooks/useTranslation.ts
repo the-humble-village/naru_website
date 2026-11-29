@@ -1,5 +1,5 @@
+import { Language, TranslationKey, t } from '@naru/shared';
 import { useMemo } from 'react';
-import { t, TranslationKey, Language } from '@naru/shared';
 import { useAuthStore } from '../store/auth';
 
 /**

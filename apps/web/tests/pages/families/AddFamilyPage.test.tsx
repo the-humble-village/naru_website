@@ -1,13 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+
+import type { FamilyRead } from '@naru/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import AddFamilyPage from '@/pages/families/AddFamilyPage';
-import * as familiesApi from '@/api/families';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as adminApi from '@/api/admin';
 import * as birthingAssistantsApi from '@/api/birthing-assistants';
+import * as familiesApi from '@/api/families';
+import AddFamilyPage from '@/pages/families/AddFamilyPage';
 
 // Mock the APIs
 vi.mock('@/api/families', () => ({
@@ -42,8 +44,18 @@ vi.mock('react-router-dom', async () => {
 });
 
 const mockCommunities = [
-  { id: 1, title: 'Community A', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
-  { id: 2, title: 'Community B', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
+  {
+    id: 1,
+    title: 'Community A',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+  },
+  {
+    id: 2,
+    title: 'Community B',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+  },
 ];
 
 const mockSites = [
@@ -57,14 +69,14 @@ const mockBirthingAssistants = [
     name: 'Assistant A',
     localId: null,
     createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-01T00:00:00Z'
+    updatedAt: '2024-01-01T00:00:00Z',
   },
   {
     id: 2,
     name: 'Assistant B',
     localId: null,
     createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-01T00:00:00Z'
+    updatedAt: '2024-01-01T00:00:00Z',
   },
 ];
 
@@ -87,16 +99,18 @@ describe('AddFamilyPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     queryClient.clear();
-    (adminApi.adminApi.fetchCommunities as any).mockResolvedValue(mockCommunities);
-    (adminApi.adminApi.fetchSites as any).mockResolvedValue(mockSites);
-    (birthingAssistantsApi.birthingAssistantsApi.fetchBirthingAssistants as any).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(adminApi.adminApi.fetchCommunities).mockResolvedValue(mockCommunities);
+    vi.mocked(adminApi.adminApi.fetchSites).mockResolvedValue(mockSites);
+    vi.mocked(
+      birthingAssistantsApi.birthingAssistantsApi.fetchBirthingAssistants,
+    ).mockResolvedValue(mockBirthingAssistants);
   });
 
   it('renders add family form', async () => {
     const { container } = render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -116,19 +130,25 @@ describe('AddFamilyPage', () => {
     render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
-    expect(await screen.findByLabelText('Family Name')).toHaveAttribute('placeholder', 'e.g. López García');
+    expect(await screen.findByLabelText('Family Name')).toHaveAttribute(
+      'placeholder',
+      'e.g. López García',
+    );
     expect(screen.getByLabelText('Phone')).toHaveAttribute('placeholder', 'e.g. 5512-3344');
-    expect(screen.getByLabelText('Second caretaker')).toHaveAttribute('placeholder', 'e.g. José López');
+    expect(screen.getByLabelText('Second caretaker')).toHaveAttribute(
+      'placeholder',
+      'e.g. José López',
+    );
     expect(screen.getByLabelText('Income sources')).toHaveAttribute(
       'placeholder',
-      'e.g. farming, weaving, day labour'
+      'e.g. farming, weaving, day labour',
     );
     expect(screen.getByLabelText('Notes')).toHaveAttribute(
       'placeholder',
-      'Anything the team should know about this family'
+      'Anything the team should know about this family',
     );
   });
 
@@ -136,7 +156,7 @@ describe('AddFamilyPage', () => {
     render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -155,7 +175,7 @@ describe('AddFamilyPage', () => {
     render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -191,12 +211,12 @@ describe('AddFamilyPage', () => {
       updatedAt: '2024-01-01T00:00:00Z',
     };
 
-    (familiesApi.familiesApi.createFamily as any).mockResolvedValue(mockCreatedFamily);
+    vi.mocked(familiesApi.familiesApi.createFamily).mockResolvedValue(mockCreatedFamily);
 
     render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -216,22 +236,25 @@ describe('AddFamilyPage', () => {
     const submitButton = screen.getByRole('button', { name: 'Create Family' });
     fireEvent.click(submitButton);
 
-    await waitFor(() => {
-      expect(familiesApi.familiesApi.createFamily).toHaveBeenCalled();
-      // Check that first argument matches our expected data structure
-      const firstCall = (familiesApi.familiesApi.createFamily as any).mock.calls[0];
-      const familyData = firstCall[0];
-      expect(familyData).toEqual({
-        familyName: 'Test Family',
-        inCrisis: false,
-        notes: 'Test notes',
-        communityId: 1,
-        phone: null,
-        caretaker2Name: null,
-        incomeSources: null,
-        deathsNotes: null,
-      });
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        expect(familiesApi.familiesApi.createFamily).toHaveBeenCalled();
+        // Check that first argument matches our expected data structure
+        const firstCall = vi.mocked(familiesApi.familiesApi.createFamily).mock.calls[0];
+        const familyData = firstCall![0];
+        expect(familyData).toEqual({
+          familyName: 'Test Family',
+          inCrisis: false,
+          notes: 'Test notes',
+          communityId: 1,
+          phone: null,
+          caretaker2Name: null,
+          incomeSources: null,
+          deathsNotes: null,
+        });
+      },
+      { timeout: 3000 },
+    );
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith('/families/1');
@@ -242,7 +265,7 @@ describe('AddFamilyPage', () => {
     const { container } = render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -256,21 +279,21 @@ describe('AddFamilyPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create Family' }));
 
     // Wait a bit for any validation to occur
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
 
     // Should not call API when validation fails
     expect(familiesApi.familiesApi.createFamily).not.toHaveBeenCalled();
   });
 
   it('shows error message when family creation fails', async () => {
-    (familiesApi.familiesApi.createFamily as any).mockRejectedValue(
-      new Error('Failed to create family')
+    vi.mocked(familiesApi.familiesApi.createFamily).mockRejectedValue(
+      new Error('Failed to create family'),
     );
 
     render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -287,17 +310,17 @@ describe('AddFamilyPage', () => {
   });
 
   it('shows loading state during submission', async () => {
-    let resolveMutation: any;
-    const mutationPromise = new Promise(resolve => {
-      resolveMutation = () => resolve({ id: 1 });
+    let resolveMutation = () => {};
+    const mutationPromise = new Promise<FamilyRead>((resolve) => {
+      resolveMutation = () => resolve({ id: 1 } as FamilyRead);
     });
 
-    (familiesApi.familiesApi.createFamily as any).mockReturnValue(mutationPromise);
+    vi.mocked(familiesApi.familiesApi.createFamily).mockReturnValue(mutationPromise);
 
     render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -321,7 +344,7 @@ describe('AddFamilyPage', () => {
     render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -336,7 +359,7 @@ describe('AddFamilyPage', () => {
     render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     await waitFor(() => {
@@ -349,14 +372,14 @@ describe('AddFamilyPage', () => {
 
   it('shows loading spinner while fetching lookup data', () => {
     // Mock pending promises to keep loading state
-    (adminApi.adminApi.fetchCommunities as any).mockImplementation(
-      () => new Promise(() => {}) // Never resolves
+    vi.mocked(adminApi.adminApi.fetchCommunities).mockImplementation(
+      () => new Promise(() => {}), // Never resolves
     );
 
     render(
       <TestWrapper>
         <AddFamilyPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     expect(screen.getByText('Loading...')).toBeInTheDocument();

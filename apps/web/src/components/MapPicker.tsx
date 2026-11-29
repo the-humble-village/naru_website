@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Polygon, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
+import React, { useEffect, useState } from 'react';
+import { MapContainer, Marker, Polygon, TileLayer, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
 // Fix Leaflet default icon (broken by Vite asset handling)
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 
 delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
@@ -104,7 +104,10 @@ export const MapPicker: React.FC<Props> = ({ value, onChange }) => {
         </button>
         <button
           type="button"
-          onClick={() => { setMode(mode === 'draw' ? 'none' : 'draw'); setDrawPoints([]); }}
+          onClick={() => {
+            setMode(mode === 'draw' ? 'none' : 'draw');
+            setDrawPoints([]);
+          }}
           className={`px-3 py-1.5 text-sm rounded-md border transition-colors ${
             mode === 'draw'
               ? 'bg-hv-accent text-white border-hv-accent'
@@ -125,7 +128,7 @@ export const MapPicker: React.FC<Props> = ({ value, onChange }) => {
         {mode === 'draw' && drawPoints.length > 0 && (
           <button
             type="button"
-            onClick={() => setDrawPoints(pts => pts.slice(0, -1))}
+            onClick={() => setDrawPoints((pts) => pts.slice(0, -1))}
             className="px-3 py-1.5 text-sm rounded-md border border-hv-border text-hv-gray hover:bg-hv-page transition-colors"
           >
             ↩ Undo
@@ -135,7 +138,11 @@ export const MapPicker: React.FC<Props> = ({ value, onChange }) => {
 
       {/* Map */}
       <div className="rounded-xl overflow-hidden border border-hv-border h-48 sm:h-72 md:h-96">
-        <MapContainer center={mapCenter} zoom={DEFAULT_ZOOM} style={{ height: '100%', width: '100%' }}>
+        <MapContainer
+          center={mapCenter}
+          zoom={DEFAULT_ZOOM}
+          style={{ height: '100%', width: '100%' }}
+        >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -149,11 +156,17 @@ export const MapPicker: React.FC<Props> = ({ value, onChange }) => {
           {pin && <Marker position={pin} />}
           {/* In-progress draw */}
           {mode === 'draw' && drawPoints.length >= 2 && (
-            <Polygon positions={drawPoints} pathOptions={{ color: '#637dff', fillOpacity: 0.15, dashArray: '6' }} />
+            <Polygon
+              positions={drawPoints}
+              pathOptions={{ color: '#637dff', fillOpacity: 0.15, dashArray: '6' }}
+            />
           )}
           {/* Saved boundary */}
           {mode !== 'draw' && value.boundary && value.boundary.length >= 3 && (
-            <Polygon positions={value.boundary} pathOptions={{ color: '#2f4f39', fillOpacity: 0.15 }} />
+            <Polygon
+              positions={value.boundary}
+              pathOptions={{ color: '#2f4f39', fillOpacity: 0.15 }}
+            />
           )}
         </MapContainer>
       </div>
@@ -163,7 +176,13 @@ export const MapPicker: React.FC<Props> = ({ value, onChange }) => {
         {pin ? (
           <span className="flex items-center gap-1">
             📍 {pin[0].toFixed(5)}, {pin[1].toFixed(5)}
-            <button type="button" onClick={clearPin} className="text-hv-crisis hover:text-red-700 ml-1">✕</button>
+            <button
+              type="button"
+              onClick={clearPin}
+              className="text-hv-crisis hover:text-red-700 ml-1"
+            >
+              ✕
+            </button>
           </span>
         ) : (
           <span className="text-hv-sage">No pin set</span>
@@ -171,7 +190,13 @@ export const MapPicker: React.FC<Props> = ({ value, onChange }) => {
         {value.boundary && value.boundary.length >= 3 ? (
           <span className="flex items-center gap-1">
             🔷 Boundary: {value.boundary.length} points
-            <button type="button" onClick={clearBoundary} className="text-hv-crisis hover:text-red-700 ml-1">✕</button>
+            <button
+              type="button"
+              onClick={clearBoundary}
+              className="text-hv-crisis hover:text-red-700 ml-1"
+            >
+              ✕
+            </button>
           </span>
         ) : (
           <span className="text-hv-sage">No boundary drawn</span>

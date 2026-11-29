@@ -1,8 +1,9 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
 import { render, screen } from '@testing-library/react';
+import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import StatStrip from '@/components/StatStrip';
 
 const renderStrip = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -15,7 +16,7 @@ describe('StatStrip', () => {
           { label: 'Active', value: 42 },
           { label: 'New this month', value: 6 },
         ]}
-      />
+      />,
     );
 
     expect(screen.getByText('42')).toBeInTheDocument();
@@ -37,7 +38,7 @@ describe('StatStrip', () => {
           { label: 'Active', value: 42 },
           { label: 'Overdue', value: 7, tone: 'crisis' },
         ]}
-      />
+      />,
     );
 
     expect(screen.getByText('42')).toHaveClass('text-4xl', 'font-bold', 'text-hv-green');
@@ -45,11 +46,13 @@ describe('StatStrip', () => {
   });
 
   it('renders a link when the stat has a destination', () => {
-    renderStrip(<StatStrip stats={[{ label: 'Overdue', value: 7, to: '/programs/1?tab=overdue' }]} />);
+    renderStrip(
+      <StatStrip stats={[{ label: 'Overdue', value: 7, to: '/programs/1?tab=overdue' }]} />,
+    );
 
     expect(screen.getByRole('link', { name: /Overdue/ })).toHaveAttribute(
       'href',
-      '/programs/1?tab=overdue'
+      '/programs/1?tab=overdue',
     );
   });
 

@@ -1,14 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+
 import type { ReportIndexResponse, ReportResponse } from '@naru/shared';
-import { ReportDetailPage } from '@/pages/reports/ReportDetailPage';
-import { reportsApi } from '@/api/reports';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
 import { programsApi } from '@/api/programs';
+import { reportsApi } from '@/api/reports';
+import { ReportDetailPage } from '@/pages/reports/ReportDetailPage';
 
 vi.mock('@/api/reports', () => ({
   reportsApi: {
@@ -104,7 +105,7 @@ const renderPage = (path: string) => {
           <Route path="/reports/:slug" element={<ReportDetailPage />} />
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -162,7 +163,9 @@ describe('ReportDetailPage', () => {
       });
     });
 
-    expect((screen.getByLabelText('filter.date_from') as HTMLInputElement).value).toBe('2026-01-01');
+    expect((screen.getByLabelText('filter.date_from') as HTMLInputElement).value).toBe(
+      '2026-01-01',
+    );
     expect((screen.getByLabelText('filter.site') as HTMLSelectElement).value).toBe('2');
   });
 
@@ -187,7 +190,7 @@ describe('ReportDetailPage', () => {
     await waitFor(() => {
       expect(mockReportsApi.fetchReport).toHaveBeenLastCalledWith(
         'visits-by-site',
-        expect.objectContaining({ siteId: 1, from: '2026-02-01' })
+        expect.objectContaining({ siteId: 1, from: '2026-02-01' }),
       );
     });
   });
@@ -208,7 +211,7 @@ describe('ReportDetailPage', () => {
     await waitFor(() => {
       expect(mockReportsApi.downloadReport).toHaveBeenCalledWith(
         'visits-by-site',
-        expect.objectContaining({ siteId: 2 })
+        expect.objectContaining({ siteId: 2 }),
       );
     });
   });
@@ -220,7 +223,7 @@ describe('ReportDetailPage', () => {
       expect(screen.getByText('reports.coming_future')).toBeInTheDocument();
     });
     expect(
-      screen.getByText('Not available in V1 — it needs event attendance.')
+      screen.getByText('Not available in V1 — it needs event attendance.'),
     ).toBeInTheDocument();
     expect(mockReportsApi.fetchReport).not.toHaveBeenCalled();
   });

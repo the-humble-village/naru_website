@@ -1,9 +1,8 @@
+// AI-assisted: see AI-ATTRIBUTION.md
+
+import { type QuestionSetCreate, type QuestionSetRead, type QuestionSetUpdate } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
-import {
-  type QuestionSetCreate,
-  type QuestionSetUpdate,
-  type QuestionSetRead,
-} from '@naru/shared';
 import prisma from '../db.js';
 
 const SET_SELECT = {
@@ -24,7 +23,9 @@ const SET_SELECT = {
     },
   },
   // Explicitly exclude deletedAt
-} as const;
+} satisfies Prisma.QuestionSetSelect;
+
+type QuestionSetRow = Prisma.QuestionSetGetPayload<{ select: typeof SET_SELECT }>;
 
 /**
  * A retired question stays in its sets so historical answers remain readable,
@@ -32,7 +33,7 @@ const SET_SELECT = {
  * than at the call site. The soft-delete extension cannot do this: it only
  * rewrites the top-level where, never a nested relation.
  */
-function fmt(set: any): QuestionSetRead {
+function fmt(set: QuestionSetRow): QuestionSetRead {
   return {
     id: set.id,
     name: set.name,
@@ -40,8 +41,8 @@ function fmt(set: any): QuestionSetRead {
     createdAt: set.createdAt.toISOString(),
     updatedAt: set.updatedAt.toISOString(),
     items: set.items
-      .filter((item: any) => item.question.deletedAt === null)
-      .map((item: any) => ({
+      .filter((item) => item.question.deletedAt === null)
+      .map((item) => ({
         id: item.id,
         questionId: item.questionId,
         questionTitle: item.question.title,
@@ -59,11 +60,10 @@ function fmt(set: any): QuestionSetRead {
  * every program, and it is what the visit form asks for. Without it the filter is
  * an exact match, which is what the admin screen wants.
  */
-export async function listQuestionSets(options: {
-  programId?: number;
-  includeShared?: boolean;
-} = {}): Promise<QuestionSetRead[]> {
-  const where: any = {};
+export async function listQuestionSets(
+  options: { programId?: number; includeShared?: boolean } = {},
+): Promise<QuestionSetRead[]> {
+  const where: Prisma.QuestionSetWhereInput = {};
 
   if (options.programId !== undefined) {
     where.OR = options.includeShared
@@ -116,7 +116,7 @@ export async function createQuestionSet(data: QuestionSetCreate): Promise<Questi
  */
 export async function updateQuestionSet(
   id: number,
-  data: QuestionSetUpdate
+  data: QuestionSetUpdate,
 ): Promise<QuestionSetRead> {
   const existing = await prisma.questionSet.findUnique({ where: { id }, select: { id: true } });
   if (!existing) throw new HTTPException(404, { message: 'Question set not found' });
@@ -124,8 +124,7 @@ export async function updateQuestionSet(
   await assertProgramExists(data.programId);
   if (data.questionIds !== undefined) await assertQuestionsExist(data.questionIds);
 
-  const retiredQuestionIds =
-    data.questionIds === undefined ? [] : await findRetiredMemberIds(id);
+  const retiredQuestionIds = data.questionIds === undefined ? [] : await findRetiredMemberIds(id);
 
   const set = await prisma.questionSet.update({
     where: { id },

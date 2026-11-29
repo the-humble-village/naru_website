@@ -1,11 +1,14 @@
-import { HTTPException } from 'hono/http-exception';
+// AI-assisted: see AI-ATTRIBUTION.md
+
 import {
   type FamilyCreate,
-  type FamilyUpdate,
-  type FamilyRead,
   type FamilyListItem,
-  type UserRead
+  type FamilyRead,
+  type FamilyUpdate,
+  type UserRead,
 } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 import { toDateOnly } from '../utils/date.js';
 
@@ -25,7 +28,9 @@ const FAMILY_SELECT = {
   // Explicitly exclude deletedAt
 } as const;
 
-function toFamilyRead(family: any): FamilyRead {
+type FamilyRow = Prisma.FamilyGetPayload<{ select: typeof FAMILY_SELECT }>;
+
+function toFamilyRead(family: FamilyRow): FamilyRead {
   return {
     ...family,
     createdAt: family.createdAt.toISOString(),
@@ -45,11 +50,11 @@ export async function listFamilies(options: {
   inCrisis?: string;
   unenrolled?: boolean;
   user: UserRead;
-} = {} as any): Promise<{ families: FamilyListItem[]; total: number }> {
+}): Promise<{ families: FamilyListItem[]; total: number }> {
   const skip = Math.max(0, options.skip || 0);
   const limit = Math.min(100, Math.max(1, options.limit || 20)); // Max 100 per page
 
-  const where: any = {};
+  const where: Prisma.FamilyWhereInput = {};
 
   if (options.search && options.search.trim()) {
     where.familyName = {
@@ -98,9 +103,13 @@ export async function listFamilies(options: {
       select: {
         ...FAMILY_SELECT,
         community: { select: { siteId: true } },
+        // The soft-delete extension only rewrites the top-level where, so the
+        // nested filters are spelled out.
         enrollments: {
+          where: { deletedAt: null },
           select: {
             visits: {
+              where: { deletedAt: null },
               take: 1,
               orderBy: { visitDate: 'desc' },
               select: { visitDate: true },
@@ -115,23 +124,19 @@ export async function listFamilies(options: {
     prisma.family.count({ where }),
   ]);
 
-  const familiesRead: FamilyListItem[] = families.map(
-    ({ community, enrollments, ...family }: any) => {
-      const visitDates: Date[] = enrollments
-        .flatMap((enrollment: any) => enrollment.visits)
-        .map((visit: any) => visit.visitDate);
+  const familiesRead: FamilyListItem[] = families.map(({ community, enrollments, ...family }) => {
+    const visitDates = enrollments
+      .flatMap((enrollment) => enrollment.visits)
+      .map((visit) => visit.visitDate);
 
-      const lastVisit = visitDates.length
-        ? visitDates.reduce((a, b) => (a > b ? a : b))
-        : null;
+    const lastVisit = visitDates.length ? visitDates.reduce((a, b) => (a > b ? a : b)) : null;
 
-      return {
-        ...toFamilyRead(family),
-        siteId: community?.siteId ?? null,
-        lastVisitDate: toDateOnly(lastVisit),
-      };
-    }
-  );
+    return {
+      ...toFamilyRead(family),
+      siteId: community?.siteId ?? null,
+      lastVisitDate: toDateOnly(lastVisit),
+    };
+  });
 
   return {
     families: familiesRead,
@@ -196,7 +201,11 @@ export async function getFamilyById(id: number, user: UserRead): Promise<FamilyR
 /**
  * Update family by ID
  */
-export async function updateFamily(id: number, data: FamilyUpdate, user: UserRead): Promise<FamilyRead> {
+export async function updateFamily(
+  id: number,
+  data: FamilyUpdate,
+  user: UserRead,
+): Promise<FamilyRead> {
   const existingFamily = await prisma.family.findUnique({
     where: { id },
     select: { id: true, localId: true },

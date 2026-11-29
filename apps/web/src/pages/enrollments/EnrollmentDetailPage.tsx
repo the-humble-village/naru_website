@@ -1,8 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
-import { z } from 'zod';
+// AI-assisted: see AI-ATTRIBUTION.md
+
 import {
   EnrollmentUpdate,
   EnrollmentUpdateSchema,
@@ -10,23 +7,27 @@ import {
   LocationType,
   TranslationKey,
 } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import React, { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { birthingAssistantsApi } from '../../api/birthing-assistants';
 import { enrollmentsApi } from '../../api/enrollments';
 import { programsApi } from '../../api/programs';
 import { visitsApi } from '../../api/visits';
-import { birthingAssistantsApi } from '../../api/birthing-assistants';
 import {
   ExitReasonBadge,
   FormSelect,
   NutritionStatusBadge,
   PageHeader,
+  PhoneInput,
   PhotoUpload,
   RoleGate,
   SubjectTypeBadge,
   WeightDelta,
-  PhoneInput,
 } from '../../components';
 import { usePendingPhotoDeletions, useTranslation } from '../../hooks';
-import { parseZodErrors } from '../../hooks/useFieldErrors';
+import { firstFieldError } from '../../hooks/useFieldErrors';
 import { AgeReadout, ageDaysAt, fetchSubjectSummary, subjectHref } from './EnrollPage';
 
 const FIELD =
@@ -60,17 +61,6 @@ const getErrorMessage = (err: unknown, fallback: string): string => {
   }
   if (err instanceof Error && err.message) return err.message;
   return fallback;
-};
-
-const preflight = <T,>(schema: z.ZodType<T>, data: unknown): string | null => {
-  const result = schema.safeParse(data);
-  if (result.success) return null;
-
-  const first = Object.entries(parseZodErrors(result.error))[0];
-  if (!first) return null;
-
-  const [field, message] = first;
-  return `${field}: ${message}`;
 };
 
 const Detail: React.FC<{ label: string; children?: React.ReactNode }> = ({ label, children }) => (
@@ -207,7 +197,7 @@ export const EnrollmentDetailPage: React.FC = () => {
 
   const birthingAssistantName =
     birthingAssistants.find(
-      (assistant) => assistant.id === enrollment.pregnancyDetail?.birthingAssistantId
+      (assistant) => assistant.id === enrollment.pregnancyDetail?.birthingAssistantId,
     )?.name ?? null;
 
   const startEdit = (): void => {
@@ -273,7 +263,7 @@ export const EnrollmentDetailPage: React.FC = () => {
       };
     }
 
-    const invalid = preflight(EnrollmentUpdateSchema, payload);
+    const invalid = firstFieldError(EnrollmentUpdateSchema, payload, t);
     if (invalid) {
       setFormError(invalid);
       return;
@@ -420,18 +410,16 @@ export const EnrollmentDetailPage: React.FC = () => {
                     {enrollment.nutritionDetail?.caretakerPhone}
                   </Detail>
                   <Detail label={t('enroll.nutritional_status')}>
-                    {enrollment.nutritionDetail?.nutritionalStatus
-                      ? <NutritionStatusBadge status={enrollment.nutritionDetail.nutritionalStatus} />
-                      : null}
+                    {enrollment.nutritionDetail?.nutritionalStatus ? (
+                      <NutritionStatusBadge status={enrollment.nutritionDetail.nutritionalStatus} />
+                    ) : null}
                   </Detail>
                 </>
               )}
 
               {detailKind === 'student' && (
                 <>
-                  <Detail label={t('enrollment.school')}>
-                    {enrollment.studentDetail?.school}
-                  </Detail>
+                  <Detail label={t('enrollment.school')}>{enrollment.studentDetail?.school}</Detail>
                   <Detail label={t('enrollment.class_year')}>
                     {enrollment.studentDetail?.classYear}
                   </Detail>
@@ -636,7 +624,9 @@ export const EnrollmentDetailPage: React.FC = () => {
               <span className={LABEL}>{t('enroll.entry_photo')}</span>
               <PhotoUpload
                 photos={entryPhotoId === null ? [] : [entryPhotoId]}
-                onChange={(ids) => setEntryPhotoId(ids.length === 0 ? null : ids[ids.length - 1] ?? null)}
+                onChange={(ids) =>
+                  setEntryPhotoId(ids.length === 0 ? null : (ids[ids.length - 1] ?? null))
+                }
                 maxPhotos={1}
                 pendingDeletions={pendingPhotoDeletions}
               />
@@ -733,7 +723,8 @@ export const EnrollmentDetailPage: React.FC = () => {
           ) : (
             <ul className="divide-y divide-hv-border">
               {visits.map((visit) => {
-                const weight = visit.nutritionDetail?.weight ?? visit.pregnancyDetail?.weight ?? null;
+                const weight =
+                  visit.nutritionDetail?.weight ?? visit.pregnancyDetail?.weight ?? null;
                 return (
                   <li key={visit.id}>
                     <Link
@@ -742,7 +733,9 @@ export const EnrollmentDetailPage: React.FC = () => {
                     >
                       <span className="tabular-nums font-medium">{visit.visitDate}</span>
                       <span className="text-hv-gray">{t(LOCATION_LABEL[visit.locationType])}</span>
-                      {weight !== null && <span className="tabular-nums">{weight.toFixed(1)} kg</span>}
+                      {weight !== null && (
+                        <span className="tabular-nums">{weight.toFixed(1)} kg</span>
+                      )}
                       {visit.nutritionDetail?.nutritionalStatus && (
                         <NutritionStatusBadge status={visit.nutritionDetail.nutritionalStatus} />
                       )}

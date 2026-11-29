@@ -1,9 +1,10 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
 import type { SubjectType } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SubjectPicker from '@/components/SubjectPicker';
 
 vi.mock('@/hooks/useTranslation', () => ({
@@ -20,9 +21,9 @@ vi.mock('@/api/people', () => ({ listPeople: vi.fn(), createPerson: vi.fn() }));
 vi.mock('@/api/families', () => ({ listFamilies: vi.fn(), createFamily: vi.fn() }));
 vi.mock('@/api/enrollments', () => ({ listEnrollments: vi.fn() }));
 
-import { listChildren, createChild } from '@/api/children';
-import { listMothers } from '@/api/mothers';
+import { createChild, listChildren } from '@/api/children';
 import { listEnrollments } from '@/api/enrollments';
+import { listMothers } from '@/api/mothers';
 
 const daysAgo = (days: number): string => {
   const date = new Date();
@@ -57,7 +58,7 @@ const renderPicker = (props: Partial<React.ComponentProps<typeof SubjectPicker>>
         communityNames={{ 7: 'Xela' }}
         {...props}
       />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -91,9 +92,7 @@ describe('SubjectPicker', () => {
     renderPicker();
     type('jos');
 
-    await waitFor(() =>
-      expect(listChildren).toHaveBeenCalledWith({ search: 'jos', limit: 20 })
-    );
+    await waitFor(() => expect(listChildren).toHaveBeenCalledWith({ search: 'jos', limit: 20 }));
     expect(listMothers).not.toHaveBeenCalled();
   });
 
@@ -124,7 +123,7 @@ describe('SubjectPicker', () => {
 
     fireEvent.click(option);
     expect(onSelect).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 1, type: 'CHILD', name: 'José Ramírez' })
+      expect.objectContaining({ id: 1, type: 'CHILD', name: 'José Ramírez' }),
     );
   });
 
@@ -152,7 +151,7 @@ describe('SubjectPicker', () => {
     vi.mocked(listChildren).mockImplementation(async (params) =>
       params?.unenrolled
         ? { items: [child(1, 'José Ramírez')], total: 1, skip: 0, limit: 20 }
-        : { items: [child(1, 'José Ramírez')], total: 1, skip: 0, limit: 20 }
+        : { items: [child(1, 'José Ramírez')], total: 1, skip: 0, limit: 20 },
     );
 
     renderPicker();
@@ -185,12 +184,12 @@ describe('SubjectPicker', () => {
         name: 'Nuevo Niño',
         birthDate: '2026-05-01T00:00:00.000Z',
         sex: 'MALE',
-      })
+      }),
     );
     await waitFor(() =>
       expect(onSelect).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 99, type: 'CHILD', name: 'Nuevo Niño' })
-      )
+        expect.objectContaining({ id: 99, type: 'CHILD', name: 'Nuevo Niño' }),
+      ),
     );
   });
 

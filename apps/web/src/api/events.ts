@@ -1,5 +1,5 @@
+import { EventCreate, EventUpdate, EventWithCount } from '@naru/shared';
 import { apiClient } from './client';
-import { EventWithCount, EventCreate, EventUpdate } from '@naru/shared';
 
 export interface ListEventsParams {
   search?: string;

@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
 import { X } from 'lucide-react';
+import React, { useMemo } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 
 export interface ResourceOption {

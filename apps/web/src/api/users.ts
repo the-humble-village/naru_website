@@ -1,11 +1,11 @@
-import { apiClient } from './client';
 import {
-  UserRead,
-  UserCreate,
-  UserUpdate,
-  UserPasswordReset,
   LoginAvailability,
+  UserCreate,
+  UserPasswordReset,
+  UserRead,
+  UserUpdate,
 } from '@naru/shared';
+import { apiClient } from './client';
 
 /**
  * Fetch all users (admin only)
@@ -78,7 +78,7 @@ export const updateLanguage = async (lang: string): Promise<UserRead> => {
  */
 export const checkLoginAvailability = async (
   login: string,
-  excludeId?: number
+  excludeId?: number,
 ): Promise<LoginAvailability> => {
   const response = await apiClient.get<LoginAvailability>('/users/login-availability', {
     params: { login, excludeId },

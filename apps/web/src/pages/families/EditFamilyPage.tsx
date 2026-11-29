@@ -1,17 +1,17 @@
+import { type FamilyUpdate, FamilyUpdateSchema } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FamilyUpdateSchema, type FamilyUpdate } from '@naru/shared';
 import { familiesApi } from '../../api/families';
 import { LoadingState, PageHeader } from '../../components';
 import { parseZodErrors, useTranslation } from '../../hooks';
 import {
+  apiErrorMessage,
   EMPTY_FAMILY_FORM,
   FamilyForm,
-  apiErrorMessage,
+  type FamilyFormValues,
   familyFormToPayload,
   familyToFormValues,
-  type FamilyFormValues,
 } from './AddFamilyPage';
 
 export const EditFamilyPage: React.FC = () => {
@@ -25,7 +25,11 @@ export const EditFamilyPage: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
 
-  const { data: family, isLoading, isError } = useQuery({
+  const {
+    data: family,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['family', familyId],
     queryFn: () => familiesApi.fetchFamily(familyId),
     enabled: Number.isFinite(familyId),

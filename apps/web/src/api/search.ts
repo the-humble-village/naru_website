@@ -1,5 +1,5 @@
-import { apiClient } from './client';
 import { SearchResponse } from '@naru/shared';
+import { apiClient } from './client';
 
 /**
  * Search across families, parents, children by name

@@ -1,16 +1,16 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import type { ChildRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { EditChildPage } from '@/pages/children/EditChildPage';
-import { childrenApi } from '@/api/children';
-import { mothersApi } from '@/api/mothers';
-import { familiesApi } from '@/api/families';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
-import type { ChildRead } from '@naru/shared';
+import { childrenApi } from '@/api/children';
+import { familiesApi } from '@/api/families';
+import { mothersApi } from '@/api/mothers';
+import { EditChildPage } from '@/pages/children/EditChildPage';
 
 vi.mock('@/api/children', () => ({
   childrenApi: {
@@ -71,7 +71,7 @@ const renderPage = () => {
           <Route path="/children/:id/edit" element={<EditChildPage />} />
         </Routes>
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -105,8 +105,6 @@ describe('EditChildPage', () => {
     vi.mocked(familiesApi.listFamilies).mockResolvedValue({
       families: [],
       total: 0,
-      skip: 0,
-      limit: 100,
     });
   });
 
@@ -131,7 +129,7 @@ describe('EditChildPage', () => {
     await waitFor(() => {
       expect(childrenApi.updateChild).toHaveBeenCalledWith(
         5,
-        expect.objectContaining({ name: 'Jose R', communityId: 3, motherId: null })
+        expect.objectContaining({ name: 'Jose R', communityId: 3, motherId: null }),
       );
     });
   });

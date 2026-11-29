@@ -1,12 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { SUBJECT_FK, ageInDays } from '@naru/shared';
 import type { Sex, SubjectType } from '@naru/shared';
-import { listMothers, createMother } from '../api/mothers';
-import { listChildren, createChild } from '../api/children';
-import { listPeople, createPerson } from '../api/people';
-import { listFamilies, createFamily } from '../api/families';
+import { ageInDays, SUBJECT_FK } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createChild, listChildren } from '../api/children';
 import { listEnrollments } from '../api/enrollments';
+import { createFamily, listFamilies } from '../api/families';
+import { createMother, listMothers } from '../api/mothers';
+import { createPerson, listPeople } from '../api/people';
 import { useTranslation } from '../hooks/useTranslation';
 import { SubjectTypeBadge } from './SubjectTypeBadge';
 
@@ -56,7 +56,7 @@ const formatAge = (birthDate?: string | null): string | null => {
 const searchSubjects = async (
   type: SubjectType,
   search: string,
-  limit: number
+  limit: number,
 ): Promise<SubjectResult[]> => {
   switch (type) {
     case 'MOTHER': {
@@ -104,7 +104,7 @@ const searchSubjects = async (
 const searchUnenrolled = async (
   type: SubjectType,
   search: string,
-  limit: number
+  limit: number,
 ): Promise<number[]> => {
   switch (type) {
     case 'MOTHER': {
@@ -194,10 +194,7 @@ export const SubjectPicker: React.FC<SubjectPickerProps> = ({
     return ids;
   }, [enrolled.data, subjectType]);
 
-  const unenrolledIds = useMemo(
-    () => new Set(unenrolled.data ?? []),
-    [unenrolled.data]
-  );
+  const unenrolledIds = useMemo(() => new Set(unenrolled.data ?? []), [unenrolled.data]);
 
   const pick = (result: SubjectResult) => {
     onSelect({

@@ -1,10 +1,10 @@
-import React, { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { QuestionSetItemRead, VisitAnswerEntry } from '@naru/shared';
+import { useQuery } from '@tanstack/react-query';
+import React, { useMemo } from 'react';
 import { questionSetsApi } from '../api/question-sets';
 import { useTranslation } from '../hooks/useTranslation';
-import { LoadingState } from './ui/LoadingState';
 import { EmptyState } from './ui/EmptyState';
+import { LoadingState } from './ui/LoadingState';
 
 export interface VisitQuestionsPanelProps {
   programId: number;
@@ -73,7 +73,7 @@ export const VisitQuestionsPanel: React.FC<VisitQuestionsPanelProps> = ({
   // answer on save — so show it read-only and keep it in the array.
   const retired = useMemo(
     () => value.filter((answer) => !liveIds.has(answer.questionId)),
-    [value, liveIds]
+    [value, liveIds],
   );
 
   const answerFor = (questionId: number): VisitAnswerEntry | undefined =>
@@ -87,7 +87,7 @@ export const VisitQuestionsPanel: React.FC<VisitQuestionsPanelProps> = ({
     onChange(
       value.some((answer) => answer.questionId === questionId)
         ? value.map((answer) => (answer.questionId === questionId ? entry : answer))
-        : [...value, entry]
+        : [...value, entry],
     );
   };
 
@@ -112,7 +112,7 @@ export const VisitQuestionsPanel: React.FC<VisitQuestionsPanelProps> = ({
                 item.questionId,
                 raw === '' || Number.isNaN(parsed)
                   ? null
-                  : { ...EMPTY_ANSWER(item.questionId), valueNum: parsed }
+                  : { ...EMPTY_ANSWER(item.questionId), valueNum: parsed },
               );
             }}
             className={FIELD}
@@ -121,7 +121,11 @@ export const VisitQuestionsPanel: React.FC<VisitQuestionsPanelProps> = ({
 
       case 'BOOL':
         return (
-          <div className="flex items-center gap-6" role="radiogroup" aria-labelledby={`${id}-label`}>
+          <div
+            className="flex items-center gap-6"
+            role="radiogroup"
+            aria-labelledby={`${id}-label`}
+          >
             {[true, false].map((option) => (
               <label
                 key={String(option)}
@@ -156,7 +160,7 @@ export const VisitQuestionsPanel: React.FC<VisitQuestionsPanelProps> = ({
               const raw = event.target.value;
               write(
                 item.questionId,
-                raw === '' ? null : { ...EMPTY_ANSWER(item.questionId), valueText: raw }
+                raw === '' ? null : { ...EMPTY_ANSWER(item.questionId), valueText: raw },
               );
             }}
             className={FIELD}
@@ -181,7 +185,7 @@ export const VisitQuestionsPanel: React.FC<VisitQuestionsPanelProps> = ({
               const raw = event.target.value;
               write(
                 item.questionId,
-                raw === '' ? null : { ...EMPTY_ANSWER(item.questionId), valueText: raw }
+                raw === '' ? null : { ...EMPTY_ANSWER(item.questionId), valueText: raw },
               );
             }}
             className={FIELD}
@@ -240,7 +244,9 @@ export const VisitQuestionsPanel: React.FC<VisitQuestionsPanelProps> = ({
               key={answer.questionId}
               className="grid grid-cols-1 md:grid-cols-2 md:gap-4 text-sm text-hv-gray"
             >
-              <span>{t('visit.retired_question')} #{answer.questionId}</span>
+              <span>
+                {t('visit.retired_question')} #{answer.questionId}
+              </span>
               <span className="text-hv-charcoal">
                 {describeAnswer(answer, t('common.yes'), t('common.no'))}
               </span>

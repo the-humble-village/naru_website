@@ -1,7 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import type { UserRead } from '@naru/shared';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { UserRead } from '@naru/shared';
 
 export type User = Pick<
   UserRead,
@@ -43,7 +44,7 @@ export const useAuthStore = create<AuthState>()(
           user,
           role: user.role,
           lang: user.lang,
-          isAuthenticated: true
+          isAuthenticated: true,
         });
       },
 
@@ -87,6 +88,6 @@ export const useAuthStore = create<AuthState>()(
         lang: state.lang,
         isAuthenticated: state.isAuthenticated,
       }),
-    }
-  )
+    },
+  ),
 );

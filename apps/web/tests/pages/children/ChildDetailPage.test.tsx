@@ -1,18 +1,18 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+
 import type { EnrollmentListItem, VisitListItem } from '@naru/shared';
-import ChildDetailPage from '@/pages/children/ChildDetailPage';
-import { fetchChild, updateChild, deleteChild } from '@/api/children';
-import { fetchMother, listMothers } from '@/api/mothers';
-import { fetchFamily } from '@/api/families';
-import { listEnrollments } from '@/api/enrollments';
-import { listPrograms } from '@/api/programs';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchCommunities, fetchSites } from '@/api/admin';
+import { deleteChild, fetchChild, updateChild } from '@/api/children';
+import { listEnrollments } from '@/api/enrollments';
+import { fetchFamily } from '@/api/families';
+import { fetchMother, listMothers } from '@/api/mothers';
+import { listPrograms } from '@/api/programs';
 import { listVisits } from '@/api/visits';
+import ChildDetailPage from '@/pages/children/ChildDetailPage';
 
 vi.mock('@/api/children', () => ({
   fetchChild: vi.fn(),
@@ -138,7 +138,7 @@ const renderPage = () => {
       <MemoryRouter>
         <ChildDetailPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -238,11 +238,11 @@ describe('ChildDetailPage', () => {
     expect(screen.getByText('Healthy development')).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'María López' })).toHaveAttribute(
       'href',
-      '/mothers/5'
+      '/mothers/5',
     );
     expect(await screen.findByRole('link', { name: 'Familia López' })).toHaveAttribute(
       'href',
-      '/families/9'
+      '/families/9',
     );
     expect(fetchChild).toHaveBeenCalledWith(2);
   });
@@ -314,7 +314,7 @@ describe('ChildDetailPage', () => {
 
     const picker = await screen.findByRole('combobox');
     await waitFor(() =>
-      expect(within(picker).getByRole('option', { name: 'Nutrition Infant' })).toBeInTheDocument()
+      expect(within(picker).getByRole('option', { name: 'Nutrition Infant' })).toBeInTheDocument(),
     );
 
     fireEvent.change(picker, { target: { value: '2' } });

@@ -116,7 +116,7 @@ export const loginRateLimit: MiddlewareHandler = async (c, next) => {
     return c.json(
       { error: 'Too many login attempts. Please wait a few minutes and try again.' },
       429,
-      { 'Retry-After': String(retryAfter) }
+      { 'Retry-After': String(retryAfter) },
     );
   }
 

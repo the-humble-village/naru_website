@@ -1,13 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import { type ProgramRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { AdminProgramsPage } from '@/pages/admin/AdminProgramsPage';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { programsApi } from '@/api/programs';
-import { type ProgramRead } from '@naru/shared';
+import { AdminProgramsPage } from '@/pages/admin/AdminProgramsPage';
 
 vi.mock('@/api/programs', () => ({
   programsApi: {
@@ -77,7 +77,7 @@ const renderPage = () => {
       <QueryClientProvider client={queryClient}>
         <AdminProgramsPage />
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -129,7 +129,7 @@ describe('AdminProgramsPage', () => {
 
     await waitFor(() => {
       expect(programsApi.createProgram).toHaveBeenCalledWith(
-        expect.objectContaining({ kind: 'STUDENT', subjectType: 'PERSON' })
+        expect.objectContaining({ kind: 'STUDENT', subjectType: 'PERSON' }),
       );
     });
   });
@@ -143,7 +143,9 @@ describe('AdminProgramsPage', () => {
     await user.click(within(rowFor('Nutrition Infant')).getByRole('button', { name: 'Edit' }));
 
     expect(screen.queryByRole('combobox', { name: /Kind/ })).not.toBeInTheDocument();
-    expect(screen.getByText('The kind cannot be changed once the program exists.')).toBeInTheDocument();
+    expect(
+      screen.getByText('The kind cannot be changed once the program exists.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('The subject is set by the kind.')).toBeInTheDocument();
   });
 
@@ -173,7 +175,7 @@ describe('AdminProgramsPage', () => {
     await screen.findByRole('table');
 
     await user.click(
-      within(rowFor('Nutrition Infant')).getByRole('button', { name: 'Deactivate' })
+      within(rowFor('Nutrition Infant')).getByRole('button', { name: 'Deactivate' }),
     );
 
     await waitFor(() => {
@@ -184,7 +186,7 @@ describe('AdminProgramsPage', () => {
   it('surfaces a refused delete and offers deactivation instead', async () => {
     const user = userEvent.setup();
     vi.mocked(programsApi.deleteProgram).mockRejectedValue(
-      new Error('Cannot delete a program with 12 active enrollment(s).')
+      new Error('Cannot delete a program with 12 active enrollment(s).'),
     );
     vi.mocked(programsApi.updateProgram).mockResolvedValue({ ...nutrition, active: false });
 
@@ -201,7 +203,7 @@ describe('AdminProgramsPage', () => {
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', {
         name: 'Deactivate instead',
-      })
+      }),
     );
 
     await waitFor(() => {

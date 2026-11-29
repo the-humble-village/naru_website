@@ -1,14 +1,14 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { auth } from '../middleware/auth.js';
-import * as fileService from '../services/file.service.js';
-import { HTTPException } from 'hono/http-exception';
-import { verifyToken, writeLocalFile, readLocalFile } from '../storage/local.js';
 import {
-  PresignUploadRequestSchema,
   ConfirmUploadRequestSchema,
   PresignDownloadRequestSchema,
+  PresignUploadRequestSchema,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import { auth } from '../middleware/auth.js';
+import * as fileService from '../services/file.service.js';
+import { readLocalFile, verifyToken, writeLocalFile } from '../storage/local.js';
 
 const app = new Hono();
 
@@ -49,46 +49,31 @@ app.get('/local', async (c) => {
  * POST /files/presign-upload
  * Get a presigned PUT URL for uploading a file to S3
  */
-app.post(
-  '/presign-upload',
-  auth,
-  zValidator('json', PresignUploadRequestSchema),
-  async (c) => {
-    const data = c.req.valid('json');
-    const result = await fileService.presignUpload(data);
-    return c.json(result, 201);
-  }
-);
+app.post('/presign-upload', auth, zValidator('json', PresignUploadRequestSchema), async (c) => {
+  const data = c.req.valid('json');
+  const result = await fileService.presignUpload(data);
+  return c.json(result, 201);
+});
 
 /**
  * POST /files/confirm-upload
  * Confirm that a file was successfully uploaded to S3
  */
-app.post(
-  '/confirm-upload',
-  auth,
-  zValidator('json', ConfirmUploadRequestSchema),
-  async (c) => {
-    const { fileId } = c.req.valid('json');
-    const file = await fileService.confirmUpload(fileId);
-    return c.json({ file });
-  }
-);
+app.post('/confirm-upload', auth, zValidator('json', ConfirmUploadRequestSchema), async (c) => {
+  const { fileId } = c.req.valid('json');
+  const file = await fileService.confirmUpload(fileId);
+  return c.json({ file });
+});
 
 /**
  * POST /files/presign-download
  * Get presigned GET URLs for a batch of file IDs
  */
-app.post(
-  '/presign-download',
-  auth,
-  zValidator('json', PresignDownloadRequestSchema),
-  async (c) => {
-    const { fileIds } = c.req.valid('json');
-    const urls = await fileService.presignDownload(fileIds);
-    return c.json({ urls });
-  }
-);
+app.post('/presign-download', auth, zValidator('json', PresignDownloadRequestSchema), async (c) => {
+  const { fileIds } = c.req.valid('json');
+  const urls = await fileService.presignDownload(fileIds);
+  return c.json({ urls });
+});
 
 /**
  * GET /files/:id

@@ -1,10 +1,8 @@
+// AI-assisted: see AI-ATTRIBUTION.md
+
+import { type PersonCreate, type PersonRead, type PersonUpdate, type UserRead } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
-import {
-  type PersonCreate,
-  type PersonUpdate,
-  type PersonRead,
-  type UserRead,
-} from '@naru/shared';
 import prisma from '../db.js';
 
 const PERSON_SELECT = {
@@ -21,7 +19,9 @@ const PERSON_SELECT = {
   // Explicitly exclude deletedAt
 } as const;
 
-function toPersonRead(person: any): PersonRead {
+type PersonRow = Prisma.PersonGetPayload<{ select: typeof PERSON_SELECT }>;
+
+function toPersonRead(person: PersonRow): PersonRead {
   return {
     ...person,
     birthDate: person.birthDate ? person.birthDate.toISOString() : null,
@@ -49,7 +49,7 @@ export async function listPeople(options: {
   const skip = Math.max(0, options.skip || 0);
   const limit = Math.min(100, Math.max(1, options.limit || 50));
 
-  const where: any = {};
+  const where: Prisma.PersonWhereInput = {};
 
   if (options.communityId !== undefined) where.communityId = options.communityId;
 
@@ -142,7 +142,7 @@ export async function getPersonById(personId: number, user: UserRead): Promise<P
 export async function updatePerson(
   personId: number,
   data: PersonUpdate,
-  user: UserRead
+  user: UserRead,
 ): Promise<PersonRead> {
   const existing = await prisma.person.findUnique({
     where: { id: personId },
@@ -166,7 +166,7 @@ export async function updatePerson(
     }
   }
 
-  const updateData: any = { updatedAt: new Date() };
+  const updateData: Prisma.PersonUncheckedUpdateInput = { updatedAt: new Date() };
 
   if (data.name !== undefined) updateData.name = data.name;
   if (data.birthDate !== undefined) {
@@ -211,7 +211,7 @@ export async function deletePerson(personId: number, user: UserRead): Promise<vo
  * `mother.midwifeId` exists to serve (WEB_DESIGN_V2.md §6).
  */
 export async function listAssignedMothers(
-  personId: number
+  personId: number,
 ): Promise<Array<{ id: number; name: string; communityId: number | null }>> {
   const person = await prisma.person.findUnique({
     where: { id: personId },

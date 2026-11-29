@@ -1,12 +1,12 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { ProgramsPage } from '@/pages/programs/ProgramsPage';
-import { programsApi } from '@/api/programs';
+
 import type { ProgramRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { programsApi } from '@/api/programs';
+import { ProgramsPage } from '@/pages/programs/ProgramsPage';
 
 vi.mock('@/api/programs', () => ({
   programsApi: {
@@ -76,7 +76,7 @@ const renderPage = () => {
       <MemoryRouter>
         <ProgramsPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -104,16 +104,42 @@ describe('ProgramsPage', () => {
 
   it('keeps every program and its live count in the appropriate care group', async () => {
     const additional: Array<ProgramRead & { activeEnrollmentCount: number }> = [
-      { ...base, id: 4, name: 'New nutrition program', kind: 'NUTRITION', subjectType: 'CHILD', active: true, activeEnrollmentCount: 17 },
-      { ...base, id: 5, name: 'Midwives', kind: 'MIDWIFE', subjectType: 'PERSON', active: true, activeEnrollmentCount: 9 },
-      { ...base, id: 6, name: 'Family support', kind: 'FAMILY_PAF', subjectType: 'FAMILY', active: true, activeEnrollmentCount: 6 },
+      {
+        ...base,
+        id: 4,
+        name: 'New nutrition program',
+        kind: 'NUTRITION',
+        subjectType: 'CHILD',
+        active: true,
+        activeEnrollmentCount: 17,
+      },
+      {
+        ...base,
+        id: 5,
+        name: 'Midwives',
+        kind: 'MIDWIFE',
+        subjectType: 'PERSON',
+        active: true,
+        activeEnrollmentCount: 9,
+      },
+      {
+        ...base,
+        id: 6,
+        name: 'Family support',
+        kind: 'FAMILY_PAF',
+        subjectType: 'FAMILY',
+        active: true,
+        activeEnrollmentCount: 6,
+      },
     ];
     const all = [...programs, ...additional];
     vi.mocked(programsApi.listPrograms).mockResolvedValue({ items: all, total: all.length });
     renderPage();
     await screen.findByRole('region', { name: 'Maternal care' });
-    const namesIn = (name: string) => within(screen.getByRole('region', { name }))
-      .getAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
+    const namesIn = (name: string) =>
+      within(screen.getByRole('region', { name }))
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent);
     expect(namesIn('Maternal care')).toEqual(['Expectant Mother', 'Midwives']);
     expect(namesIn('Child nutrition')).toEqual(['Nutrition Infant', 'New nutrition program']);
     expect(namesIn('Community support')).toEqual(['Retired Youth', 'Family support']);
@@ -121,7 +147,9 @@ describe('ProgramsPage', () => {
     for (const program of all) {
       const link = screen.getByRole('link', { name: program.name });
       expect(link).toHaveAttribute('href', '/programs/' + program.id);
-      expect(link).toHaveAccessibleDescription(expect.stringContaining(program.activeEnrollmentCount + ' Active enrollments'));
+      expect(link).toHaveAccessibleDescription(
+        expect.stringContaining(program.activeEnrollmentCount + ' Active enrollments'),
+      );
     }
   });
 
@@ -152,7 +180,9 @@ describe('ProgramsPage', () => {
     renderPage();
 
     await waitFor(() => {
-      expect(screen.getByText('No programs yet. Create the first one to get started.')).toBeInTheDocument();
+      expect(
+        screen.getByText('No programs yet. Create the first one to get started.'),
+      ).toBeInTheDocument();
     });
   });
 

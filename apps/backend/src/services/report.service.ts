@@ -1,9 +1,7 @@
-import { Prisma } from '@prisma/client';
-import { HTTPException } from 'hono/http-exception';
 import {
-  DEFERRED_REPORT_SLUGS,
-  REPORT_SLUGS,
+  type AttendanceReportRow,
   type CensusReportRow,
+  DEFERRED_REPORT_SLUGS,
   type DeferredReportSlug,
   type DemographicsReportRow,
   type EvaluationsReportRow,
@@ -13,6 +11,7 @@ import {
   type NewcomersReportRow,
   type NutritionalStatus,
   type ProgramKind,
+  REPORT_SLUGS,
   type ReportColumn,
   type ReportDescriptor,
   type ReportIndexResponse,
@@ -21,11 +20,12 @@ import {
   type ReportRow,
   type ReportSlug,
   type ResourcesReportRow,
-  type AttendanceReportRow,
   type TransitionsReportRow,
   type VisitsBySiteReportRow,
   type WeightChangeReportRow,
 } from '@naru/shared';
+import { Prisma } from '@prisma/client';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 import { toDateOnly, toDecimal } from '../utils/date.js';
 
@@ -89,7 +89,8 @@ function visitFilters(query: ReportQuery): Prisma.Sql[] {
   const conditions: Prisma.Sql[] = [];
   if (query.programId !== undefined) conditions.push(Prisma.sql`e.program_id = ${query.programId}`);
   if (query.siteId !== undefined) conditions.push(Prisma.sql`v.site_id = ${query.siteId}`);
-  if (query.communityId !== undefined) conditions.push(Prisma.sql`v.community_id = ${query.communityId}`);
+  if (query.communityId !== undefined)
+    conditions.push(Prisma.sql`v.community_id = ${query.communityId}`);
   return conditions;
 }
 
@@ -666,8 +667,7 @@ const DEFINITIONS: Record<ReportSlug, ReportDefinition> = {
   },
   transitions: {
     title: 'Nutrition transitions',
-    description:
-      'Moves between nutritional statuses across consecutive visits, counted per site.',
+    description: 'Moves between nutritional statuses across consecutive visits, counted per site.',
     chart: 'bar',
     columns: [
       text('siteName', 'Site'),
@@ -721,7 +721,11 @@ const DEFINITIONS: Record<ReportSlug, ReportDefinition> = {
     title: 'Home visits',
     description: 'Visits recorded in the home, per site.',
     chart: null,
-    columns: [text('siteName', 'Site'), num('homeVisits', 'Home visits'), num('subjects', 'Subjects')],
+    columns: [
+      text('siteName', 'Site'),
+      num('homeVisits', 'Home visits'),
+      num('subjects', 'Subjects'),
+    ],
     run: runHomeVisits,
   },
   resources: {

@@ -1,7 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { z } from 'zod';
-import { PhoneSchema } from './phone.js';
 import { DateOnlySchema } from './enums.js';
+import { PhoneSchema } from './phone.js';
 
 export const FamilyCreateSchema = z.object({
   familyName: z.string().max(512).optional().nullable(),

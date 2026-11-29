@@ -1,8 +1,9 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { describe, it, expect } from 'vitest';
+import React from 'react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
 import { RedirectRoute } from '@/components/RedirectRoute';
 
 const Landed: React.FC = () => {
@@ -14,14 +15,17 @@ const renderAt = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/families/:id/children/new" element={<RedirectRoute to="/children/new?familyId=:id" />} />
+        <Route
+          path="/families/:id/children/new"
+          element={<RedirectRoute to="/children/new?familyId=:id" />}
+        />
         <Route path="/families/:id/children/:cid" element={<RedirectRoute to="/children/:cid" />} />
         <Route path="/families/:id/visits/*" element={<RedirectRoute to="/families/:id" />} />
         <Route path="/families/:id" element={<Landed />} />
         <Route path="/children/new" element={<Landed />} />
         <Route path="/children/:id" element={<Landed />} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 
 describe('RedirectRoute', () => {

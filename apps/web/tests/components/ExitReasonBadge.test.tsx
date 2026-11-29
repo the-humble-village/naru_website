@@ -1,8 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+
 import type { ExitReason } from '@naru/shared';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import ExitReasonBadge from '@/components/ExitReasonBadge';
 
 vi.mock('@/hooks/useTranslation', () => ({
@@ -31,7 +31,7 @@ describe('ExitReasonBadge', () => {
       'py-1',
       'rounded-full',
       'text-sm',
-      'font-medium'
+      'font-medium',
     );
   });
 
@@ -53,8 +53,8 @@ describe('ExitReasonBadge', () => {
       render(<ExitReasonBadge reason={reason} />);
       expect(screen.getByText(`exit_reason.${reason.toLowerCase()}`)).toHaveClass(
         'bg-hv-page',
-        'text-hv-gray'
+        'text-hv-gray',
       );
-    }
+    },
   );
 });

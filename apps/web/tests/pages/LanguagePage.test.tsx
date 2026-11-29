@@ -1,8 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { vi } from 'vitest';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { vi } from 'vitest';
 import { LanguagePage } from '@/pages/LanguagePage';
 
 // Mock the auth store
@@ -27,7 +27,7 @@ const renderPage = () => {
   return render(
     <QueryClientProvider client={queryClient}>
       <LanguagePage />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 

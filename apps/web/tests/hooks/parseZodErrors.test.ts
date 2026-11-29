@@ -1,6 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect } from 'vitest';
-import { UserCreateSchema, ChildCreateSchema } from '@naru/shared';
+
+import { ChildCreateSchema, UserCreateSchema } from '@naru/shared';
+import { describe, expect, it } from 'vitest';
 import { parseZodErrors } from '@/hooks/useFieldErrors';
 
 describe('parseZodErrors', () => {
@@ -31,7 +32,7 @@ describe('parseZodErrors', () => {
 
   it('maps multiple field errors simultaneously', () => {
     const result = UserCreateSchema.safeParse({
-      login: '',      // fails min(1)
+      login: '', // fails min(1)
       password: 'ab', // fails min(12)
     });
     expect(result.success).toBe(false);
@@ -58,8 +59,8 @@ describe('parseZodErrors', () => {
 
   it('only includes fields that actually have errors', () => {
     const result = UserCreateSchema.safeParse({
-      login: 'alice',  // valid
-      password: 'ab',  // fails min(12)
+      login: 'alice', // valid
+      password: 'ab', // fails min(12)
     });
     expect(result.success).toBe(false);
     if (!result.success) {

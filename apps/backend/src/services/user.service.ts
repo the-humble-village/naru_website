@@ -1,13 +1,16 @@
+// AI-assisted: see AI-ATTRIBUTION.md
+
+import {
+  type LoginAvailability,
+  type Role,
+  type UserCreate,
+  type UserRead,
+  type UserUpdate,
+} from '@naru/shared';
 import bcrypt from 'bcrypt';
 import { HTTPException } from 'hono/http-exception';
-import {
-  type UserCreate,
-  type UserUpdate,
-  type UserRead,
-  type Role,
-  type LoginAvailability,
-} from '@naru/shared';
 import prisma from '../db.js';
+import { withDeleted } from '../middleware/soft-delete.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -28,7 +31,7 @@ const USER_SELECT = {
   updatedAt: true,
 } as const;
 
-/** Shape of a row selected with USER_SELECT (the prisma client is untyped here). */
+/** Shape of a row selected with USER_SELECT. */
 type UserRecord = {
   id: number;
   localId: string | null;
@@ -58,13 +61,11 @@ function toUserRead(user: UserRecord): UserRead {
  * us walk into a P2002 constraint violation and return a 500 instead of a clear 400.
  */
 async function findLoginOwner(
-  login: string
+  login: string,
 ): Promise<{ id: number; deletedAt: Date | null } | null> {
-  return prisma.user.findFirst({
-    where: { login },
-    select: { id: true, deletedAt: true },
-    includeDeleted: true,
-  });
+  return prisma.user.findFirst(
+    withDeleted({ where: { login }, select: { id: true, deletedAt: true } }),
+  );
 }
 
 /**
@@ -74,7 +75,7 @@ async function findLoginOwner(
  */
 export async function checkLoginAvailability(
   login: string,
-  excludeId?: number
+  excludeId?: number,
 ): Promise<LoginAvailability> {
   const owner = await findLoginOwner(login);
   if (!owner || owner.id === excludeId) return { available: true, deleted: false };
@@ -91,10 +92,9 @@ async function countActiveAdmins(): Promise<number> {
  * Soft-deleted users are excluded.
  * Only accessible to admin users.
  */
-export async function listUsers(options: {
-  skip?: number;
-  limit?: number;
-} = {}): Promise<{ users: UserRead[]; total: number }> {
+export async function listUsers(
+  options: { skip?: number; limit?: number } = {},
+): Promise<{ users: UserRead[]; total: number }> {
   const skip = Math.max(0, options.skip || 0);
   const limit = Math.min(100, Math.max(1, options.limit || 20)); // Max 100 per page
 
@@ -147,7 +147,7 @@ export async function getUserById(id: number): Promise<UserRead> {
 export async function updateUser(
   id: number,
   data: UserUpdate,
-  actingUserId: number
+  actingUserId: number,
 ): Promise<UserRead> {
   // Check if user exists (soft-deleted users must not be resurrected)
   const existingUser: { id: number; login: string; role: Role } | null =
@@ -189,9 +189,7 @@ export async function updateUser(
     }
   }
 
-  const passwordHash = data.password
-    ? await bcrypt.hash(data.password, BCRYPT_ROUNDS)
-    : undefined;
+  const passwordHash = data.password ? await bcrypt.hash(data.password, BCRYPT_ROUNDS) : undefined;
 
   // Update user
   const updatedUser: UserRecord = await prisma.user.update({

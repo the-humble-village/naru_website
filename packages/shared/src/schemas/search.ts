@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 // Search query schema
 export const SearchQuerySchema = z.object({
-  q: z.string().max(500).transform(val => val.trim()),
+  q: z
+    .string()
+    .max(500)
+    .transform((val) => val.trim()),
 });
 
 // Search result item schema.

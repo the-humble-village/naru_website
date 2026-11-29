@@ -1,13 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import { type SiteRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { AdminSitesPage } from '@/pages/admin/AdminSitesPage';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sitesApi } from '@/api/sites';
-import { type SiteRead } from '@naru/shared';
+import { AdminSitesPage } from '@/pages/admin/AdminSitesPage';
 
 vi.mock('@/api/sites', () => ({
   sitesApi: {
@@ -27,7 +27,11 @@ vi.mock('@/components/MapPicker', () => ({
     onChange,
   }: {
     value: { lat: number | null; lng: number | null; boundary: [number, number][] | null };
-    onChange: (v: { lat: number | null; lng: number | null; boundary: [number, number][] | null }) => void;
+    onChange: (v: {
+      lat: number | null;
+      lng: number | null;
+      boundary: [number, number][] | null;
+    }) => void;
   }) => (
     <div>
       <span data-testid="map-lat">{value.lat ?? ''}</span>
@@ -90,7 +94,7 @@ const renderPage = () => {
       <QueryClientProvider client={queryClient}>
         <AdminSitesPage />
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -175,7 +179,9 @@ describe('AdminSitesPage', () => {
 
       const dialog = await screen.findByRole('dialog');
       expect(
-        within(dialog).getByText(/Families already assigned to this site keep their current value/i)
+        within(dialog).getByText(
+          /Families already assigned to this site keep their current value/i,
+        ),
       ).toBeInTheDocument();
       expect(within(dialog).getByRole('button', { name: 'Delete' })).toBeEnabled();
     });

@@ -1,17 +1,16 @@
-import { NUTRITION_STATUS_STYLE } from '../../utils/nutritionStatus';
-import React, { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   LocationType,
   NutritionalStatus,
   TranslationKey,
   VisitAnswerEntry,
 } from '@naru/shared';
-import { visitsApi } from '../../api/visits';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import React, { useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { adminApi } from '../../api/admin';
 import { photosApi } from '../../api/photos';
 import { questionsApi } from '../../api/questions';
+import { visitsApi } from '../../api/visits';
 import {
   ConfirmDialog,
   EmptyState,
@@ -23,6 +22,7 @@ import {
 } from '../../components';
 import { useTranslation } from '../../hooks';
 import { formatDateUTC } from '../../utils/datetime';
+import { NUTRITION_STATUS_STYLE } from '../../utils/nutritionStatus';
 import { useEnrollmentContext } from './RecordVisitPage';
 
 const SECTION = 'bg-white p-4 sm:p-6 rounded-lg border border-hv-border shadow-sm space-y-4';
@@ -40,7 +40,6 @@ const STATUS_KEY: Record<NutritionalStatus, TranslationKey> = {
   MILD: 'nutrition.mild',
   NORMAL: 'nutrition.normal',
 };
-
 
 interface FactProps {
   label: string;
@@ -114,7 +113,7 @@ export const VisitDetailPage: React.FC = () => {
 
   const titleOf = <T extends { id: number; title: string }>(
     list: T[],
-    lookupId: number | null | undefined
+    lookupId: number | null | undefined,
   ): string => {
     if (lookupId === null || lookupId === undefined) return '—';
     return list.find((entry) => entry.id === lookupId)?.title ?? String(lookupId);
@@ -246,9 +245,7 @@ export const VisitDetailPage: React.FC = () => {
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Fact label={t('visit.weight_kg')}>{nutrition.weight ?? '—'}</Fact>
             <Fact label={t('visit.height_mm')}>{nutrition.height ?? '—'}</Fact>
-            <Fact label={t('visit.arm_circumference_mm')}>
-              {nutrition.armCircumference ?? '—'}
-            </Fact>
+            <Fact label={t('visit.arm_circumference_mm')}>{nutrition.armCircumference ?? '—'}</Fact>
           </dl>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -292,10 +289,7 @@ export const VisitDetailPage: React.FC = () => {
         ) : (
           <ul className="flex flex-wrap gap-2">
             {visit.trainingIds.map((trainingId) => (
-              <li
-                key={trainingId}
-                className="px-3 py-1 bg-hv-sage text-white rounded-full text-sm"
-              >
+              <li key={trainingId} className="px-3 py-1 bg-hv-sage text-white rounded-full text-sm">
                 {titleOf(trainings, trainingId)}
               </li>
             ))}

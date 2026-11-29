@@ -1,9 +1,10 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { fireEvent, render, screen } from '@testing-library/react';
 import React, { useState } from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import { PhoneInput } from '@/components/ui/PhoneInput';
+import { describe, expect, it } from 'vitest';
 import { FormField } from '@/components/ui/FormField';
+import { PhoneInput } from '@/components/ui/PhoneInput';
 
 const Controlled: React.FC = () => {
   const [value, setValue] = useState('');

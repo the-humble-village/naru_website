@@ -1,24 +1,25 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
-import { useAuthStore } from '@/store/auth';
+import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { searchApi } from '@/api/search';
 import SearchBar from '@/components/SearchBar';
+import { useAuthStore } from '@/store/auth';
 
 // Mock the auth store
 vi.mock('@/store/auth', () => ({
-  useAuthStore: vi.fn()
+  useAuthStore: vi.fn(),
 }));
 
 // Mock the search API
 vi.mock('@/api/search', () => ({
   searchApi: {
-    searchByName: vi.fn()
-  }
+    searchByName: vi.fn(),
+  },
 }));
 
 // Mock react-router-dom navigation
@@ -49,8 +50,8 @@ vi.mock('@/hooks/useTranslation', () => ({
         'common.unnamed': 'Unnamed',
       };
       return translations[key] || key;
-    }
-  })
+    },
+  }),
 }));
 
 const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -64,9 +65,7 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        {children}
-      </BrowserRouter>
+      <BrowserRouter>{children}</BrowserRouter>
     </QueryClientProvider>
   );
 };
@@ -83,7 +82,7 @@ describe('SearchBar', () => {
 
     mockAuthStore = {
       user: { id: 1, role: 'CASEWORKER', lang: 'en' },
-      isAuthenticated: true
+      isAuthenticated: true,
     };
     (useAuthStore as unknown as Mock).mockReturnValue(mockAuthStore);
 
@@ -91,7 +90,7 @@ describe('SearchBar', () => {
     mockSearchApi.mockResolvedValue({
       results: [],
       total: 0,
-      query: ''
+      query: '',
     });
 
     mockNavigate.mockClear();
@@ -102,7 +101,7 @@ describe('SearchBar', () => {
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByPlaceholderText('Search families, parents, children...');
@@ -114,7 +113,7 @@ describe('SearchBar', () => {
       render(
         <TestWrapper>
           <SearchBar placeholder="Custom placeholder" />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       expect(screen.getByPlaceholderText('Custom placeholder')).toBeInTheDocument();
@@ -124,7 +123,7 @@ describe('SearchBar', () => {
       render(
         <TestWrapper>
           <SearchBar className="custom-class" />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const container = screen.getByRole('textbox').closest('.custom-class');
@@ -135,7 +134,7 @@ describe('SearchBar', () => {
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const searchIcon = screen.getByRole('textbox').parentElement?.querySelector('svg');
@@ -150,7 +149,7 @@ describe('SearchBar', () => {
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -165,7 +164,7 @@ describe('SearchBar', () => {
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -180,13 +179,13 @@ describe('SearchBar', () => {
       mockSearchApi.mockResolvedValue({
         results: [],
         total: 0,
-        query: 'ab'
+        query: 'ab',
       });
 
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -206,7 +205,7 @@ describe('SearchBar', () => {
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -228,25 +227,25 @@ describe('SearchBar', () => {
             type: 'family' as const,
             name: 'Garcia Family',
             familyId: 1,
-            familyName: 'Garcia Family'
+            familyName: 'Garcia Family',
           },
           {
             id: 2,
             type: 'child' as const,
             name: 'Maria Garcia',
             familyId: 1,
-            familyName: 'Garcia Family'
-          }
+            familyName: 'Garcia Family',
+          },
         ],
         total: 2,
-        query: 'garcia'
+        query: 'garcia',
       };
       mockSearchApi.mockResolvedValue(mockResults);
 
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -263,13 +262,13 @@ describe('SearchBar', () => {
       mockSearchApi.mockResolvedValue({
         results: [],
         total: 0,
-        query: 'nonexistent'
+        query: 'nonexistent',
       });
 
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -287,7 +286,7 @@ describe('SearchBar', () => {
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -307,18 +306,18 @@ describe('SearchBar', () => {
             type: 'mother' as const,
             name: 'John Garcia',
             familyId: 1,
-            familyName: 'Garcia Family'
-          }
+            familyName: 'Garcia Family',
+          },
         ],
         total: 1,
-        query: 'john'
+        query: 'john',
       };
       mockSearchApi.mockResolvedValue(mockResults);
 
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -339,32 +338,32 @@ describe('SearchBar', () => {
             type: 'family' as const,
             name: 'Garcia Family',
             familyId: 1,
-            familyName: 'Garcia Family'
+            familyName: 'Garcia Family',
           },
           {
             id: 2,
             type: 'mother' as const,
             name: 'John Garcia',
             familyId: 1,
-            familyName: 'Garcia Family'
+            familyName: 'Garcia Family',
           },
           {
             id: 3,
             type: 'child' as const,
             name: 'Maria Garcia',
             familyId: 1,
-            familyName: 'Garcia Family'
-          }
+            familyName: 'Garcia Family',
+          },
         ],
         total: 3,
-        query: 'garcia'
+        query: 'garcia',
       };
       mockSearchApi.mockResolvedValue(mockResults);
 
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -386,18 +385,18 @@ describe('SearchBar', () => {
             type: 'family' as const,
             name: null,
             familyId: 1,
-            familyName: null
-          }
+            familyName: null,
+          },
         ],
         total: 1,
-        query: 'test'
+        query: 'test',
       };
       mockSearchApi.mockResolvedValue(mockResults);
 
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -419,18 +418,18 @@ describe('SearchBar', () => {
             type: 'family' as const,
             name: 'Garcia Family',
             familyId: 1,
-            familyName: 'Garcia Family'
-          }
+            familyName: 'Garcia Family',
+          },
         ],
         total: 1,
-        query: 'garcia'
+        query: 'garcia',
       };
       mockSearchApi.mockResolvedValue(mockResults);
 
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -456,18 +455,18 @@ describe('SearchBar', () => {
             type: 'mother' as const,
             name: 'John Garcia',
             familyId: 1,
-            familyName: 'Garcia Family'
-          }
+            familyName: 'Garcia Family',
+          },
         ],
         total: 1,
-        query: 'john'
+        query: 'john',
       };
       mockSearchApi.mockResolvedValue(mockResults);
 
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -493,18 +492,18 @@ describe('SearchBar', () => {
             type: 'child' as const,
             name: 'Maria Garcia',
             familyId: 1,
-            familyName: 'Garcia Family'
-          }
+            familyName: 'Garcia Family',
+          },
         ],
         total: 1,
-        query: 'maria'
+        query: 'maria',
       };
       mockSearchApi.mockResolvedValue(mockResults);
 
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -532,17 +531,17 @@ describe('SearchBar', () => {
             type: 'family' as const,
             name: 'Garcia Family',
             familyId: 1,
-            familyName: 'Garcia Family'
-          }
+            familyName: 'Garcia Family',
+          },
         ],
         total: 1,
-        query: 'garcia'
+        query: 'garcia',
       });
 
       render(
         <TestWrapper>
           <SearchBar />
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');
@@ -571,11 +570,11 @@ describe('SearchBar', () => {
             type: 'family' as const,
             name: 'Garcia Family',
             familyId: 1,
-            familyName: 'Garcia Family'
-          }
+            familyName: 'Garcia Family',
+          },
         ],
         total: 1,
-        query: 'garcia'
+        query: 'garcia',
       });
 
       render(
@@ -584,7 +583,7 @@ describe('SearchBar', () => {
             <SearchBar />
             <div data-testid="outside-element">Outside</div>
           </div>
-        </TestWrapper>
+        </TestWrapper>,
       );
 
       const input = screen.getByRole('textbox');

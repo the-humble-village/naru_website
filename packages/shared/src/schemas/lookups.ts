@@ -20,7 +20,7 @@ export const LookupReadSchema = z.object({
 
 // Reorder payload: array of { id, sortOrder }
 export const LookupReorderSchema = z.array(
-  z.object({ id: z.number().int().positive(), sortOrder: z.number().int() })
+  z.object({ id: z.number().int().positive(), sortOrder: z.number().int() }),
 );
 export type LookupReorder = z.infer<typeof LookupReorderSchema>;
 
@@ -38,13 +38,19 @@ export const CommunityReadSchema = LookupReadSchema.extend({
 export const SiteCreateSchema = LookupCreateSchema.extend({
   lat: z.number().nullable().optional(),
   lng: z.number().nullable().optional(),
-  boundary: z.array(z.tuple([z.number(), z.number()])).nullable().optional(),
+  boundary: z
+    .array(z.tuple([z.number(), z.number()]))
+    .nullable()
+    .optional(),
 });
 export const SiteUpdateSchema = SiteCreateSchema.partial();
 export const SiteReadSchema = LookupReadSchema.extend({
   lat: z.number().nullable().optional(),
   lng: z.number().nullable().optional(),
-  boundary: z.array(z.tuple([z.number(), z.number()])).nullable().optional(),
+  boundary: z
+    .array(z.tuple([z.number(), z.number()]))
+    .nullable()
+    .optional(),
 });
 
 export const ResourceCreateSchema = LookupCreateSchema.extend({

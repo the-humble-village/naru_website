@@ -1,11 +1,11 @@
-import { apiClient } from './client';
 import {
-  EnrollmentRead,
-  EnrollmentListItem,
   EnrollmentCreate,
-  EnrollmentUpdate,
   EnrollmentExit,
+  EnrollmentListItem,
+  EnrollmentRead,
+  EnrollmentUpdate,
 } from '@naru/shared';
+import { apiClient } from './client';
 
 export type EnrollmentStatus = 'active' | 'exited' | 'all';
 
@@ -31,7 +31,7 @@ export interface ListEnrollmentsResponse {
 }
 
 export const listEnrollments = async (
-  params: ListEnrollmentsParams = {}
+  params: ListEnrollmentsParams = {},
 ): Promise<ListEnrollmentsResponse> => {
   const searchParams = new URLSearchParams();
 
@@ -65,16 +65,13 @@ export const createEnrollment = async (data: EnrollmentCreate): Promise<Enrollme
 
 export const updateEnrollment = async (
   id: number,
-  data: EnrollmentUpdate
+  data: EnrollmentUpdate,
 ): Promise<EnrollmentRead> => {
   const response = await apiClient.put<EnrollmentRead>(`/enrollments/${id}`, data);
   return response.data;
 };
 
-export const exitEnrollment = async (
-  id: number,
-  data: EnrollmentExit
-): Promise<EnrollmentRead> => {
+export const exitEnrollment = async (id: number, data: EnrollmentExit): Promise<EnrollmentRead> => {
   const response = await apiClient.post<EnrollmentRead>(`/enrollments/${id}/exit`, data);
   return response.data;
 };

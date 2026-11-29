@@ -1,4 +1,4 @@
-import { t, type Language, type TranslationKey } from '@naru/shared';
+import { type Language, type TranslationKey, t } from '@naru/shared';
 
 export interface GuatemalanHoliday {
   kind: 'holiday';
@@ -49,12 +49,18 @@ function easterSunday(year: number): Date {
 export function getGuatemalanHolidays(year: number, lang: Language): GuatemalanHoliday[] {
   const holidays: GuatemalanHoliday[] = [];
   const add = (
-    key: TranslationKey, date: Date, category: GuatemalanHoliday['category'],
+    key: TranslationKey,
+    date: Date,
+    category: GuatemalanHoliday['category'],
     descriptionKey?: TranslationKey,
   ) => {
     holidays.push({
-      kind: 'holiday', id: `${key}-${year}`, eventDate: dateKey(date),
-      name: t(key, lang), alternateName: t(key, lang === 'es' ? 'en' : 'es'), category,
+      kind: 'holiday',
+      id: `${key}-${year}`,
+      eventDate: dateKey(date),
+      name: t(key, lang),
+      alternateName: t(key, lang === 'es' ? 'en' : 'es'),
+      category,
       description: descriptionKey ? t(descriptionKey, lang) : undefined,
     });
   };
@@ -73,12 +79,18 @@ export function getGuatemalanHolidays(year: number, lang: Language): GuatemalanH
 
   const armyDay = fixed(6, 30);
   const weekday = armyDay.getUTCDay();
-  const shift = weekday === 1 ? 0 : weekday === 2 || weekday === 3 ? 1 - weekday : (8 - weekday) % 7;
+  const shift =
+    weekday === 1 ? 0 : weekday === 2 || weekday === 3 ? 1 - weekday : (8 - weekday) % 7;
   if (shift === 0) {
     add('holidays.army_day', armyDay, 'national');
   } else {
     add('holidays.army_day', armyDay, 'observance', 'holidays.army_commemoration_note');
-    add('holidays.army_day_observed', offsetDate(armyDay, shift), 'national', 'holidays.army_observed_note');
+    add(
+      'holidays.army_day_observed',
+      offsetDate(armyDay, shift),
+      'national',
+      'holidays.army_observed_note',
+    );
   }
 
   add('holidays.assumption', fixed(8, 15), 'regional', 'holidays.guatemala_city_note');
@@ -92,8 +104,14 @@ export function getGuatemalanHolidays(year: number, lang: Language): GuatemalanH
   add('holidays.christmas', fixed(12, 25), 'national');
   add('holidays.new_years_eve', fixed(12, 31), 'half_day', 'holidays.noon_note');
 
-  return holidays.sort((a, b) => a.eventDate.localeCompare(b.eventDate) || a.id.localeCompare(b.id));
+  return holidays.sort(
+    (a, b) => a.eventDate.localeCompare(b.eventDate) || a.id.localeCompare(b.id),
+  );
 }
 
 export const normalizeHolidaySearch = (value: string) =>
-  value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();

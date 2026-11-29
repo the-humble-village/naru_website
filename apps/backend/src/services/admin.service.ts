@@ -1,5 +1,8 @@
-import { HTTPException } from 'hono/http-exception';
+// AI-assisted: see AI-ATTRIBUTION.md
+
 import { type LookupRead, type LookupReorder } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 
 /**
@@ -13,18 +16,16 @@ export type LookupTableName =
   | 'examination-types';
 
 // Tables carrying a sortOrder column, which are the ones that support reorder.
-const SORTABLE_TABLES = new Set<LookupTableName>([
-  'examination-types',
-]);
+const SORTABLE_TABLES = new Set<LookupTableName>(['examination-types']);
 
 /**
  * Mapping of table names to Prisma model names
  */
 const TABLE_MODEL_MAP = {
-  'communities': 'community',
-  'sites': 'site',
-  'resources': 'resource',
-  'training': 'training',
+  communities: 'community',
+  sites: 'site',
+  resources: 'resource',
+  training: 'training',
   'examination-types': 'examinationType',
 } as const;
 
@@ -35,12 +36,23 @@ function validateTableName(table: string): table is LookupTableName {
   return Object.keys(TABLE_MODEL_MAP).includes(table);
 }
 
+type LookupRow = Omit<LookupRead, 'createdAt' | 'updatedAt'> & { createdAt: Date; updatedAt: Date };
+
+// The five lookup models differ only in their extra columns, but Prisma gives
+// each its own args type and TypeScript cannot call the union. This is the part
+// they share.
+interface LookupDelegate {
+  findMany(args: object): Promise<LookupRow[]>;
+  findFirst(args: object): Promise<{ id: number; title: string } | null>;
+  create(args: object): Promise<LookupRow>;
+  update(args: object): Prisma.PrismaPromise<LookupRow>;
+}
+
 /**
  * Get the Prisma model for a table name
  */
-function getPrismaModel(table: LookupTableName) {
-  const modelName = TABLE_MODEL_MAP[table];
-  return (prisma as any)[modelName];
+function getPrismaModel(table: LookupTableName): LookupDelegate {
+  return prisma[TABLE_MODEL_MAP[table]] as unknown as LookupDelegate;
 }
 
 // Columns beyond `title` that a given lookup table accepts. Community carries
@@ -50,7 +62,8 @@ type LookupPayload = { title?: string; siteId?: number | null; defaultUnit?: str
 
 function extraColumns(table: LookupTableName, data: LookupPayload) {
   if (table === 'communities' && data.siteId !== undefined) return { siteId: data.siteId };
-  if (table === 'resources' && data.defaultUnit !== undefined) return { defaultUnit: data.defaultUnit };
+  if (table === 'resources' && data.defaultUnit !== undefined)
+    return { defaultUnit: data.defaultUnit };
   return {};
 }
 
@@ -85,12 +98,10 @@ export async function listLookupEntries(table: string): Promise<LookupRead[]> {
       createdAt: true,
       updatedAt: true,
     },
-    orderBy: isSortable
-      ? [{ sortOrder: 'asc' }, { id: 'asc' }]
-      : { title: 'asc' },
+    orderBy: isSortable ? [{ sortOrder: 'asc' }, { id: 'asc' }] : { title: 'asc' },
   });
 
-  const entriesRead: LookupRead[] = entries.map((entry: any) => ({
+  const entriesRead: LookupRead[] = entries.map((entry) => ({
     ...entry,
     createdAt: entry.createdAt.toISOString(),
     updatedAt: entry.updatedAt.toISOString(),
@@ -153,7 +164,11 @@ export async function createLookupEntry(table: string, data: LookupPayload): Pro
 /**
  * Update a lookup entry by ID
  */
-export async function updateLookupEntry(table: string, id: number, data: LookupPayload): Promise<LookupRead> {
+export async function updateLookupEntry(
+  table: string,
+  id: number,
+  data: LookupPayload,
+): Promise<LookupRead> {
   if (!validateTableName(table)) {
     throw new HTTPException(400, { message: `Invalid table name: ${table}` });
   }
@@ -233,8 +248,8 @@ export async function reorderLookupEntries(table: string, items: LookupReorder):
       model.update({
         where: { id: item.id },
         data: { sortOrder: item.sortOrder },
-      })
-    )
+      }),
+    ),
   );
 }
 

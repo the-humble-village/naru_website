@@ -1,10 +1,10 @@
-import { apiClient } from './client';
 import {
-  PhotoAttachmentRead,
   PhotoAttachmentCreate,
+  PhotoAttachmentRead,
   PhotoAttachmentUpdate,
   PhotoOwnerType,
 } from '@naru/shared';
+import { apiClient } from './client';
 
 export interface ListPhotosParams {
   ownerType?: PhotoOwnerType;
@@ -47,7 +47,7 @@ export const createPhoto = async (data: PhotoAttachmentCreate): Promise<PhotoAtt
 
 export const updatePhoto = async (
   id: number,
-  data: PhotoAttachmentUpdate
+  data: PhotoAttachmentUpdate,
 ): Promise<PhotoAttachmentRead> => {
   const response = await apiClient.put<PhotoAttachmentRead>(`/photos/${id}`, data);
   return response.data;
@@ -60,11 +60,11 @@ export const deletePhoto = async (id: number): Promise<void> => {
 export const reorderPhotos = async (
   ownerType: PhotoOwnerType,
   ownerId: number,
-  photoIds: number[]
+  photoIds: number[],
 ): Promise<{ items: PhotoAttachmentRead[]; total: number }> => {
   const response = await apiClient.post<{ items: PhotoAttachmentRead[]; total: number }>(
     '/photos/reorder',
-    { ownerType, ownerId, photoIds }
+    { ownerType, ownerId, photoIds },
   );
   return response.data;
 };

@@ -1,7 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import ZScoreBadge from '@/components/ZScoreBadge';
 
 describe('ZScoreBadge', () => {
@@ -31,7 +31,7 @@ describe('ZScoreBadge', () => {
     });
 
     it('should handle undefined z-score', () => {
-      render(<ZScoreBadge zScore={undefined as any} />);
+      render(<ZScoreBadge zScore={undefined as unknown as null} />);
 
       expect(screen.getByText('Z-Score: No data')).toBeInTheDocument();
     });

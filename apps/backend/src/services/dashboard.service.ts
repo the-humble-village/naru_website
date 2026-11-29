@@ -1,16 +1,29 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { type DashboardResponse, type UserRead } from '@naru/shared';
 import prisma from '../db.js';
 import { toDateOnly } from '../utils/date.js';
 
 const ACTIVE = { exitedAt: null, deletedAt: null } as const;
 
+// Soft-deleting an enrollment does not cascade to its visits, so every visit
+// query filters the join or a deleted enrollment's visits keep showing up.
+const LIVE_VISIT = { deletedAt: null, enrollment: { deletedAt: null } } as const;
+
 // An enrollment names exactly one subject, so whichever relation came back
 // non-null is the one to read the display name from.
-function subjectOf(enrollment: any): { type: 'MOTHER' | 'CHILD' | 'PERSON' | 'FAMILY'; id: number; name: string | null } {
-  if (enrollment.mother) return { type: 'MOTHER', id: enrollment.mother.id, name: enrollment.mother.name };
-  if (enrollment.child) return { type: 'CHILD', id: enrollment.child.id, name: enrollment.child.name };
-  if (enrollment.person) return { type: 'PERSON', id: enrollment.person.id, name: enrollment.person.name };
-  return { type: 'FAMILY', id: enrollment.family.id, name: enrollment.family.familyName };
+function subjectOf(enrollment: {
+  mother: { id: number; name: string } | null;
+  child: { id: number; name: string } | null;
+  person: { id: number; name: string } | null;
+  family: { id: number; familyName: string | null } | null;
+}): { type: 'MOTHER' | 'CHILD' | 'PERSON' | 'FAMILY'; id: number; name: string | null } {
+  if (enrollment.mother)
+    return { type: 'MOTHER', id: enrollment.mother.id, name: enrollment.mother.name };
+  if (enrollment.child)
+    return { type: 'CHILD', id: enrollment.child.id, name: enrollment.child.name };
+  if (enrollment.person)
+    return { type: 'PERSON', id: enrollment.person.id, name: enrollment.person.name };
+  return { type: 'FAMILY', id: enrollment.family!.id, name: enrollment.family!.familyName };
 }
 
 export interface UnenrolledCount {
@@ -73,6 +86,7 @@ export async function getDashboardData(user: UserRead): Promise<DashboardRespons
     visitsThisMonth,
   ] = await Promise.all([
     prisma.visit.findMany({
+      where: LIVE_VISIT,
       take: 10,
       orderBy: { visitDate: 'desc' },
       select: {
@@ -117,10 +131,18 @@ export async function getDashboardData(user: UserRead): Promise<DashboardRespons
         notes: true,
         createdAt: true,
         updatedAt: true,
-        _count: { select: { children: true } },
+        // The soft-delete extension only rewrites the top-level where, so the
+        // nested filters are spelled out.
+        _count: { select: { children: { where: { deletedAt: null } } } },
         enrollments: {
+          where: { deletedAt: null },
           select: {
-            visits: { take: 1, orderBy: { visitDate: 'desc' }, select: { visitDate: true } },
+            visits: {
+              where: { deletedAt: null },
+              take: 1,
+              orderBy: { visitDate: 'desc' },
+              select: { visitDate: true },
+            },
           },
         },
       },
@@ -130,7 +152,7 @@ export async function getDashboardData(user: UserRead): Promise<DashboardRespons
         communityId: true,
         _count: {
           select: {
-            children: true,
+            children: { where: { deletedAt: null } },
             enrollments: { where: ACTIVE },
           },
         },
@@ -142,7 +164,7 @@ export async function getDashboardData(user: UserRead): Promise<DashboardRespons
     prisma.person.count(),
     prisma.family.count(),
     prisma.community.count(),
-    prisma.visit.count({ where: { visitDate: { gte: startOfMonth }, deletedAt: null } }),
+    prisma.visit.count({ where: { ...LIVE_VISIT, visitDate: { gte: startOfMonth } } }),
   ]);
 
   // Subjects with no active enrollment — the §9.4 worklist.
@@ -151,16 +173,25 @@ export async function getDashboardData(user: UserRead): Promise<DashboardRespons
   const trends = await Promise.all(
     monthSlots.map(async ({ label, start, end }) => {
       const [visits, newcomers] = await Promise.all([
-        prisma.visit.count({ where: { visitDate: { gte: start, lt: end }, deletedAt: null } }),
-        prisma.enrollment.count({ where: { enrolledAt: { gte: start, lt: end }, deletedAt: null } }),
+        prisma.visit.count({ where: { ...LIVE_VISIT, visitDate: { gte: start, lt: end } } }),
+        prisma.enrollment.count({
+          where: { enrolledAt: { gte: start, lt: end }, deletedAt: null },
+        }),
       ]);
       return { month: label, visits, newcomers };
-    })
+    }),
   );
 
-  const communityMap = new Map<number | null, { families: number; children: number; activeEnrollments: number }>();
+  const communityMap = new Map<
+    number | null,
+    { families: number; children: number; activeEnrollments: number }
+  >();
   for (const family of familiesWithCounts) {
-    const existing = communityMap.get(family.communityId) ?? { families: 0, children: 0, activeEnrollments: 0 };
+    const existing = communityMap.get(family.communityId) ?? {
+      families: 0,
+      children: 0,
+      activeEnrollments: 0,
+    };
     existing.families += 1;
     existing.children += family._count.children;
     existing.activeEnrollments += family._count.enrollments;
@@ -168,7 +199,7 @@ export async function getDashboardData(user: UserRead): Promise<DashboardRespons
   }
 
   return {
-    recentVisits: recentVisitRows.map((visit: any) => {
+    recentVisits: recentVisitRows.map((visit) => {
       const subject = subjectOf(visit.enrollment);
       return {
         id: visit.id,
@@ -185,15 +216,15 @@ export async function getDashboardData(user: UserRead): Promise<DashboardRespons
       };
     }),
 
-    enrollmentsByProgram: programs.map((program: any) => ({
+    enrollmentsByProgram: programs.map((program) => ({
       programId: program.id,
       programName: program.name,
       programKind: program.kind,
       active: program._count.enrollments,
     })),
 
-    familiesInCrisis: familiesInCrisisRows.map(({ _count, enrollments, ...family }: any) => {
-      const visitDates: Date[] = enrollments.flatMap((e: any) => e.visits).map((v: any) => v.visitDate);
+    familiesInCrisis: familiesInCrisisRows.map(({ _count, enrollments, ...family }) => {
+      const visitDates = enrollments.flatMap((e) => e.visits).map((v) => v.visitDate);
       const lastVisit = visitDates.length ? visitDates.reduce((a, b) => (a > b ? a : b)) : null;
 
       return {

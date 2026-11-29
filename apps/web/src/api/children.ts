@@ -1,5 +1,5 @@
+import { ChildCreate, ChildRead, ChildUpdate } from '@naru/shared';
 import { apiClient } from './client';
-import { ChildRead, ChildCreate, ChildUpdate } from '@naru/shared';
 
 export interface ChildListParams {
   familyId?: number;

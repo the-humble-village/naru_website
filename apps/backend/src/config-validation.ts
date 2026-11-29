@@ -47,7 +47,7 @@ export function validateAuthConfig(): void {
       // Names the variable and its length but never the value — this message
       // ends up in the systemd journal.
       throw new Error(
-        `${name} is ${value.length} characters; at least ${MIN_SECRET_LENGTH} are required. ${GENERATE_HINT}`
+        `${name} is ${value.length} characters; at least ${MIN_SECRET_LENGTH} are required. ${GENERATE_HINT}`,
       );
     }
   }
@@ -55,8 +55,6 @@ export function validateAuthConfig(): void {
   // Reusing one secret for both means a 30-day refresh token verifies as a
   // 1-hour access token, quietly erasing the shorter lifetime.
   if (appConfig.JWT_SECRET === appConfig.JWT_REFRESH_SECRET) {
-    throw new Error(
-      `JWT_SECRET and JWT_REFRESH_SECRET must be different values. ${GENERATE_HINT}`
-    );
+    throw new Error(`JWT_SECRET and JWT_REFRESH_SECRET must be different values. ${GENERATE_HINT}`);
   }
 }

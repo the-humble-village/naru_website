@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 // Spanish translations ported from root/sys/i18n/es.php
 export const es = {
   // People directories
@@ -5,7 +6,8 @@ export const es = {
   'directory.children_description': 'Consulta los niños y sus vínculos familiares.',
   'directory.persons_description': 'Consulta las personas de todas las comunidades.',
   'directory.families_description': 'Consulta las familias, comunidades y necesidades de apoyo.',
-  'directory.unenrolled_description': 'Busca personas y familias sin una inscripción activa en un programa.',
+  'directory.unenrolled_description':
+    'Busca personas y familias sin una inscripción activa en un programa.',
   'directory.search_mothers': 'Buscar madres',
   'directory.search_children': 'Buscar niños',
   'directory.search_persons': 'Buscar personas',
@@ -26,7 +28,8 @@ export const es = {
   'directory.filters': 'Filtros del directorio',
   'directory.pagination': 'Paginación del directorio',
   'directory.unnamed_family': 'Familia sin nombre',
-  'directory.unenrolled_load_failed': 'No se pudieron cargar los registros sin inscripción. Inténtalo de nuevo.',
+  'directory.unenrolled_load_failed':
+    'No se pudieron cargar los registros sin inscripción. Inténtalo de nuevo.',
 
   // Navigation
   'nav.brand': 'Naru',
@@ -328,7 +331,8 @@ export const es = {
   'admin.invalid_email': 'Ingrese un correo electrónico válido, como nombre@ejemplo.com',
   'admin.invalid_login': 'Ingrese un usuario',
   'admin.login_taken': 'Ese usuario ya está en uso',
-  'admin.login_taken_deleted': 'Ese usuario pertenecía a un usuario eliminado y no se puede reutilizar',
+  'admin.login_taken_deleted':
+    'Ese usuario pertenecía a un usuario eliminado y no se puede reutilizar',
   'admin.invalid_password': 'La contraseña debe tener al menos 12 caracteres',
   'admin.passwords_mismatch': 'Las contraseñas no coinciden',
   'admin.invalid_form': 'Revise el formulario e inténtelo de nuevo',
@@ -415,7 +419,8 @@ export const es = {
   'child_detail.notes': 'Notas',
   'child_detail.load_error': 'No se pudo cargar al niño/a.',
   'child_detail.delete_title': 'Eliminar niño/a',
-  'child_detail.delete_message': 'Este registro se eliminará de forma suave y se ocultará de las listas.',
+  'child_detail.delete_message':
+    'Este registro se eliminará de forma suave y se ocultará de las listas.',
 
   'search.types.family': 'Familia',
   'search.types.mother': 'Madre',
@@ -473,6 +478,17 @@ export const es = {
   'common.loading': 'Cargando...',
   'common.unknown': 'Desconocido',
   'common.add_visit': 'Agregar Visita',
+
+  // Form validation
+  'validation.required': 'Este campo es obligatorio.',
+  'validation.too_short': 'Use al menos {min} caracteres.',
+  'validation.too_long': 'Use un máximo de {max} caracteres.',
+  'validation.number_too_small': 'Ingrese {min} o más.',
+  'validation.number_too_big': 'Ingrese {max} o menos.',
+  'validation.invalid_email': 'Ingrese un correo electrónico válido.',
+  'validation.invalid_date': 'Ingrese una fecha válida.',
+  'validation.invalid_phone': 'El número de teléfono solo puede contener dígitos.',
+  'validation.invalid': 'Ingrese un valor válido.',
 
   // Error page
   'error.title': 'Algo salio mal',
@@ -634,7 +650,8 @@ export const es = {
   // Visit history
   // Event calendar
   'events.new': 'Nuevo evento',
-  'events.overview_description': 'Planifica eventos, consulta los días festivos de Guatemala y sus visitas vinculadas.',
+  'events.overview_description':
+    'Planifica eventos, consulta los días festivos de Guatemala y sus visitas vinculadas.',
   'events.show_holidays': 'Mostrar días festivos de Guatemala',
   'events.holiday_legend': 'Asuetos y conmemoraciones',
   'events.event_legend': 'Tus eventos',
@@ -664,7 +681,8 @@ export const es = {
   'holidays.christmas': 'Navidad',
   'holidays.new_years_eve': 'Nochevieja',
   'holidays.mothers_note': 'Celebración nacional; el asueto corresponde a las madres trabajadoras.',
-  'holidays.army_commemoration_note': 'Conmemoración del 30 de junio; el asueto se muestra por separado.',
+  'holidays.army_commemoration_note':
+    'Conmemoración del 30 de junio; el asueto se muestra por separado.',
   'holidays.army_observed_note': 'Asueto trasladado del 30 de junio según las reglas vigentes.',
   'holidays.guatemala_city_note': 'Asueto local solo en la Ciudad de Guatemala.',
   'holidays.noon_note': 'El asueto comienza a las 12 del mediodía.',
@@ -756,7 +774,8 @@ export const es = {
   'report.resources.name': 'Recursos distribuidos',
   'report.resources.summary': 'Suministros y recursos distribuidos por sitio.',
   'report.mobile-clinics.name': 'Clínicas móviles',
-  'report.mobile-clinics.note': 'Aún no está disponible; requiere el registro de asistencia a eventos.',
+  'report.mobile-clinics.note':
+    'Aún no está disponible; requiere el registro de asistencia a eventos.',
 
   'common.coming_soon': 'Próximamente',
   'common.not_built_yet': 'Esta pantalla aún no ha sido construida.',

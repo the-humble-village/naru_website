@@ -1,7 +1,7 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import { ReportQuerySchema, type TokenPayload, type UserRead } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import * as reportService from '../services/report.service.js';
 
@@ -37,7 +37,7 @@ app.get(
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': `attachment; filename="${reportService.csvFilename(slug)}"`,
     });
-  }
+  },
 );
 
 /**
@@ -51,7 +51,7 @@ app.get(
   async (c) => {
     const { slug } = c.req.valid('param');
     return c.json(await reportService.runReport(slug, c.req.valid('query')));
-  }
+  },
 );
 
 export default app;

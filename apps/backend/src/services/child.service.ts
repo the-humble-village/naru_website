@@ -1,10 +1,8 @@
+// AI-assisted: see AI-ATTRIBUTION.md
+
+import { type ChildCreate, type ChildRead, type ChildUpdate, type UserRead } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
-import {
-  type ChildCreate,
-  type ChildUpdate,
-  type ChildRead,
-  type UserRead,
-} from '@naru/shared';
 import prisma from '../db.js';
 
 const CHILD_SELECT = {
@@ -22,7 +20,9 @@ const CHILD_SELECT = {
   // Explicitly exclude deletedAt
 } as const;
 
-function toChildRead(child: any): ChildRead {
+type ChildRow = Prisma.ChildGetPayload<{ select: typeof CHILD_SELECT }>;
+
+function toChildRead(child: ChildRow): ChildRead {
   return {
     ...child,
     birthDate: child.birthDate.toISOString(),
@@ -48,7 +48,7 @@ export async function listChildren(options: {
   const skip = Math.max(0, options.skip || 0);
   const limit = Math.min(100, Math.max(1, options.limit || 50));
 
-  const where: any = {};
+  const where: Prisma.ChildWhereInput = {};
 
   if (options.familyId !== undefined) where.familyId = options.familyId;
   if (options.motherId !== undefined) where.motherId = options.motherId;
@@ -159,7 +159,11 @@ export async function getChildById(childId: number, user: UserRead): Promise<Chi
 /**
  * Update child by ID
  */
-export async function updateChild(childId: number, data: ChildUpdate, user: UserRead): Promise<ChildRead> {
+export async function updateChild(
+  childId: number,
+  data: ChildUpdate,
+  user: UserRead,
+): Promise<ChildRead> {
   const existingChild = await prisma.child.findUnique({
     where: { id: childId },
     select: { id: true, localId: true },
@@ -180,7 +184,7 @@ export async function updateChild(childId: number, data: ChildUpdate, user: User
     }
   }
 
-  const updateData: any = { updatedAt: new Date() };
+  const updateData: Prisma.ChildUncheckedUpdateInput = { updatedAt: new Date() };
 
   if (data.name !== undefined) updateData.name = data.name;
   if (data.birthDate !== undefined) updateData.birthDate = new Date(data.birthDate);

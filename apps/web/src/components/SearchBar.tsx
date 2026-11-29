@@ -1,8 +1,8 @@
-import React, { useState, useRef, useEffect, ReactNode } from 'react';
-import { Users, User, Baby, FileText, Search } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { SearchResultItem } from '@naru/shared';
+import { useQuery } from '@tanstack/react-query';
+import { Baby, FileText, Search, User, Users } from 'lucide-react';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { searchApi } from '../api/search';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -14,10 +14,7 @@ export interface SearchBarProps {
 /**
  * SearchBar component with global search functionality that shows results in a dropdown
  */
-export const SearchBar: React.FC<SearchBarProps> = ({
-  placeholder,
-  className = '',
-}) => {
+export const SearchBar: React.FC<SearchBarProps> = ({ placeholder, className = '' }) => {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
@@ -127,21 +124,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       {isOpen && (
         <div className="absolute z-50 w-full mt-1 bg-white border border-hv-border rounded-xl shadow-md max-h-60 sm:max-h-80 overflow-auto">
           {isLoading && (
-            <div className="px-4 py-3 text-sm text-gray-500">
-              {t('search.searching')}...
-            </div>
+            <div className="px-4 py-3 text-sm text-gray-500">{t('search.searching')}...</div>
           )}
 
-          {error && (
-            <div className="px-4 py-3 text-sm text-red-600">
-              {t('search.error')}
-            </div>
-          )}
+          {error && <div className="px-4 py-3 text-sm text-red-600">{t('search.error')}</div>}
 
           {searchResults && searchResults.results.length === 0 && !isLoading && (
-            <div className="px-4 py-3 text-sm text-gray-500">
-              {t('search.noResults')}
-            </div>
+            <div className="px-4 py-3 text-sm text-gray-500">{t('search.noResults')}</div>
           )}
 
           {searchResults && searchResults.results.length > 0 && (
@@ -153,7 +142,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                   className="w-full px-4 py-3 text-left hover:bg-hv-page focus:bg-hv-page focus:outline-none transition-colors border-b border-hv-border last:border-b-0"
                 >
                   <div className="flex items-start space-x-3">
-                    <span className="flex items-center text-hv-sage mt-0.5">{getResultIcon(result.type)}</span>
+                    <span className="flex items-center text-hv-sage mt-0.5">
+                      {getResultIcon(result.type)}
+                    </span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center space-x-2">
                         <span className="text-sm font-medium text-hv-charcoal">

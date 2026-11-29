@@ -1,4 +1,4 @@
-import { Login, AuthResponse } from '@naru/shared';
+import { AuthResponse, Login } from '@naru/shared';
 import apiClient from './client';
 
 /**

@@ -1,12 +1,12 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import Layout from '@/components/Layout';
-import { programsApi } from '@/api/programs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dashboardApi } from '@/api/dashboard';
+import { programsApi } from '@/api/programs';
+import Layout from '@/components/Layout';
 import { useAuthStore } from '@/store/auth';
 
 vi.mock('@/api/programs', () => ({
@@ -26,7 +26,9 @@ vi.mock('@/store/auth', () => ({
 }));
 
 const mockListPrograms = programsApi.listPrograms as unknown as ReturnType<typeof vi.fn>;
-const mockUnenrolledCount = dashboardApi.fetchUnenrolledCount as unknown as ReturnType<typeof vi.fn>;
+const mockUnenrolledCount = dashboardApi.fetchUnenrolledCount as unknown as ReturnType<
+  typeof vi.fn
+>;
 const mockAuthStore = useAuthStore as unknown as ReturnType<typeof vi.fn>;
 
 const setRole = (role: 'ADMIN' | 'SUPERVISOR' | 'CASEWORKER') => {
@@ -59,7 +61,7 @@ const renderLayout = () => {
       <MemoryRouter>
         <Layout />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -75,7 +77,13 @@ describe('Layout top nav', () => {
     vi.clearAllMocks();
     setRole('CASEWORKER');
     mockListPrograms.mockResolvedValue({ items: [], total: 0 });
-    mockUnenrolledCount.mockResolvedValue({ children: 0, mothers: 0, people: 0, families: 0, total: 0 });
+    mockUnenrolledCount.mockResolvedValue({
+      children: 0,
+      mothers: 0,
+      people: 0,
+      families: 0,
+      total: 0,
+    });
   });
 
   it('renders the brand as the programs link', async () => {
@@ -88,7 +96,7 @@ describe('Layout top nav', () => {
 
     expect(within(mainNav()).getByRole('link', { name: /Programs/ })).toHaveAttribute(
       'href',
-      '/programs'
+      '/programs',
     );
   });
 
@@ -102,7 +110,13 @@ describe('Layout top nav', () => {
   });
 
   it('shows the unenrolled count on the People trigger and links to it in the menu', async () => {
-    mockUnenrolledCount.mockResolvedValue({ children: 30, mothers: 5, people: 2, families: 1, total: 38 });
+    mockUnenrolledCount.mockResolvedValue({
+      children: 30,
+      mothers: 5,
+      people: 2,
+      families: 1,
+      total: 38,
+    });
 
     renderLayout();
 
@@ -114,7 +128,7 @@ describe('Layout top nav', () => {
 
     expect(within(mainNav()).getByRole('link', { name: /Unenrolled/ })).toHaveAttribute(
       'href',
-      '/unenrolled'
+      '/unenrolled',
     );
   });
 
@@ -124,7 +138,10 @@ describe('Layout top nav', () => {
 
     openMenu(/People/);
 
-    expect(within(mainNav()).getByRole('link', { name: 'Mothers' })).toHaveAttribute('href', '/mothers');
+    expect(within(mainNav()).getByRole('link', { name: 'Mothers' })).toHaveAttribute(
+      'href',
+      '/mothers',
+    );
     expect(screen.queryByRole('link', { name: /Unenrolled/ })).not.toBeInTheDocument();
   });
 
@@ -156,8 +173,14 @@ describe('Layout top nav', () => {
   it('shows Admin and Reports to a supervisor and an admin', async () => {
     setRole('SUPERVISOR');
     const { unmount } = renderLayout();
-    expect(within(sectionNav()).getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
-    expect(within(sectionNav()).getByRole('link', { name: 'Reports' })).toHaveAttribute('href', '/reports');
+    expect(within(sectionNav()).getByRole('link', { name: 'Admin' })).toHaveAttribute(
+      'href',
+      '/admin',
+    );
+    expect(within(sectionNav()).getByRole('link', { name: 'Reports' })).toHaveAttribute(
+      'href',
+      '/reports',
+    );
     unmount();
 
     setRole('ADMIN');
@@ -173,7 +196,10 @@ describe('Layout top nav', () => {
 
     openMenu(/CR/);
 
-    expect(screen.getByRole('link', { name: /Language/ })).toHaveAttribute('href', '/admin/language');
+    expect(screen.getByRole('link', { name: /Language/ })).toHaveAttribute(
+      'href',
+      '/admin/language',
+    );
     expect(screen.getByRole('button', { name: /Log out/ })).toBeInTheDocument();
   });
 });

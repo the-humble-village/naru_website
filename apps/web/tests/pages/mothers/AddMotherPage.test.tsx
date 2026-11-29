@@ -1,16 +1,16 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { AddMotherPage } from '@/pages/mothers/AddMotherPage';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminApi } from '@/api/admin';
+import { familiesApi } from '@/api/families';
 import { mothersApi } from '@/api/mothers';
 import { peopleApi } from '@/api/people';
-import { familiesApi } from '@/api/families';
 import { programsApi } from '@/api/programs';
-import { adminApi } from '@/api/admin';
+import { AddMotherPage } from '@/pages/mothers/AddMotherPage';
 
 vi.mock('@/api/mothers', () => ({
   mothersApi: {
@@ -66,7 +66,7 @@ const renderPage = () => {
       <QueryClientProvider client={queryClient}>
         <AddMotherPage />
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -93,8 +93,6 @@ describe('AddMotherPage', () => {
     vi.mocked(familiesApi.listFamilies).mockResolvedValue({
       families: [],
       total: 0,
-      skip: 0,
-      limit: 100,
     });
     vi.mocked(programsApi.listPrograms).mockResolvedValue({ items: [], total: 0 });
     vi.mocked(peopleApi.listPeople).mockResolvedValue({
@@ -121,10 +119,13 @@ describe('AddMotherPage', () => {
     expect(screen.getByLabelText('Pregnancies')).toHaveAttribute('placeholder', 'e.g. 3');
     expect(screen.getByLabelText('Children')).toHaveAttribute('placeholder', 'e.g. 2');
     expect(screen.getByLabelText('Breastfed')).toHaveAttribute('placeholder', 'e.g. 2');
-    expect(screen.getByLabelText('Deaths from malnutrition')).toHaveAttribute('placeholder', 'e.g. 0');
+    expect(screen.getByLabelText('Deaths from malnutrition')).toHaveAttribute(
+      'placeholder',
+      'e.g. 0',
+    );
     expect(screen.getByLabelText('Notes')).toHaveAttribute(
       'placeholder',
-      'Anything the team should know about this mother'
+      'Anything the team should know about this mother',
     );
   });
 
@@ -155,7 +156,7 @@ describe('AddMotherPage', () => {
 
     await waitFor(() => {
       expect(mothersApi.createMother).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'Ana Perez', communityId: null, midwifeId: null })
+        expect.objectContaining({ name: 'Ana Perez', communityId: null, midwifeId: null }),
       );
     });
   });

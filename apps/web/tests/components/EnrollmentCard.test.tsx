@@ -1,10 +1,11 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
 import type { EnrollmentListItem, ProgramKind, VisitListItem } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import EnrollmentCard from '@/components/EnrollmentCard';
 
 vi.mock('@/hooks/useTranslation', () => ({
@@ -25,8 +26,8 @@ vi.mock('@/store/auth', () => ({
   useAuthStore: () => ({ user: mockUser }),
 }));
 
-import { listVisits } from '@/api/visits';
 import { reopenEnrollment } from '@/api/enrollments';
+import { listVisits } from '@/api/visits';
 
 const PROGRAM = {
   id: 3,
@@ -93,7 +94,7 @@ const renderCard = (props: Partial<React.ComponentProps<typeof EnrollmentCard>> 
       <MemoryRouter>
         <EnrollmentCard enrollment={enrollment()} {...props} />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -142,7 +143,7 @@ describe('EnrollmentCard', () => {
     expect(screen.queryByText('2026-06-01')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /enrollment.view_all/ })).toHaveAttribute(
       'href',
-      '/enrollments/11'
+      '/enrollments/11',
     );
   });
 
@@ -151,11 +152,11 @@ describe('EnrollmentCard', () => {
 
     expect(screen.getByRole('link', { name: 'enrollment.add_visit' })).toHaveAttribute(
       'href',
-      '/enrollments/11/visits/new'
+      '/enrollments/11/visits/new',
     );
     expect(screen.getByRole('link', { name: 'enrollment.exit' })).toHaveAttribute(
       'href',
-      '/enrollments/11/exit'
+      '/enrollments/11/exit',
     );
   });
 
@@ -169,9 +170,7 @@ describe('EnrollmentCard', () => {
 
     renderCard();
 
-    await waitFor(() =>
-      expect(listVisits).toHaveBeenCalledWith({ enrollmentId: 11, limit: 3 })
-    );
+    await waitFor(() => expect(listVisits).toHaveBeenCalledWith({ enrollmentId: 11, limit: 3 }));
     expect(await screen.findByText('2026-09-04')).toBeInTheDocument();
   });
 

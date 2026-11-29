@@ -17,8 +17,8 @@
 // Force the S3 driver regardless of NODE_ENV so you don't have to flip .env.
 process.env.STORAGE_DRIVER = 's3';
 
-import { getStorage } from '../src/storage/index.js';
 import { appConfig } from '../src/config.js';
+import { getStorage } from '../src/storage/index.js';
 
 const ok = (m: string) => console.log(`\x1b[32m✓\x1b[0m ${m}`);
 const fail = (m: string, e?: unknown) => {

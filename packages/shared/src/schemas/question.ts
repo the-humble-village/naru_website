@@ -12,7 +12,7 @@ const QuestionBaseSchema = z.object({
 
 function choicesMatchAnswerType(
   value: { answerType?: z.infer<typeof AnswerTypeEnum>; choices?: string[] | null },
-  ctx: z.RefinementCtx
+  ctx: z.RefinementCtx,
 ): void {
   if (value.answerType === 'CHOICE' && (!value.choices || value.choices.length === 0)) {
     ctx.addIssue({
@@ -22,7 +22,12 @@ function choicesMatchAnswerType(
     });
   }
 
-  if (value.answerType && value.answerType !== 'CHOICE' && value.choices && value.choices.length > 0) {
+  if (
+    value.answerType &&
+    value.answerType !== 'CHOICE' &&
+    value.choices &&
+    value.choices.length > 0
+  ) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       message: 'choices is only valid when answerType is CHOICE',
@@ -33,9 +38,11 @@ function choicesMatchAnswerType(
 
 export const QuestionCreateSchema = QuestionBaseSchema.superRefine(choicesMatchAnswerType);
 // Defaulted fields are redeclared without their defaults: see FamilyUpdateSchema.
-export const QuestionUpdateSchema = QuestionBaseSchema.partial().extend({
-  sortOrder: z.number().int().optional(),
-}).superRefine(choicesMatchAnswerType);
+export const QuestionUpdateSchema = QuestionBaseSchema.partial()
+  .extend({
+    sortOrder: z.number().int().optional(),
+  })
+  .superRefine(choicesMatchAnswerType);
 
 export const QuestionReadSchema = z.object({
   id: z.number().int().positive(),

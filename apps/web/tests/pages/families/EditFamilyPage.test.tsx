@@ -1,14 +1,14 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import type { FamilyRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { EditFamilyPage } from '@/pages/families/EditFamilyPage';
-import { familiesApi } from '@/api/families';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
-import type { FamilyRead } from '@naru/shared';
+import { familiesApi } from '@/api/families';
+import { EditFamilyPage } from '@/pages/families/EditFamilyPage';
 
 vi.mock('@/api/families', () => ({
   familiesApi: {
@@ -53,7 +53,7 @@ const renderPage = () => {
           <Route path="/families/:id" element={<div>family detail</div>} />
         </Routes>
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -107,7 +107,7 @@ describe('EditFamilyPage', () => {
     await waitFor(() => {
       expect(familiesApi.updateFamily).toHaveBeenCalledWith(
         11,
-        expect.objectContaining({ familyName: 'Ramirez', communityId: 3, inCrisis: false })
+        expect.objectContaining({ familyName: 'Ramirez', communityId: 3, inCrisis: false }),
       );
     });
     expect(familiesApi.createFamily).not.toHaveBeenCalled();

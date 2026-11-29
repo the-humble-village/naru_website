@@ -1,7 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
@@ -17,9 +17,7 @@ export default defineConfig({
     allowedHosts: ['.ngrok-free.app', '.ngrok.app', '.ngrok.io'],
     // Over a tunnel the browser reaches the dev server on 443, not 5173, so the
     // HMR socket has to be told where to connect. Set TUNNEL=1 when sharing.
-    hmr: process.env.TUNNEL
-      ? { clientPort: 443, protocol: 'wss' }
-      : undefined,
+    hmr: process.env.TUNNEL ? { clientPort: 443, protocol: 'wss' } : undefined,
     proxy: {
       '/api': 'http://localhost:3000',
     },

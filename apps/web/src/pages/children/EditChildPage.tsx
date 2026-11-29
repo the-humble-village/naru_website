@@ -1,17 +1,17 @@
+import { type ChildUpdate, ChildUpdateSchema } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChildUpdateSchema, type ChildUpdate } from '@naru/shared';
 import { childrenApi } from '../../api/children';
 import { LoadingState, PageHeader } from '../../components';
 import { parseZodErrors, useTranslation } from '../../hooks';
 import {
-  ChildForm,
-  EMPTY_CHILD_FORM,
   apiErrorMessage,
+  ChildForm,
+  type ChildFormValues,
   childFormToPayload,
   childToFormValues,
-  type ChildFormValues,
+  EMPTY_CHILD_FORM,
 } from './AddChildPage';
 
 export const EditChildPage: React.FC = () => {
@@ -25,7 +25,11 @@ export const EditChildPage: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
 
-  const { data: child, isLoading, isError } = useQuery({
+  const {
+    data: child,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['child', childId],
     queryFn: () => childrenApi.fetchChild(childId),
     enabled: Number.isFinite(childId),

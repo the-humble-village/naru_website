@@ -1,12 +1,12 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
   ChildCreateSchema,
   ChildUpdateSchema,
-  type UserRead,
   type TokenPayload,
+  type UserRead,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireSupervisor } from '../middleware/role.js';
 import * as childService from '../services/child.service.js';
@@ -78,26 +78,36 @@ app.post('/', auth, zValidator('json', ChildCreateSchema), async (c) => {
 /**
  * GET /children/:id
  */
-app.get('/:id', auth,
-  zValidator('param', z.object({
-    id: z.string().transform(val => parseInt(val, 10)),
-  })),
+app.get(
+  '/:id',
+  auth,
+  zValidator(
+    'param',
+    z.object({
+      id: z.string().transform((val) => parseInt(val, 10)),
+    }),
+  ),
   async (c) => {
     const { id } = c.req.valid('param');
     const user = c.get('user') as UserRead;
 
     const child = await childService.getChildById(id, user);
     return c.json(child);
-  }
+  },
 );
 
 /**
  * PUT /children/:id
  */
-app.put('/:id', auth,
-  zValidator('param', z.object({
-    id: z.string().transform(val => parseInt(val, 10)),
-  })),
+app.put(
+  '/:id',
+  auth,
+  zValidator(
+    'param',
+    z.object({
+      id: z.string().transform((val) => parseInt(val, 10)),
+    }),
+  ),
   zValidator('json', ChildUpdateSchema),
   async (c) => {
     const { id } = c.req.valid('param');
@@ -106,24 +116,30 @@ app.put('/:id', auth,
 
     const child = await childService.updateChild(id, data, user);
     return c.json(child);
-  }
+  },
 );
 
 /**
  * DELETE /children/:id
  * Soft delete child (supervisor+ only)
  */
-app.delete('/:id', auth, requireSupervisor,
-  zValidator('param', z.object({
-    id: z.string().transform(val => parseInt(val, 10)),
-  })),
+app.delete(
+  '/:id',
+  auth,
+  requireSupervisor,
+  zValidator(
+    'param',
+    z.object({
+      id: z.string().transform((val) => parseInt(val, 10)),
+    }),
+  ),
   async (c) => {
     const { id } = c.req.valid('param');
     const user = c.get('user') as UserRead;
 
     await childService.deleteChild(id, user);
     return c.json({ message: 'Child deleted successfully' });
-  }
+  },
 );
 
 export default app;

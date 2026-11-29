@@ -1,16 +1,19 @@
-import { HTTPException } from 'hono/http-exception';
+// AI-assisted: see AI-ATTRIBUTION.md
+
 import {
-  SUBJECT_FK,
-  KIND_ENROLLMENT_DETAIL,
   type EnrollmentCreate,
-  type EnrollmentUpdate,
   type EnrollmentExit,
-  type EnrollmentRead,
   type EnrollmentListItem,
+  type EnrollmentRead,
+  type EnrollmentUpdate,
+  KIND_ENROLLMENT_DETAIL,
   type ProgramKind,
+  SUBJECT_FK,
   type SubjectType,
   type UserRead,
 } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 import { toDateOnly, toDecimal } from '../utils/date.js';
 
@@ -52,7 +55,9 @@ const ENROLLMENT_SELECT = {
   // Explicitly exclude deletedAt
 } as const;
 
-function toEnrollmentRead(row: any): EnrollmentRead {
+type EnrollmentRow = Prisma.EnrollmentGetPayload<{ select: typeof ENROLLMENT_SELECT }>;
+
+function toEnrollmentRead(row: EnrollmentRow): EnrollmentRead {
   return {
     id: row.id,
     localId: row.localId,
@@ -104,7 +109,7 @@ export async function listEnrollments(options: {
   const skip = Math.max(0, options.skip || 0);
   const limit = Math.min(100, Math.max(1, options.limit || 50));
 
-  const where: any = {};
+  const where: Prisma.EnrollmentWhereInput = {};
 
   if (options.programId !== undefined) where.programId = options.programId;
   if (options.motherId !== undefined) where.motherId = options.motherId;
@@ -126,7 +131,7 @@ export async function listEnrollments(options: {
   // fan out across the four subject relations.
   const subjectFilter = buildSubjectLocationFilter(options.communityId, options.siteId);
   if (subjectFilter) {
-    where.AND = [...(where.AND ?? []), subjectFilter];
+    where.AND = [subjectFilter];
   }
 
   const [rows, total] = await Promise.all([
@@ -156,16 +161,15 @@ export async function listEnrollments(options: {
     prisma.enrollment.count({ where }),
   ]);
 
-  const enrollments = rows.map((row: any) => {
+  const enrollments = rows.map((row) => {
     const { program, mother, child, person, family, _count, visits, ...rest } = row;
 
     return {
       ...toEnrollmentRead(rest),
       program,
-      subjectName:
-        mother?.name ?? child?.name ?? person?.name ?? family?.familyName ?? null,
+      subjectName: mother?.name ?? child?.name ?? person?.name ?? family?.familyName ?? null,
       visitCount: _count.visits,
-      lastVisitDate: visits.length > 0 ? toDateOnly(visits[0].visitDate) : null,
+      lastVisitDate: toDateOnly(visits[0]?.visitDate),
     };
   });
 
@@ -177,7 +181,7 @@ export async function listEnrollments(options: {
  */
 export async function getEnrollmentById(
   enrollmentId: number,
-  user: UserRead
+  user: UserRead,
 ): Promise<EnrollmentRead> {
   const enrollment = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
@@ -215,7 +219,7 @@ export async function createEnrollment(data: EnrollmentCreate): Promise<Enrollme
 
   const expectedFk = SUBJECT_FK[program.subjectType as SubjectType];
   const populatedFk = (['motherId', 'childId', 'personId', 'familyId'] as const).find(
-    (key) => data[key] !== undefined && data[key] !== null
+    (key) => data[key] !== undefined && data[key] !== null,
   ) as SubjectFk;
 
   if (populatedFk !== expectedFk) {
@@ -224,7 +228,10 @@ export async function createEnrollment(data: EnrollmentCreate): Promise<Enrollme
     });
   }
 
-  if (program.subjectType === 'CHILD' && (data.entryWeight === undefined || data.entryWeight === null)) {
+  if (
+    program.subjectType === 'CHILD' &&
+    (data.entryWeight === undefined || data.entryWeight === null)
+  ) {
     throw new HTTPException(400, { message: 'Entry weight is required for child programs' });
   }
 
@@ -288,7 +295,7 @@ export async function createEnrollment(data: EnrollmentCreate): Promise<Enrollme
     });
 
     return toEnrollmentRead(created);
-  } catch (error: any) {
+  } catch (error) {
     throw translateActiveEnrollmentConflict(error, program.subjectType as SubjectType);
   }
 }
@@ -300,7 +307,7 @@ export async function createEnrollment(data: EnrollmentCreate): Promise<Enrollme
 export async function updateEnrollment(
   enrollmentId: number,
   data: EnrollmentUpdate,
-  user: UserRead
+  user: UserRead,
 ): Promise<EnrollmentRead> {
   const existing = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
@@ -334,7 +341,7 @@ export async function updateEnrollment(
     }
   }
 
-  const updateData: any = { updatedAt: new Date() };
+  const updateData: Prisma.EnrollmentUncheckedUpdateInput = { updatedAt: new Date() };
 
   if (data.enrolledAt !== undefined) updateData.enrolledAt = new Date(data.enrolledAt);
   if (data.entryWeight !== undefined) updateData.entryWeight = data.entryWeight;
@@ -375,7 +382,7 @@ export async function updateEnrollment(
 export async function exitEnrollment(
   enrollmentId: number,
   data: EnrollmentExit,
-  user: UserRead
+  user: UserRead,
 ): Promise<EnrollmentRead> {
   const existing = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
@@ -425,7 +432,7 @@ export async function exitEnrollment(
  */
 export async function reopenEnrollment(
   enrollmentId: number,
-  user: UserRead
+  user: UserRead,
 ): Promise<EnrollmentRead> {
   const existing = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
@@ -459,11 +466,11 @@ export async function reopenEnrollment(
     });
 
     return toEnrollmentRead(updated);
-  } catch (error: any) {
+  } catch (error) {
     throw translateActiveEnrollmentConflict(
       error,
       existing.program.subjectType as SubjectType,
-      'This subject already has a different active enrollment in this program'
+      'This subject already has a different active enrollment in this program',
     );
   }
 }
@@ -487,24 +494,26 @@ export async function deleteEnrollment(enrollmentId: number, user: UserRead): Pr
   });
 }
 
+type EnrollmentDetails = Pick<
+  EnrollmentUpdate,
+  'pregnancyDetail' | 'nutritionDetail' | 'studentDetail'
+>;
+
 type DetailBlock =
-  | { kind: 'pregnancy'; value?: any }
-  | { kind: 'nutrition'; value?: any }
-  | { kind: 'student'; value?: any }
+  | { kind: 'pregnancy'; value?: EnrollmentDetails['pregnancyDetail'] }
+  | { kind: 'nutrition'; value?: EnrollmentDetails['nutritionDetail'] }
+  | { kind: 'student'; value?: EnrollmentDetails['studentDetail'] }
   | { kind: null; value?: undefined };
 
 /**
  * A PREGNANCY enrollment may only carry a PregnancyEnrollmentDetail, and
  * MIDWIFE / FAMILY_PAF carry none at all (SCHEMA_V2.md §7.5).
  */
-function assertDetailMatchesKind(
-  kind: ProgramKind,
-  data: { pregnancyDetail?: any; nutritionDetail?: any; studentDetail?: any }
-): DetailBlock {
+function assertDetailMatchesKind(kind: ProgramKind, data: EnrollmentDetails): DetailBlock {
   const allowed = KIND_ENROLLMENT_DETAIL[kind];
 
   const supplied = (['pregnancy', 'nutrition', 'student'] as const).filter(
-    (name) => data[`${name}Detail` as const] !== undefined
+    (name) => data[`${name}Detail` as const] !== undefined,
   );
 
   const disallowed = supplied.filter((name) => name !== allowed);
@@ -522,20 +531,15 @@ function assertDetailMatchesKind(
   return { kind: allowed, value: data[`${allowed}Detail` as const] } as DetailBlock;
 }
 
+const SUBJECT_LOOKUP: Record<SubjectType, (id: number) => Promise<{ id: number } | null>> = {
+  MOTHER: (id) => prisma.mother.findFirst({ where: { id, deletedAt: null }, select: { id: true } }),
+  CHILD: (id) => prisma.child.findFirst({ where: { id, deletedAt: null }, select: { id: true } }),
+  PERSON: (id) => prisma.person.findFirst({ where: { id, deletedAt: null }, select: { id: true } }),
+  FAMILY: (id) => prisma.family.findFirst({ where: { id, deletedAt: null }, select: { id: true } }),
+};
+
 async function assertSubjectExists(subjectType: SubjectType, subjectId: number): Promise<void> {
-  const model = {
-    MOTHER: 'mother',
-    CHILD: 'child',
-    PERSON: 'person',
-    FAMILY: 'family',
-  }[subjectType];
-
-  const row = await (prisma as any)[model].findFirst({
-    where: { id: subjectId, deletedAt: null },
-    select: { id: true },
-  });
-
-  if (!row) {
+  if (!(await SUBJECT_LOOKUP[subjectType](subjectId))) {
     throw new HTTPException(404, {
       message: `${subjectType.charAt(0)}${subjectType.slice(1).toLowerCase()} not found`,
     });
@@ -557,21 +561,16 @@ async function assertPhotoExists(fileId: number | null | undefined): Promise<voi
 
 function buildSubjectLocationFilter(
   communityId: number | undefined,
-  siteId: number | undefined
-): any | null {
+  siteId: number | undefined,
+): Prisma.EnrollmentWhereInput | null {
   if (communityId === undefined && siteId === undefined) return null;
 
-  const match: any = {};
+  const match: { communityId?: number; community?: { siteId: number } } = {};
   if (communityId !== undefined) match.communityId = communityId;
   if (siteId !== undefined) match.community = { siteId };
 
   return {
-    OR: [
-      { mother: match },
-      { child: match },
-      { person: match },
-      { family: match },
-    ],
+    OR: [{ mother: match }, { child: match }, { person: match }, { family: match }],
   };
 }
 
@@ -580,11 +579,11 @@ function buildSubjectLocationFilter(
  * (SCHEMA_V2.md §7.2). Anything else is a genuine failure and is rethrown.
  */
 function translateActiveEnrollmentConflict(
-  error: any,
+  error: unknown,
   subjectType: SubjectType,
-  message?: string
-): any {
-  if (error?.code === 'P2002') {
+  message?: string,
+): unknown {
+  if (error instanceof Error && 'code' in error && error.code === 'P2002') {
     return new HTTPException(409, {
       message:
         message ??

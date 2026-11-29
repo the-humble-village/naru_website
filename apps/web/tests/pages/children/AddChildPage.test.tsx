@@ -1,16 +1,16 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import type { ChildRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { AddChildPage } from '@/pages/children/AddChildPage';
-import { childrenApi } from '@/api/children';
-import { mothersApi } from '@/api/mothers';
-import { familiesApi } from '@/api/families';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
-import type { ChildRead } from '@naru/shared';
+import { childrenApi } from '@/api/children';
+import { familiesApi } from '@/api/families';
+import { mothersApi } from '@/api/mothers';
+import { AddChildPage } from '@/pages/children/AddChildPage';
 
 vi.mock('@/api/children', () => ({
   childrenApi: {
@@ -69,7 +69,7 @@ const renderPage = () => {
       <QueryClientProvider client={queryClient}>
         <AddChildPage />
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -102,8 +102,6 @@ describe('AddChildPage', () => {
     vi.mocked(familiesApi.listFamilies).mockResolvedValue({
       families: [],
       total: 0,
-      skip: 0,
-      limit: 100,
     });
   });
 
@@ -122,7 +120,7 @@ describe('AddChildPage', () => {
     expect(await screen.findByLabelText(/Name/)).toHaveAttribute('placeholder', 'e.g. Sofía López');
     expect(screen.getByLabelText('Notes')).toHaveAttribute(
       'placeholder',
-      'Anything the team should know about this child'
+      'Anything the team should know about this child',
     );
   });
 
@@ -132,7 +130,9 @@ describe('AddChildPage', () => {
     await screen.findByLabelText(/Name/);
     const sex = screen.getByLabelText(/Sex/);
     expect(sex).toHaveValue('');
-    expect(within(sex).getByRole('option', { name: 'Select…', selected: true })).toBeInTheDocument();
+    expect(
+      within(sex).getByRole('option', { name: 'Select…', selected: true }),
+    ).toBeInTheDocument();
   });
 
   it('asks for the sex before saving rather than assuming one', async () => {
@@ -167,7 +167,7 @@ describe('AddChildPage', () => {
           sex: 'MALE',
           motherId: null,
           familyId: null,
-        })
+        }),
       );
     });
   });

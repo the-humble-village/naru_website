@@ -1,7 +1,7 @@
 import { appConfig } from '../config.js';
-import type { StorageDriver } from './types.js';
-import { S3Storage } from './s3.js';
 import { LocalStorage } from './local.js';
+import { S3Storage } from './s3.js';
+import type { StorageDriver } from './types.js';
 
 export type { StorageDriver } from './types.js';
 

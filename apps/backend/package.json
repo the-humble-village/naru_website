@@ -3,8 +3,12 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "files": [
+    "dist",
+    "prisma"
+  ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "dev": "tsx watch src/index.ts",
@@ -13,10 +17,10 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1048.0",
-    "@aws-sdk/rds-signer": "^3.1158.0",
+    "@aws-sdk/rds-signer": "^3.1164.0",
     "@aws-sdk/s3-request-presigner": "^3.1048.0",
     "@hono/node-server": "^2.1.11",
-    "@hono/swagger-ui": "^0.6.1",
+    "@hono/swagger-ui": "^0.6.2",
     "@hono/zod-openapi": "^1.6.3",
     "@hono/zod-validator": "^0.9.1",
     "@naru/shared": "workspace:*",
@@ -32,7 +36,7 @@
     "@types/jsonwebtoken": "^9.0.9",
     "@types/node": "^22.19.19",
     "prisma": "^6.19.3",
-    "tsx": "^4.22.0",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"
   },

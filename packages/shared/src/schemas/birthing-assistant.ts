@@ -26,14 +26,22 @@ export const BirthingAssistantReadSchema = z.object({
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
   // Populated relations
-  servedCommunities: z.array(z.object({
-    id: z.number().int().positive(),
-    title: z.string(),
-  })).optional(),
-  trainingsReceived: z.array(z.object({
-    id: z.number().int().positive(),
-    title: z.string(),
-  })).optional(),
+  servedCommunities: z
+    .array(
+      z.object({
+        id: z.number().int().positive(),
+        title: z.string(),
+      }),
+    )
+    .optional(),
+  trainingsReceived: z
+    .array(
+      z.object({
+        id: z.number().int().positive(),
+        title: z.string(),
+      }),
+    )
+    .optional(),
   // Note: deletedAt is never exposed to clients
 });
 

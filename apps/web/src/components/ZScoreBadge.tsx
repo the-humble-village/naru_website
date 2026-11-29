@@ -1,5 +1,5 @@
-import React from 'react';
 import { classifyZScore } from '@naru/shared';
+import React from 'react';
 import { NUTRITION_STATUS_STYLE } from '../utils/nutritionStatus';
 
 export interface ZScoreBadgeProps {
@@ -14,7 +14,7 @@ export interface ZScoreBadgeProps {
 export const ZScoreBadge: React.FC<ZScoreBadgeProps> = ({
   zScore,
   label = 'Z-Score',
-  showValue = true
+  showValue = true,
 }) => {
   if (zScore === null || zScore === undefined) {
     return (
@@ -50,13 +50,11 @@ export const ZScoreBadge: React.FC<ZScoreBadgeProps> = ({
   const displayLabel = displayText[classification] || 'Unknown';
 
   return (
-    <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${colorClass}`}>
+    <div
+      className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${colorClass}`}
+    >
       {label}: {displayLabel}
-      {showValue && (
-        <span className="ml-2 font-mono text-xs">
-          ({zScore.toFixed(2)})
-        </span>
-      )}
+      {showValue && <span className="ml-2 font-mono text-xs">({zScore.toFixed(2)})</span>}
     </div>
   );
 };

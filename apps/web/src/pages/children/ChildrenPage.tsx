@@ -1,10 +1,21 @@
-import React, { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import type { ChildRead } from '@naru/shared';
-import { childrenApi } from '../../api/children';
+import { useQuery } from '@tanstack/react-query';
+import React, { useMemo, useState } from 'react';
 import { adminApi } from '../../api/admin';
-import { EmptyState, LoadingState, type FilterValues } from '../../components';
-import { DirectoryHeader, DirectoryFilters, DirectoryPanel, DirectoryTable, DirectoryNameLink, DirectoryEditLink, DirectoryPagination, directoryCount, formatDirectoryAge, type DirectoryColumn } from '../../components/people/PeopleDirectory';
+import { childrenApi } from '../../api/children';
+import { EmptyState, type FilterValues, LoadingState } from '../../components';
+import {
+  type DirectoryColumn,
+  DirectoryEditLink,
+  DirectoryFilters,
+  DirectoryHeader,
+  DirectoryNameLink,
+  DirectoryPagination,
+  DirectoryPanel,
+  DirectoryTable,
+  directoryCount,
+  formatDirectoryAge,
+} from '../../components/people/PeopleDirectory';
 import { useTranslation } from '../../hooks';
 
 const PAGE_SIZE = 25;
@@ -44,12 +55,12 @@ export const ChildrenPage: React.FC = () => {
       communities
         .filter((community) => !filters.siteId || (community.siteId ?? null) === filters.siteId)
         .map((community) => ({ id: community.id, title: community.title })),
-    [communities, filters.siteId]
+    [communities, filters.siteId],
   );
 
   const siteOptions = useMemo(
     () => sites.map((site) => ({ id: site.id, title: site.title })),
-    [sites]
+    [sites],
   );
 
   const params = useMemo(
@@ -60,7 +71,7 @@ export const ChildrenPage: React.FC = () => {
       skip: page * PAGE_SIZE,
       limit: PAGE_SIZE,
     }),
-    [search, filters.siteId, filters.communityId, page]
+    [search, filters.siteId, filters.communityId, page],
   );
 
   const { data, isLoading, isError } = useQuery({
@@ -76,10 +87,13 @@ export const ChildrenPage: React.FC = () => {
   const handleFilterChange = (next: FilterValues) => {
     const siteChanged = next.siteId !== filters.siteId;
     const communityStillValid =
-      !siteChanged || !next.siteId || !next.communityId || siteOfCommunity.get(next.communityId) === next.siteId;
+      !siteChanged ||
+      !next.siteId ||
+      !next.communityId ||
+      siteOfCommunity.get(next.communityId) === next.siteId;
     setFilters({
       ...next,
-      communityId: communityStillValid ? next.communityId ?? null : null,
+      communityId: communityStillValid ? (next.communityId ?? null) : null,
     });
     setPage(0);
   };
@@ -88,26 +102,50 @@ export const ChildrenPage: React.FC = () => {
     sex === 'MALE' ? t('subject.sex_male') : t('subject.sex_female');
 
   const placeFor = (child: ChildRead) => ({
-    community: child.communityId ? communityTitle.get(child.communityId) ?? '—' : '—',
+    community: child.communityId ? (communityTitle.get(child.communityId) ?? '—') : '—',
     site:
       child.communityId && siteOfCommunity.get(child.communityId)
-        ? siteTitle.get(siteOfCommunity.get(child.communityId) as number) ?? '—'
+        ? (siteTitle.get(siteOfCommunity.get(child.communityId) as number) ?? '—')
         : '—',
   });
 
-  const nameLink = (row: ChildRead) => <DirectoryNameLink to={`/children/${row.id}`}>{row.name}</DirectoryNameLink>;
+  const nameLink = (row: ChildRead) => (
+    <DirectoryNameLink to={`/children/${row.id}`}>{row.name}</DirectoryNameLink>
+  );
   const columns: DirectoryColumn<ChildRead>[] = [
     { key: 'name', label: t('subject.col_name'), render: nameLink },
-    { key: 'age', label: t('subject.col_age'), render: row => formatDirectoryAge(row.birthDate, lang) },
-    { key: 'sex', label: t('subject.col_sex'), render: row => sexLabel(row.sex) },
-    { key: 'community', label: t('subject.col_community'), render: row => placeFor(row).community },
-    { key: 'site', label: t('subject.col_site'), render: row => placeFor(row).site },
-    { key: 'mother', label: t('subject.col_mother'), render: row => row.motherId
-      ? <DirectoryNameLink to={`/mothers/${row.motherId}`}>{t('children.view_mother')}</DirectoryNameLink>
-      : <span className="text-hv-gray">{t('children.no_mother')}</span> },
-    { key: 'actions', label: t('subject.col_actions'), render: row => <DirectoryEditLink to={`/children/${row.id}/edit`} /> },
+    {
+      key: 'age',
+      label: t('subject.col_age'),
+      render: (row) => formatDirectoryAge(row.birthDate, lang),
+    },
+    { key: 'sex', label: t('subject.col_sex'), render: (row) => sexLabel(row.sex) },
+    {
+      key: 'community',
+      label: t('subject.col_community'),
+      render: (row) => placeFor(row).community,
+    },
+    { key: 'site', label: t('subject.col_site'), render: (row) => placeFor(row).site },
+    {
+      key: 'mother',
+      label: t('subject.col_mother'),
+      render: (row) =>
+        row.motherId ? (
+          <DirectoryNameLink to={`/mothers/${row.motherId}`}>
+            {t('children.view_mother')}
+          </DirectoryNameLink>
+        ) : (
+          <span className="text-hv-gray">{t('children.no_mother')}</span>
+        ),
+    },
+    {
+      key: 'actions',
+      label: t('subject.col_actions'),
+      render: (row) => <DirectoryEditLink to={`/children/${row.id}/edit`} />,
+    },
   ];
-  const filtersActive = search.trim() !== '' || filters.siteId != null || filters.communityId != null;
+  const filtersActive =
+    search.trim() !== '' || filters.siteId != null || filters.communityId != null;
   const showing = t('roster.showing')
     .replace('{from}', String(rows.length ? page * PAGE_SIZE + 1 : 0))
     .replace('{to}', String(page * PAGE_SIZE + rows.length))
@@ -115,20 +153,60 @@ export const ChildrenPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-screen-2xl py-1">
-      <DirectoryHeader title={t('nav.children')} description={t('directory.children_description')}
-        action={{ to: '/children/new', label: t('common.add_child') }} />
-      <DirectoryFilters search={search} searchLabel={t('directory.search_children')}
-        onSearchChange={value => { setSearch(value); setPage(0); }}
-        value={filters} onChange={handleFilterChange} sites={siteOptions} communities={communityOptions}
-        onClear={() => { setSearch(''); setFilters({ siteId: null, communityId: null }); setPage(0); }} />
-      <DirectoryPanel title={isLoading || isError ? t('nav.children') : directoryCount(t, 'children', total)}>
+      <DirectoryHeader
+        title={t('nav.children')}
+        description={t('directory.children_description')}
+        action={{ to: '/children/new', label: t('common.add_child') }}
+      />
+      <DirectoryFilters
+        search={search}
+        searchLabel={t('directory.search_children')}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(0);
+        }}
+        value={filters}
+        onChange={handleFilterChange}
+        sites={siteOptions}
+        communities={communityOptions}
+        onClear={() => {
+          setSearch('');
+          setFilters({ siteId: null, communityId: null });
+          setPage(0);
+        }}
+      />
+      <DirectoryPanel
+        title={isLoading || isError ? t('nav.children') : directoryCount(t, 'children', total)}
+      >
         {isLoading && <LoadingState message={t('common.loading')} />}
-        {isError && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-hv-crisis">{t('children.load_failed')}</div>}
-        {!isLoading && !isError && rows.length === 0 && <EmptyState message={t(filtersActive ? 'directory.no_matches' : 'children.empty')} />}
-        {!isLoading && !isError && rows.length > 0 && (
-          <DirectoryTable rows={rows} columns={columns} rowKey={row => row.id} rowTitle={nameLink} label={t('nav.children')} />
+        {isError && (
+          <div
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 p-4 text-hv-crisis"
+          >
+            {t('children.load_failed')}
+          </div>
         )}
-        {!isLoading && !isError && <DirectoryPagination page={page} totalPages={totalPages} onPageChange={setPage} resultText={showing} />}
+        {!isLoading && !isError && rows.length === 0 && (
+          <EmptyState message={t(filtersActive ? 'directory.no_matches' : 'children.empty')} />
+        )}
+        {!isLoading && !isError && rows.length > 0 && (
+          <DirectoryTable
+            rows={rows}
+            columns={columns}
+            rowKey={(row) => row.id}
+            rowTitle={nameLink}
+            label={t('nav.children')}
+          />
+        )}
+        {!isLoading && !isError && (
+          <DirectoryPagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            resultText={showing}
+          />
+        )}
       </DirectoryPanel>
     </div>
   );

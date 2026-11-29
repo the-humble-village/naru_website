@@ -1,11 +1,14 @@
-import { HTTPException } from 'hono/http-exception';
+// AI-assisted: see AI-ATTRIBUTION.md
+
 import {
   type PhotoAttachmentCreate,
-  type PhotoAttachmentUpdate,
   type PhotoAttachmentRead,
+  type PhotoAttachmentUpdate,
   type PhotoOwnerType,
   type UserRead,
 } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 
 const PHOTO_SELECT = {
@@ -22,16 +25,39 @@ const PHOTO_SELECT = {
 // photo_attachment.ownerId carries no foreign key (SCHEMA_V2.md §6.5), so this
 // map is the only thing standing between the table and a photo hung off a row
 // that does not exist — or worse, off the id of a row in a different table.
-const OWNER_MODEL: Record<PhotoOwnerType, { model: string; label: string }> = {
-  VISIT: { model: 'visit', label: 'Visit' },
-  CHILD: { model: 'child', label: 'Child' },
-  MOTHER: { model: 'mother', label: 'Mother' },
-  PERSON: { model: 'person', label: 'Person' },
-  FAMILY: { model: 'family', label: 'Family' },
-  EVENT: { model: 'event', label: 'Event' },
+const OWNER_LOOKUP: Record<
+  PhotoOwnerType,
+  { label: string; find: (id: number) => Promise<{ id: number } | null> }
+> = {
+  VISIT: {
+    label: 'Visit',
+    find: (id) => prisma.visit.findFirst({ where: { id }, select: { id: true } }),
+  },
+  CHILD: {
+    label: 'Child',
+    find: (id) => prisma.child.findFirst({ where: { id }, select: { id: true } }),
+  },
+  MOTHER: {
+    label: 'Mother',
+    find: (id) => prisma.mother.findFirst({ where: { id }, select: { id: true } }),
+  },
+  PERSON: {
+    label: 'Person',
+    find: (id) => prisma.person.findFirst({ where: { id }, select: { id: true } }),
+  },
+  FAMILY: {
+    label: 'Family',
+    find: (id) => prisma.family.findFirst({ where: { id }, select: { id: true } }),
+  },
+  EVENT: {
+    label: 'Event',
+    find: (id) => prisma.event.findFirst({ where: { id }, select: { id: true } }),
+  },
 };
 
-function toPhotoRead(row: any): PhotoAttachmentRead {
+type PhotoRow = Prisma.PhotoAttachmentGetPayload<{ select: typeof PHOTO_SELECT }>;
+
+function toPhotoRead(row: PhotoRow): PhotoAttachmentRead {
   return {
     id: row.id,
     fileId: row.fileId,
@@ -60,7 +86,7 @@ export async function listPhotoAttachments(options: {
   const skip = Math.max(0, options.skip || 0);
   const limit = Math.min(100, Math.max(1, options.limit || 50));
 
-  const where: any = {};
+  const where: Prisma.PhotoAttachmentWhereInput = {};
   if (options.ownerType !== undefined) where.ownerType = options.ownerType;
   if (options.ownerId !== undefined) where.ownerId = options.ownerId;
   if (options.fileId !== undefined) where.fileId = options.fileId;
@@ -81,7 +107,7 @@ export async function listPhotoAttachments(options: {
 
 export async function getPhotoAttachmentById(
   photoId: number,
-  user: UserRead
+  user: UserRead,
 ): Promise<PhotoAttachmentRead> {
   const photo = await prisma.photoAttachment.findUnique({
     where: { id: photoId },
@@ -97,9 +123,12 @@ export async function getPhotoAttachmentById(
 
 export async function createPhotoAttachment(
   data: PhotoAttachmentCreate,
-  user: UserRead
+  user: UserRead,
 ): Promise<PhotoAttachmentRead> {
-  await Promise.all([assertFileExists(data.fileId), assertOwnerExists(data.ownerType, data.ownerId)]);
+  await Promise.all([
+    assertFileExists(data.fileId),
+    assertOwnerExists(data.ownerType, data.ownerId),
+  ]);
 
   const created = await prisma.photoAttachment.create({
     data: {
@@ -122,7 +151,7 @@ export async function createPhotoAttachment(
 export async function updatePhotoAttachment(
   photoId: number,
   data: PhotoAttachmentUpdate,
-  user: UserRead
+  user: UserRead,
 ): Promise<PhotoAttachmentRead> {
   const existing = await prisma.photoAttachment.findUnique({
     where: { id: photoId },
@@ -133,7 +162,7 @@ export async function updatePhotoAttachment(
     throw new HTTPException(404, { message: 'Photo attachment not found' });
   }
 
-  const updateData: any = {};
+  const updateData: Prisma.PhotoAttachmentUpdateInput = {};
   if (data.caption !== undefined) updateData.caption = data.caption;
   if (data.sortOrder !== undefined) updateData.sortOrder = data.sortOrder;
 
@@ -171,7 +200,7 @@ export async function reorderPhotoAttachments(
   ownerType: PhotoOwnerType,
   ownerId: number,
   photoIds: number[],
-  user: UserRead
+  user: UserRead,
 ): Promise<{ photos: PhotoAttachmentRead[]; total: number }> {
   await assertOwnerExists(ownerType, ownerId);
 
@@ -193,7 +222,7 @@ export async function reorderPhotoAttachments(
     throw new HTTPException(400, { message: 'Duplicate photo id in reorder request' });
   }
 
-  await prisma.$transaction(async (tx: any) => {
+  await prisma.$transaction(async (tx) => {
     for (const [index, id] of photoIds.entries()) {
       await tx.photoAttachment.update({ where: { id }, data: { sortOrder: index } });
     }
@@ -211,14 +240,9 @@ async function assertFileExists(fileId: number): Promise<void> {
 }
 
 async function assertOwnerExists(ownerType: PhotoOwnerType, ownerId: number): Promise<void> {
-  const { model, label } = OWNER_MODEL[ownerType];
+  const { find, label } = OWNER_LOOKUP[ownerType];
 
-  const row = await (prisma as any)[model].findFirst({
-    where: { id: ownerId },
-    select: { id: true },
-  });
-
-  if (!row) {
+  if (!(await find(ownerId))) {
     throw new HTTPException(404, { message: `${label} not found` });
   }
 }

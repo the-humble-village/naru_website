@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 // English translations ported from root/sys/i18n/en.php
 export const en = {
   // People directories
@@ -5,7 +6,8 @@ export const en = {
   'directory.children_description': 'Browse children and their family connections.',
   'directory.persons_description': 'Browse people across communities.',
   'directory.families_description': 'Browse families, communities, and support needs.',
-  'directory.unenrolled_description': 'Find people and families without an active program enrollment.',
+  'directory.unenrolled_description':
+    'Find people and families without an active program enrollment.',
   'directory.search_mothers': 'Search mothers',
   'directory.search_children': 'Search children',
   'directory.search_persons': 'Search persons',
@@ -454,6 +456,17 @@ export const en = {
   'common.unknown': 'Unknown',
   'common.add_visit': 'Add Visit',
 
+  // Form validation
+  'validation.required': 'This field is required.',
+  'validation.too_short': 'Use at least {min} characters.',
+  'validation.too_long': 'Use no more than {max} characters.',
+  'validation.number_too_small': 'Enter {min} or more.',
+  'validation.number_too_big': 'Enter {max} or less.',
+  'validation.invalid_email': 'Enter a valid email address.',
+  'validation.invalid_date': 'Enter a valid date.',
+  'validation.invalid_phone': 'A phone number may contain only digits.',
+  'validation.invalid': 'Enter a valid value.',
+
   // Error page
   'error.title': 'Something went wrong',
   'error.message': 'An unexpected error occurred.',
@@ -502,7 +515,8 @@ export const en = {
   'admin.ba_add': 'Add Birthing Assistant',
   'admin.ba_communities_served': 'Communities Served',
   'admin.ba_trainings_received': 'Trainings Received',
-  'admin.ba_empty_hint': 'No birthing assistants found. Create your first birthing assistant to get started.',
+  'admin.ba_empty_hint':
+    'No birthing assistants found. Create your first birthing assistant to get started.',
 
   // Admin sections
   'admin.users': 'Users',
@@ -1074,8 +1088,7 @@ export const en = {
   'events.save_error': 'Could not save the event.',
   'events.delete_error': 'Could not delete the event.',
   'events.delete_title': 'Delete event',
-  'events.delete_message':
-    'This event will be hidden from lists. Visits recorded at it are kept.',
+  'events.delete_message': 'This event will be hidden from lists. Visits recorded at it are kept.',
   'events.not_found': 'Event not found.',
   'events.col_date': 'Date',
   'events.col_visits': 'Visits',

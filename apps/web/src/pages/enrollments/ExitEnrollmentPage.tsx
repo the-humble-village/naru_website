@@ -1,16 +1,17 @@
-import React, { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
-import { z } from 'zod';
+// AI-assisted: see AI-ATTRIBUTION.md
+
 import {
+  computeNutritionZScores,
   EnrollmentExit,
   EnrollmentExitSchema,
   ExitReason,
   KIND_ENROLLMENT_DETAIL,
   TranslationKey,
-  computeNutritionZScores,
 } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import React, { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { enrollmentsApi } from '../../api/enrollments';
 import { programsApi } from '../../api/programs';
 import { visitsApi } from '../../api/visits';
@@ -23,7 +24,7 @@ import {
   WeightDelta,
 } from '../../components';
 import { useTranslation } from '../../hooks';
-import { parseZodErrors } from '../../hooks/useFieldErrors';
+import { firstFieldError } from '../../hooks/useFieldErrors';
 import { AgeReadout, ageDaysAt, fetchSubjectSummary, todayLocal } from './EnrollPage';
 
 const FIELD =
@@ -69,17 +70,6 @@ const getErrorMessage = (err: unknown, fallback: string): string => {
   }
   if (err instanceof Error && err.message) return err.message;
   return fallback;
-};
-
-const preflight = <T,>(schema: z.ZodType<T>, data: unknown): string | null => {
-  const result = schema.safeParse(data);
-  if (result.success) return null;
-
-  const first = Object.entries(parseZodErrors(result.error))[0];
-  if (!first) return null;
-
-  const [field, message] = first;
-  return `${field}: ${message}`;
 };
 
 export const ExitEnrollmentPage: React.FC = () => {
@@ -168,7 +158,7 @@ export const ExitEnrollmentPage: React.FC = () => {
     const scores = computeNutritionZScores(
       { weightKg: exitWeightKg, heightMm: null, armCircumferenceMm: null },
       exitAgeDays,
-      subject.sex
+      subject.sex,
     );
     return scores.nutritionalStatus;
   }, [detailKind, subject, exitAgeDays, exitWeightKg]);
@@ -197,9 +187,7 @@ export const ExitEnrollmentPage: React.FC = () => {
           backLabel={program?.name ?? t('enrollment_detail.title')}
         />
         <div className={CARD}>
-          <h2 className={SECTION}>
-            {done ? t('exit.success_title') : t('exit.already_exited')}
-          </h2>
+          <h2 className={SECTION}>{done ? t('exit.success_title') : t('exit.already_exited')}</h2>
           <p className="text-sm text-hv-gray">{t('exit.success_undo_hint')}</p>
           <Link
             to={`/enrollments/${enrollment.id}`}
@@ -239,7 +227,7 @@ export const ExitEnrollmentPage: React.FC = () => {
       exitNotes: textOrNull(exitNotes),
     };
 
-    const invalid = preflight(EnrollmentExitSchema, payload);
+    const invalid = firstFieldError(EnrollmentExitSchema, payload, t);
     if (invalid) {
       setFormError(invalid);
       return;
@@ -363,7 +351,9 @@ export const ExitEnrollmentPage: React.FC = () => {
             <span className={LABEL}>{t('exit.exit_photo')}</span>
             <PhotoUpload
               photos={exitPhotoId === null ? [] : [exitPhotoId]}
-              onChange={(ids) => setExitPhotoId(ids.length === 0 ? null : ids[ids.length - 1] ?? null)}
+              onChange={(ids) =>
+                setExitPhotoId(ids.length === 0 ? null : (ids[ids.length - 1] ?? null))
+              }
               maxPhotos={1}
             />
           </div>
@@ -392,9 +382,7 @@ export const ExitEnrollmentPage: React.FC = () => {
           {(entryStatus !== null || liveExitStatus !== null) && (
             <p className="flex flex-wrap items-center gap-2 text-sm text-hv-gray">
               <span>{t('exit.status')}</span>
-              {entryStatus !== null && (
-                <NutritionStatusBadge status={entryStatus} />
-              )}
+              {entryStatus !== null && <NutritionStatusBadge status={entryStatus} />}
               <span aria-hidden="true">&rarr;</span>
               {liveExitStatus !== null ? (
                 <NutritionStatusBadge status={liveExitStatus} data-testid="live-exit-status" />

@@ -1,9 +1,9 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import { LoadingState } from '@/components/ui/LoadingState';
+import { describe, expect, it } from 'vitest';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingState } from '@/components/ui/LoadingState';
 
 describe('LoadingState', () => {
   it('renders default loading message', () => {

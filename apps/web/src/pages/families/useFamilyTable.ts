@@ -1,27 +1,53 @@
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { familiesApi } from '../../api/families';
-import { adminApi } from '../../api/admin';
 import { type TranslationKey } from '@naru/shared';
+import { useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { adminApi } from '../../api/admin';
+import { familiesApi } from '../../api/families';
 
-export type SortColumn = 'familyName' | 'community' | 'site' | 'lastVisitDate' | 'inCrisis' | 'updatedAt';
+export type SortColumn =
+  | 'familyName'
+  | 'community'
+  | 'site'
+  | 'lastVisitDate'
+  | 'inCrisis'
+  | 'updatedAt';
 export type SortDirection = 'asc' | 'desc';
 export type ColumnKey =
-  | 'familyName' | 'site' | 'community' | 'lastVisitDate' | 'inCrisis'
-  | 'notes' | 'updatedAt';
+  | 'familyName'
+  | 'site'
+  | 'community'
+  | 'lastVisitDate'
+  | 'inCrisis'
+  | 'notes'
+  | 'updatedAt';
 
 export const SORTABLE: Set<ColumnKey> = new Set([
-  'familyName', 'community', 'site', 'lastVisitDate', 'inCrisis', 'updatedAt',
+  'familyName',
+  'community',
+  'site',
+  'lastVisitDate',
+  'inCrisis',
+  'updatedAt',
 ]);
 
-export const ALL_COLUMNS: { key: ColumnKey; labelKey: TranslationKey; defaultWidth: number; defaultVisible: boolean }[] = [
-  { key: 'familyName',       labelKey: 'families.col_name',       defaultWidth: 200, defaultVisible: true  },
-  { key: 'site',             labelKey: 'families.col_site',       defaultWidth: 150, defaultVisible: true  },
-  { key: 'community',        labelKey: 'families.col_community',  defaultWidth: 150, defaultVisible: true  },
-  { key: 'lastVisitDate',    labelKey: 'families.col_last_visit', defaultWidth: 130, defaultVisible: true  },
-  { key: 'inCrisis',         labelKey: 'families.crisis_status',  defaultWidth: 130, defaultVisible: true  },
-  { key: 'updatedAt',        labelKey: 'families.col_updated',    defaultWidth: 130, defaultVisible: false },
-  { key: 'notes',            labelKey: 'families.col_notes',      defaultWidth: 220, defaultVisible: false },
+export const ALL_COLUMNS: {
+  key: ColumnKey;
+  labelKey: TranslationKey;
+  defaultWidth: number;
+  defaultVisible: boolean;
+}[] = [
+  { key: 'familyName', labelKey: 'families.col_name', defaultWidth: 200, defaultVisible: true },
+  { key: 'site', labelKey: 'families.col_site', defaultWidth: 150, defaultVisible: true },
+  { key: 'community', labelKey: 'families.col_community', defaultWidth: 150, defaultVisible: true },
+  {
+    key: 'lastVisitDate',
+    labelKey: 'families.col_last_visit',
+    defaultWidth: 130,
+    defaultVisible: true,
+  },
+  { key: 'inCrisis', labelKey: 'families.crisis_status', defaultWidth: 130, defaultVisible: true },
+  { key: 'updatedAt', labelKey: 'families.col_updated', defaultWidth: 130, defaultVisible: false },
+  { key: 'notes', labelKey: 'families.col_notes', defaultWidth: 220, defaultVisible: false },
 ];
 
 const DEFAULT_VISIBLE = ALL_COLUMNS.filter((c) => c.defaultVisible).map((c) => c.key);
@@ -29,7 +55,7 @@ const DEFAULT_VISIBLE = ALL_COLUMNS.filter((c) => c.defaultVisible).map((c) => c
 // Widths start empty so the browser sizes each column to its widest cell. An entry only
 // appears once the user drags a column's resize handle, which pins that one column.
 const FALLBACK_WIDTHS = Object.fromEntries(
-  ALL_COLUMNS.map((c) => [c.key, c.defaultWidth])
+  ALL_COLUMNS.map((c) => [c.key, c.defaultWidth]),
 ) as Record<ColumnKey, number>;
 
 export function useFamilyTable() {
@@ -45,7 +71,9 @@ export function useFamilyTable() {
   const [columnWidths, setColumnWidths] = useState<Partial<Record<ColumnKey, number>>>({});
   const [showColumnPicker, setShowColumnPicker] = useState(false);
   const columnPickerRef = useRef<HTMLDivElement>(null);
-  const resizingRef = useRef<{ colKey: ColumnKey; startX: number; startWidth: number } | null>(null);
+  const resizingRef = useRef<{ colKey: ColumnKey; startX: number; startWidth: number } | null>(
+    null,
+  );
   const dragCleanupRef = useRef<{ move: (ev: MouseEvent) => void; up: () => void } | null>(null);
 
   useEffect(() => {
@@ -78,7 +106,10 @@ export function useFamilyTable() {
       resizingRef.current = { colKey, startX: e.clientX, startWidth };
       const onMouseMove = (ev: MouseEvent) => {
         if (!resizingRef.current) return;
-        const newWidth = Math.max(60, resizingRef.current.startWidth + ev.clientX - resizingRef.current.startX);
+        const newWidth = Math.max(
+          60,
+          resizingRef.current.startWidth + ev.clientX - resizingRef.current.startX,
+        );
         setColumnWidths((prev) => ({ ...prev, [resizingRef.current!.colKey]: newWidth }));
       };
       const onMouseUp = () => {
@@ -91,7 +122,7 @@ export function useFamilyTable() {
       document.addEventListener('mousemove', onMouseMove);
       document.addEventListener('mouseup', onMouseUp);
     },
-    [columnWidths]
+    [columnWidths],
   );
 
   const { data: rawCommunities = [], isLoading: communitiesLoading } = useQuery({
@@ -101,12 +132,14 @@ export function useFamilyTable() {
 
   const communities = useMemo(
     () => Array.from(new Map(rawCommunities.map((c) => [c.title, c])).values()),
-    [rawCommunities]
+    [rawCommunities],
   );
 
   const communityLookup = useMemo(() => {
     const lookup: Record<number, string> = {};
-    communities.forEach((c) => { lookup[c.id] = c.title; });
+    communities.forEach((c) => {
+      lookup[c.id] = c.title;
+    });
     return lookup;
   }, [communities]);
 
@@ -117,12 +150,14 @@ export function useFamilyTable() {
 
   const sites = useMemo(
     () => Array.from(new Map(rawSites.map((s) => [s.id, s])).values()),
-    [rawSites]
+    [rawSites],
   );
 
   const siteLookup = useMemo(() => {
     const lookup: Record<number, string> = {};
-    sites.forEach((s) => { lookup[s.id] = s.title; });
+    sites.forEach((s) => {
+      lookup[s.id] = s.title;
+    });
     return lookup;
   }, [sites]);
 
@@ -135,10 +170,15 @@ export function useFamilyTable() {
       skip: (currentPage - 1) * pageSize,
       limit: pageSize,
     }),
-    [searchTerm, selectedCommunityId, selectedSiteId, inCrisisFilter, currentPage, pageSize]
+    [searchTerm, selectedCommunityId, selectedSiteId, inCrisisFilter, currentPage, pageSize],
   );
 
-  const { data: familiesData, isLoading: familiesLoading, isError, error } = useQuery({
+  const {
+    data: familiesData,
+    isLoading: familiesLoading,
+    isError,
+    error,
+  } = useQuery({
     queryKey: ['families', queryParams],
     queryFn: () => familiesApi.listFamilies(queryParams),
   });
@@ -169,12 +209,12 @@ export function useFamilyTable() {
           bVal = (b.familyName || '').toLowerCase();
           break;
         case 'community':
-          aVal = (a.communityId ? communityLookup[a.communityId] ?? '' : '').toLowerCase();
-          bVal = (b.communityId ? communityLookup[b.communityId] ?? '' : '').toLowerCase();
+          aVal = (a.communityId ? (communityLookup[a.communityId] ?? '') : '').toLowerCase();
+          bVal = (b.communityId ? (communityLookup[b.communityId] ?? '') : '').toLowerCase();
           break;
         case 'site':
-          aVal = (a.siteId ? siteLookup[a.siteId] ?? '' : '').toLowerCase();
-          bVal = (b.siteId ? siteLookup[b.siteId] ?? '' : '').toLowerCase();
+          aVal = (a.siteId ? (siteLookup[a.siteId] ?? '') : '').toLowerCase();
+          bVal = (b.siteId ? (siteLookup[b.siteId] ?? '') : '').toLowerCase();
           break;
         case 'lastVisitDate':
           aVal = a.lastVisitDate ? new Date(a.lastVisitDate).getTime() : 0;
@@ -196,32 +236,50 @@ export function useFamilyTable() {
 
   const activeColumns = useMemo(
     () => ALL_COLUMNS.filter((c) => visibleColumns.includes(c.key)),
-    [visibleColumns]
+    [visibleColumns],
   );
 
   const toggleColumn = (key: ColumnKey) => {
     setVisibleColumns((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
     );
   };
 
   return {
-    searchTerm, setSearchTerm,
-    selectedCommunityId, setSelectedCommunityId,
-    selectedSiteId, setSelectedSiteId,
-    inCrisisFilter, setInCrisisFilter,
-    currentPage, setCurrentPage,
+    searchTerm,
+    setSearchTerm,
+    selectedCommunityId,
+    setSelectedCommunityId,
+    selectedSiteId,
+    setSelectedSiteId,
+    inCrisisFilter,
+    setInCrisisFilter,
+    currentPage,
+    setCurrentPage,
     pageSize,
-    sortColumn, sortDirection, handleSort,
-    visibleColumns, columnWidths, showColumnPicker, setShowColumnPicker,
-    columnPickerRef, activeColumns, toggleColumn,
+    sortColumn,
+    sortDirection,
+    handleSort,
+    visibleColumns,
+    columnWidths,
+    showColumnPicker,
+    setShowColumnPicker,
+    columnPickerRef,
+    activeColumns,
+    toggleColumn,
     handleResizeMouseDown,
-    communities, communitiesLoading,
+    communities,
+    communitiesLoading,
     communityLookup,
-    sites, sitesLoading,
+    sites,
+    sitesLoading,
     siteLookup,
-    families, familiesLoading, isError, error,
-    totalFamilies, totalPages,
+    families,
+    familiesLoading,
+    isError,
+    error,
+    totalFamilies,
+    totalPages,
     handleFilterChange,
   };
 }

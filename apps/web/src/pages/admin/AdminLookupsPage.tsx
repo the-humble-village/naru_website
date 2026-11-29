@@ -1,12 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { adminApi, LookupTableName, type LookupEntry, type LookupEntryUpdate } from '../../api/admin';
 import { type TranslationKey } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  adminApi,
+  type LookupEntry,
+  type LookupEntryUpdate,
+  LookupTableName,
+} from '../../api/admin';
 import { RoleGate } from '../../components/RoleGate';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { NameInput } from '../../components/ui/NameInput';
-import { ChevronUp, ChevronDown, AlertTriangle } from 'lucide-react';
 import { useTranslation } from '../../hooks';
 import { formatDate } from '../../utils/datetime';
 
@@ -39,7 +44,7 @@ interface TableSpec {
 }
 
 const TABLE_CONFIG: Record<string, TableSpec> = {
-  'communities': {
+  communities: {
     plural: 'admin.communities',
     singular: 'admin.community_singular',
     extra: {
@@ -49,8 +54,8 @@ const TABLE_CONFIG: Record<string, TableSpec> = {
       hint: 'admin.community_site_hint',
     },
   },
-  'sites': { plural: 'admin.sites', singular: 'admin.site_singular' },
-  'resources': {
+  sites: { plural: 'admin.sites', singular: 'admin.site_singular' },
+  resources: {
     plural: 'admin.resources',
     singular: 'admin.resource_singular',
     extra: {
@@ -60,7 +65,7 @@ const TABLE_CONFIG: Record<string, TableSpec> = {
       hint: 'admin.resource_default_unit_hint',
     },
   },
-  'training': { plural: 'admin.training', singular: 'admin.training_singular' },
+  training: { plural: 'admin.training', singular: 'admin.training_singular' },
   'examination-types': {
     plural: 'admin.examination_types',
     singular: 'admin.examination_type_singular',
@@ -96,7 +101,10 @@ export const AdminLookupsPage: React.FC = () => {
   const lookupTable = table && isValidTable(table) ? table : null;
 
   const config = lookupTable
-    ? (TABLE_CONFIG[lookupTable] ?? { plural: 'admin.section_lookups' as const, singular: 'common.unnamed' as const })
+    ? (TABLE_CONFIG[lookupTable] ?? {
+        plural: 'admin.section_lookups' as const,
+        singular: 'common.unnamed' as const,
+      })
     : null;
 
   const extra = config?.extra;
@@ -108,9 +116,13 @@ export const AdminLookupsPage: React.FC = () => {
   const TitleInput = isSortableTable ? 'input' : NameInput;
 
   // Fetch lookup table data
-  const { data: items = DEFAULT_ITEMS, isLoading, error } = useQuery({
+  const {
+    data: items = DEFAULT_ITEMS,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['admin', lookupTable],
-    queryFn: () => lookupTable ? adminApi.fetchLookupTable(lookupTable) : Promise.resolve([]),
+    queryFn: () => (lookupTable ? adminApi.fetchLookupTable(lookupTable) : Promise.resolve([])),
     enabled: !!lookupTable,
   });
 
@@ -148,7 +160,9 @@ export const AdminLookupsPage: React.FC = () => {
   // Update item mutation
   const updateItemMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: LookupEntryUpdate }) =>
-      lookupTable ? adminApi.updateLookupEntry(lookupTable, id, data) : Promise.reject('Invalid table'),
+      lookupTable
+        ? adminApi.updateLookupEntry(lookupTable, id, data)
+        : Promise.reject('Invalid table'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', lookupTable] });
       setEditingItem(null);
@@ -172,7 +186,7 @@ export const AdminLookupsPage: React.FC = () => {
       if (!lookupTable) return Promise.reject('Invalid table');
       return adminApi.reorderLookupEntries(
         lookupTable,
-        ordered.map((item, idx) => ({ id: item.id, sortOrder: idx }))
+        ordered.map((item, idx) => ({ id: item.id, sortOrder: idx })),
       );
     },
     onSuccess: () => {
@@ -203,7 +217,7 @@ export const AdminLookupsPage: React.FC = () => {
     try {
       await updateItemMutation.mutateAsync({
         id: editingItem.id,
-        data: { title: formData.title.trim(), ...extraPayload() }
+        data: { title: formData.title.trim(), ...extraPayload() },
       });
     } catch (error) {
       console.error('Failed to update item:', error);
@@ -269,10 +283,7 @@ export const AdminLookupsPage: React.FC = () => {
       <h1 className="text-2xl font-serif font-bold text-hv-charcoal">
         {config ? t(config.plural) : 'Invalid Table'}
       </h1>
-      <Link
-        to="/admin"
-        className="text-hv-terracotta hover:underline transition-colors"
-      >
+      <Link to="/admin" className="text-hv-terracotta hover:underline transition-colors">
         ← {t('common.back_to_admin')}
       </Link>
     </div>
@@ -296,7 +307,9 @@ export const AdminLookupsPage: React.FC = () => {
       <div>
         {header}
         <div className="bg-white p-6 rounded-xl border border-hv-border">
-          <p className="text-hv-gray">{t('admin.loading_entity').replace('{name}', t(config.plural).toLowerCase())}</p>
+          <p className="text-hv-gray">
+            {t('admin.loading_entity').replace('{name}', t(config.plural).toLowerCase())}
+          </p>
         </div>
       </div>
     );
@@ -309,7 +322,8 @@ export const AdminLookupsPage: React.FC = () => {
         {header}
         <div className="bg-white p-6 rounded-xl border border-hv-border">
           <p className="text-red-600">
-            {t('admin.failed_load_entity').replace('{name}', t(config.plural).toLowerCase())}: {error.message}
+            {t('admin.failed_load_entity').replace('{name}', t(config.plural).toLowerCase())}:{' '}
+            {error.message}
           </p>
         </div>
       </div>
@@ -326,7 +340,10 @@ export const AdminLookupsPage: React.FC = () => {
             <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600" />
             <div>
               <p className="font-medium">
-                {t('admin.communities_missing_site').replace('{count}', missingSiteCount.toString())}
+                {t('admin.communities_missing_site').replace(
+                  '{count}',
+                  missingSiteCount.toString(),
+                )}
               </p>
               <p>{t('admin.communities_missing_site_hint')}</p>
             </div>
@@ -349,7 +366,9 @@ export const AdminLookupsPage: React.FC = () => {
                       : 'bg-hv-page text-hv-sage border border-hv-border cursor-default'
                   }`}
                 >
-                  {orderDirty && <span className="w-2 h-2 rounded-full bg-hv-terracotta shrink-0" />}
+                  {orderDirty && (
+                    <span className="w-2 h-2 rounded-full bg-hv-terracotta shrink-0" />
+                  )}
                   {reorderMutation.isPending
                     ? t('common.saving')
                     : orderDirty
@@ -376,7 +395,10 @@ export const AdminLookupsPage: React.FC = () => {
               </h3>
               <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
                 <div>
-                  <label htmlFor="lookup-title" className="block text-sm font-medium text-hv-charcoal mb-1">
+                  <label
+                    htmlFor="lookup-title"
+                    className="block text-sm font-medium text-hv-charcoal mb-1"
+                  >
                     {t('common.col_title')} <span className="text-red-500">*</span>
                   </label>
                   <TitleInput
@@ -386,13 +408,19 @@ export const AdminLookupsPage: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     className="w-full max-w-md px-3 py-2 border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent"
                     required
-                    placeholder={t('admin.enter_entity_title').replace('{name}', t(config.singular).toLowerCase())}
+                    placeholder={t('admin.enter_entity_title').replace(
+                      '{name}',
+                      t(config.singular).toLowerCase(),
+                    )}
                   />
                 </div>
 
                 {extra?.kind === 'site' && (
                   <div>
-                    <label htmlFor="lookup-site" className="block text-sm font-medium text-hv-charcoal mb-1">
+                    <label
+                      htmlFor="lookup-site"
+                      className="block text-sm font-medium text-hv-charcoal mb-1"
+                    >
                       {t(extra.label)}
                     </label>
                     <select
@@ -414,7 +442,10 @@ export const AdminLookupsPage: React.FC = () => {
 
                 {extra?.kind === 'unit' && (
                   <div>
-                    <label htmlFor="lookup-unit" className="block text-sm font-medium text-hv-charcoal mb-1">
+                    <label
+                      htmlFor="lookup-unit"
+                      className="block text-sm font-medium text-hv-charcoal mb-1"
+                    >
                       {t(extra.label)}
                     </label>
                     <input
@@ -434,7 +465,11 @@ export const AdminLookupsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={editingItem ? handleUpdate : handleCreate}
-                    disabled={createItemMutation.isPending || updateItemMutation.isPending || !formData.title.trim()}
+                    disabled={
+                      createItemMutation.isPending ||
+                      updateItemMutation.isPending ||
+                      !formData.title.trim()
+                    }
                     className="px-4 py-2 bg-hv-terracotta text-white rounded-md hover:bg-hv-terracotta-hover disabled:opacity-50 transition-colors"
                   >
                     {createItemMutation.isPending || updateItemMutation.isPending
@@ -454,7 +489,8 @@ export const AdminLookupsPage: React.FC = () => {
                 {(createItemMutation.error || updateItemMutation.error) && (
                   <div className="bg-red-50 border border-red-200 rounded-md p-3">
                     <p className="text-hv-crisis text-sm">
-                      Failed to {editingItem ? 'update' : 'create'} item: {(createItemMutation.error || updateItemMutation.error)?.message}
+                      Failed to {editingItem ? 'update' : 'create'} item:{' '}
+                      {(createItemMutation.error || updateItemMutation.error)?.message}
                     </p>
                   </div>
                 )}
@@ -467,9 +503,7 @@ export const AdminLookupsPage: React.FC = () => {
             <table className="w-full">
               <thead className="bg-hv-page">
                 <tr>
-                  {isSortableTable && (
-                    <th className="px-4 py-3 w-16" />
-                  )}
+                  {isSortableTable && <th className="px-4 py-3 w-16" />}
                   <th className="px-6 py-3 text-left text-xs font-medium text-hv-sage uppercase tracking-wider">
                     {t('common.col_title')}
                   </th>
@@ -534,7 +568,10 @@ export const AdminLookupsPage: React.FC = () => {
                         {t('admin.edit_entity_title')}
                       </button>
                       <button
-                        onClick={() => { deleteItemMutation.reset(); setDeleteTarget(item); }}
+                        onClick={() => {
+                          deleteItemMutation.reset();
+                          setDeleteTarget(item);
+                        }}
                         disabled={deleteItemMutation.isPending}
                         className="text-red-600 hover:text-red-800 disabled:opacity-50 transition-colors"
                       >
@@ -593,7 +630,10 @@ export const AdminLookupsPage: React.FC = () => {
                     {t('admin.edit_entity_title')}
                   </button>
                   <button
-                    onClick={() => { deleteItemMutation.reset(); setDeleteTarget(item); }}
+                    onClick={() => {
+                      deleteItemMutation.reset();
+                      setDeleteTarget(item);
+                    }}
                     disabled={deleteItemMutation.isPending}
                     className="text-red-600 hover:text-red-800 disabled:opacity-50 transition-colors"
                   >
@@ -617,8 +657,11 @@ export const AdminLookupsPage: React.FC = () => {
           message={
             <>
               <p>
-                Delete <span className="font-medium text-hv-charcoal">&ldquo;{deleteTarget?.title}&rdquo;</span>? It
-                will no longer be selectable when creating or editing records.
+                Delete{' '}
+                <span className="font-medium text-hv-charcoal">
+                  &ldquo;{deleteTarget?.title}&rdquo;
+                </span>
+                ? It will no longer be selectable when creating or editing records.
               </p>
               {deleteItemMutation.error && (
                 <p className="mt-2 text-hv-crisis">
@@ -627,10 +670,16 @@ export const AdminLookupsPage: React.FC = () => {
               )}
             </>
           }
-          warning={t('admin.delete_warning_entity').replace('{name}', t(config.singular).toLowerCase())}
+          warning={t('admin.delete_warning_entity').replace(
+            '{name}',
+            t(config.singular).toLowerCase(),
+          )}
           busy={deleteItemMutation.isPending}
           onConfirm={confirmDelete}
-          onCancel={() => { setDeleteTarget(null); deleteItemMutation.reset(); }}
+          onCancel={() => {
+            setDeleteTarget(null);
+            deleteItemMutation.reset();
+          }}
         />
       </div>
     </RoleGate>

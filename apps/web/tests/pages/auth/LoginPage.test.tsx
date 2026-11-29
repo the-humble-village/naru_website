@@ -1,12 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+
+import { type AuthResponse, en } from '@naru/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import LoginPage from '@/pages/auth/LoginPage';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as authApi from '@/api/auth';
-import { en } from '@naru/shared';
+import LoginPage from '@/pages/auth/LoginPage';
 
 // Mock the auth API
 vi.mock('@/api/auth', () => ({
@@ -65,7 +66,7 @@ describe('LoginPage', () => {
     render(
       <TestWrapper>
         <LoginPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     expect(screen.getByText(en['login.title'])).toBeInTheDocument();
@@ -79,26 +80,28 @@ describe('LoginPage', () => {
     render(
       <TestWrapper>
         <LoginPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     const submitButton = screen.getByRole('button', { name: en['login.button'] });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(screen.getAllByText('Too small: expected string to have >=1 characters')).toHaveLength(2); // username and password
+      expect(screen.getAllByText('Too small: expected string to have >=1 characters')).toHaveLength(
+        2,
+      ); // username and password
     });
   });
 
   it('calls API when valid credentials are provided', async () => {
-    (authApi.authApi.login as any).mockRejectedValue({
+    vi.mocked(authApi.authApi.login).mockRejectedValue({
       response: { data: { message: 'Invalid credentials' } },
     });
 
     render(
       <TestWrapper>
         <LoginPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     const usernameInput = screen.getByLabelText(en['login.hint_login']);
@@ -136,12 +139,12 @@ describe('LoginPage', () => {
       refreshToken: 'test-refresh-token',
     };
 
-    (authApi.authApi.login as any).mockResolvedValue(mockAuthResponse);
+    vi.mocked(authApi.authApi.login).mockResolvedValue(mockAuthResponse);
 
     render(
       <TestWrapper>
         <LoginPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     const usernameInput = screen.getByLabelText(en['login.hint_login']);
@@ -163,7 +166,7 @@ describe('LoginPage', () => {
       expect(mockLogin).toHaveBeenCalledWith(
         mockAuthResponse.user,
         mockAuthResponse.accessToken,
-        mockAuthResponse.refreshToken
+        mockAuthResponse.refreshToken,
       );
       expect(mockNavigate).toHaveBeenCalledWith('/programs');
     });
@@ -171,14 +174,14 @@ describe('LoginPage', () => {
 
   it('shows API error on login failure', async () => {
     const errorMessage = 'Invalid credentials';
-    (authApi.authApi.login as any).mockRejectedValue({
+    vi.mocked(authApi.authApi.login).mockRejectedValue({
       response: { data: { message: errorMessage } },
     });
 
     render(
       <TestWrapper>
         <LoginPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     const usernameInput = screen.getByLabelText(en['login.hint_login']);
@@ -199,14 +202,14 @@ describe('LoginPage', () => {
   // "check your credentials", which is the wrong advice when the fix is to wait.
   it('shows the server message from the { error } response shape', async () => {
     const errorMessage = 'Too many login attempts. Please wait a few minutes and try again.';
-    (authApi.authApi.login as any).mockRejectedValue({
+    vi.mocked(authApi.authApi.login).mockRejectedValue({
       response: { status: 429, data: { error: errorMessage } },
     });
 
     render(
       <TestWrapper>
         <LoginPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     fireEvent.change(screen.getByLabelText(en['login.hint_login']), {
@@ -222,23 +225,23 @@ describe('LoginPage', () => {
     });
   });
 
-
   it('shows loading state during form submission', async () => {
-    let resolveLogin: any;
-    const loginPromise = new Promise(resolve => {
-      resolveLogin = () => resolve({
-        user: { id: 1, login: 'testuser' },
-        accessToken: 'abc',
-        refreshToken: 'def'
-      });
+    let resolveLogin = () => {};
+    const loginPromise = new Promise<AuthResponse>((resolve) => {
+      resolveLogin = () =>
+        resolve({
+          user: { id: 1, login: 'testuser' },
+          accessToken: 'abc',
+          refreshToken: 'def',
+        } as AuthResponse);
     });
 
-    (authApi.authApi.login as any).mockReturnValue(loginPromise);
+    vi.mocked(authApi.authApi.login).mockReturnValue(loginPromise);
 
     render(
       <TestWrapper>
         <LoginPage />
-      </TestWrapper>
+      </TestWrapper>,
     );
 
     const usernameInput = screen.getByLabelText(en['login.hint_login']);

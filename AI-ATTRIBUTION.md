@@ -135,3 +135,8 @@ Task: Upgraded react, react-dom and their types from 18 to 19 together, plus rea
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Applied Dependabot's 15 minor and patch updates from #157, which conflicted with dev, and restored the ^ ranges on the React packages that the React 19 upgrade had pinned exactly.
+
+## 2026-11-28: apps/web/package.json, pnpm-lock.yaml, apps/web/src/components/Tabs.tsx, apps/web/src/pages/events/EventsPage.tsx, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded jsdom from 26 to 31 and put real spaces in the tab label/count and the sr-only agenda dates, because jsdom 31 treats spans as inline and exposed that their accessible names ran together ("Exited3", "13/10/2026.1 linked visit").

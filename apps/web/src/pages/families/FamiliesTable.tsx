@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { type FamilyListItem, type TranslationKey } from '@naru/shared';
 import { Columns2 } from 'lucide-react';
 import React from 'react';
@@ -143,7 +144,7 @@ export const FamiliesTable: React.FC<FamiliesTableProps> = ({ table }) => {
             <button
               type="button"
               onClick={() => handleSort(column.key as SortColumn)}
-              className={`inline-flex items-center gap-1 rounded pr-2 text-left uppercase ${DIRECTORY_FOCUS}`}
+              className={`inline-flex items-center gap-1 rounded-sm pr-2 text-left uppercase ${DIRECTORY_FOCUS}`}
             >
               {t(column.labelKey)}
               <span aria-hidden="true" className="text-hv-gray">
@@ -199,7 +200,7 @@ export const FamiliesTable: React.FC<FamiliesTableProps> = ({ table }) => {
           {ALL_COLUMNS.map((column) => (
             <label
               key={column.key}
-              className="flex min-h-10 cursor-pointer items-center gap-2 rounded px-2 text-sm text-hv-charcoal hover:bg-[#eaf0e9]"
+              className="flex min-h-10 cursor-pointer items-center gap-2 rounded-sm px-2 text-sm text-hv-charcoal hover:bg-[#eaf0e9]"
             >
               <input
                 type="checkbox"

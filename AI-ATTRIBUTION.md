@@ -145,3 +145,8 @@ Task: Upgraded jsdom from 26 to 31 and put real spaces in the tab label/count an
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Removed the site map picker and site location (lat, lng, boundary) end to end, including the leaflet packages and a migration dropping the three columns, because nothing outside the sites admin screen used the location and the user chose to drop it.
+
+## 2026-11-28: apps/web/package.json, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded @vitejs/plugin-react from 4 to 6, because version 4 only supports Vite up to 7 and caused deprecation and "Invalid input options" warnings under Vite 8.

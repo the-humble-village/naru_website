@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import type { PersonRead } from '@naru/shared';
 import { useQuery } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
@@ -149,7 +150,7 @@ export const PeoplePage: React.FC = () => {
     .replace('{total}', String(total));
 
   return (
-    <div className="mx-auto max-w-screen-2xl py-1">
+    <div className="mx-auto max-w-(--breakpoint-2xl) py-1">
       <DirectoryHeader
         title={t('nav.persons')}
         description={t('directory.persons_description')}

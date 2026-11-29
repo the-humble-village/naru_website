@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import React from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -37,9 +38,7 @@ export const TrainingPicker: React.FC<TrainingPickerProps> = ({
     <div
       role="group"
       aria-label={t('visit.trainings')}
-      className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto border border-hv-border-input rounded-md p-3${
-        className ? ` ${className}` : ''
-      }`}
+      className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto border border-hv-border-input rounded-md p-3 ${className ?? ''}`}
     >
       {options.map((option) => (
         <label
@@ -50,7 +49,7 @@ export const TrainingPicker: React.FC<TrainingPickerProps> = ({
             type="checkbox"
             checked={selectedIds.includes(option.id)}
             onChange={() => toggle(option.id)}
-            className="rounded border-hv-border-input text-hv-accent focus:ring-hv-accent"
+            className="rounded-sm border-hv-border-input text-hv-accent focus:ring-hv-accent"
           />
           <span>{option.title}</span>
         </label>

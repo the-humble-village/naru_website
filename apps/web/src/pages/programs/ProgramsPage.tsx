@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import type { ProgramKind, ProgramRead, SubjectType, TranslationKey } from '@naru/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
@@ -123,7 +124,7 @@ export const ProgramsPage: React.FC = () => {
                         ]
                           .filter(Boolean)
                           .join(' ')}
-                        className={`flex h-full min-h-[184px] flex-col rounded-xl border border-hv-green/15 bg-white transition-[border-color,box-shadow] hover:border-hv-green hover:shadow-[0_4px_12px_rgba(47,79,57,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2 focus-visible:ring-offset-[#eaf0e9] motion-reduce:transition-none ${program.active ? '' : 'border-dashed'}`}
+                        className={`flex h-full min-h-[184px] flex-col rounded-xl border border-hv-green/15 bg-white transition-[border-color,box-shadow] hover:border-hv-green hover:shadow-[0_4px_12px_rgba(47,79,57,0.16)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2 focus-visible:ring-offset-[#eaf0e9] motion-reduce:transition-none ${program.active ? '' : 'border-dashed'}`}
                       >
                         <div className="flex flex-1 items-start gap-3 p-4">
                           <span
@@ -135,7 +136,7 @@ export const ProgramsPage: React.FC = () => {
                           <div className="min-w-0 flex-1">
                             <h3
                               id={`${id}-name`}
-                              className="break-words text-base font-semibold leading-snug text-hv-green"
+                              className="wrap-break-word text-base font-semibold leading-snug text-hv-green"
                             >
                               {program.name}
                             </h3>
@@ -146,7 +147,7 @@ export const ProgramsPage: React.FC = () => {
                             {program.description && (
                               <p
                                 id={`${id}-description`}
-                                className="mt-2 break-words text-sm leading-5 text-hv-gray"
+                                className="mt-2 wrap-break-word text-sm leading-5 text-hv-gray"
                               >
                                 {program.description}
                               </p>

@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { X } from 'lucide-react';
 import React, { useMemo } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
@@ -23,7 +24,7 @@ export interface ResourceRowProps {
 }
 
 const FIELD =
-  'w-full px-3 py-2 bg-white border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent';
+  'w-full px-3 py-2 bg-white border border-hv-border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-accent';
 
 export const ResourceRow: React.FC<ResourceRowProps> = ({
   options,

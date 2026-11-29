@@ -17,9 +17,9 @@ import {
 type CalendarEntry = (EventWithCount & { kind: 'event' }) | GuatemalanHoliday;
 
 const FIELD =
-  'min-h-11 w-full min-w-0 rounded-lg border border-hv-border bg-white px-3 py-2 text-sm text-hv-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hv-green';
+  'min-h-11 w-full min-w-0 rounded-lg border border-hv-border bg-white px-3 py-2 text-sm text-hv-charcoal focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hv-green';
 const FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2';
+  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2';
 const PAGE_SIZE = 100;
 const dayKey = (date: Date) => date.toISOString().slice(0, 10);
 const monthOf = (value: string) => new Date(`${value.slice(0, 7)}-01T00:00:00Z`);
@@ -260,14 +260,14 @@ export const EventsPage: React.FC = () => {
             type="checkbox"
             checked={showHolidays}
             onChange={(event) => setShowHolidays(event.target.checked)}
-            className="h-4 w-4 accent-hv-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2"
+            className="h-4 w-4 accent-hv-green focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2"
           />
           {t('events.show_holidays')}
         </label>
         {showHolidays && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
             <span className="inline-flex items-center gap-2">
-              <span aria-hidden="true" className="h-3 w-3 rounded bg-hv-sage" />
+              <span aria-hidden="true" className="h-3 w-3 rounded-sm bg-hv-sage" />
               {t('events.event_legend')}
             </span>
             <span className="inline-flex items-center gap-2">
@@ -367,7 +367,7 @@ export const EventsPage: React.FC = () => {
                                       onClick={() => setSelectedDay(key)}
                                       title={`${event.name} · ${t(`holidays.${event.category}`)}`}
                                       aria-label={`${event.name}, ${t(`holidays.${event.category}`)}, ${fullDate(date)}`}
-                                      className={`flex w-full items-center gap-1 rounded bg-hv-terracotta/15 px-1.5 py-1 text-left text-[11px] leading-4 text-hv-green hover:bg-hv-terracotta/25 sm:text-xs ${FOCUS}`}
+                                      className={`flex w-full items-center gap-1 rounded-sm bg-hv-terracotta/15 px-1.5 py-1 text-left text-[11px] leading-4 text-hv-green hover:bg-hv-terracotta/25 sm:text-xs ${FOCUS}`}
                                     >
                                       <Flag
                                         aria-hidden="true"
@@ -380,7 +380,7 @@ export const EventsPage: React.FC = () => {
                                     <Link
                                       to={`/events/${event.id}`}
                                       title={event.name}
-                                      className={`block truncate rounded bg-[#eaf0e9] px-1.5 py-1 text-[11px] leading-4 text-hv-green hover:bg-hv-terracotta/15 sm:text-xs ${FOCUS}`}
+                                      className={`block truncate rounded-sm bg-[#eaf0e9] px-1.5 py-1 text-[11px] leading-4 text-hv-green hover:bg-hv-terracotta/15 sm:text-xs ${FOCUS}`}
                                     >
                                       {event.name}
                                     </Link>
@@ -396,7 +396,7 @@ export const EventsPage: React.FC = () => {
                                   '{date}',
                                   fullDate(date),
                                 )}
-                                className={`mt-1 rounded px-1 py-1 text-xs font-medium text-hv-green underline ${FOCUS}`}
+                                className={`mt-1 rounded-sm px-1 py-1 text-xs font-medium text-hv-green underline ${FOCUS}`}
                               >
                                 {t('events.more_events').replace(
                                   '{count}',
@@ -430,7 +430,7 @@ export const EventsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedDay(null)}
-                className={`rounded px-2 py-1 text-sm text-hv-green underline ${FOCUS}`}
+                className={`rounded-sm px-2 py-1 text-sm text-hv-green underline ${FOCUS}`}
               >
                 {t('events.all_dates')}
               </button>
@@ -449,7 +449,7 @@ export const EventsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => refetch()}
-                className={`mt-2 rounded px-2 py-1 underline ${FOCUS}`}
+                className={`mt-2 rounded-sm px-2 py-1 underline ${FOCUS}`}
               >
                 {t('events.retry')}
               </button>
@@ -480,7 +480,7 @@ export const EventsPage: React.FC = () => {
                           </span>
                         </span>
                         <div className="min-w-0 flex-1">
-                          <h3 className="break-words text-sm font-semibold text-hv-charcoal">
+                          <h3 className="wrap-break-word text-sm font-semibold text-hv-charcoal">
                             {event.name}
                           </h3>
                           <p className="mt-1 flex items-center gap-1.5 text-xs text-hv-green">
@@ -522,7 +522,7 @@ export const EventsPage: React.FC = () => {
                         <span className="min-w-0 flex-1">
                           <span
                             id={`agenda-event-${event.id}`}
-                            className="block break-words text-sm font-semibold text-hv-charcoal"
+                            className="block wrap-break-word text-sm font-semibold text-hv-charcoal"
                           >
                             {event.name}
                           </span>

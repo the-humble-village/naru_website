@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { type ChildCreate, ChildCreateSchema, type ChildRead, type Sex } from '@naru/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
@@ -140,7 +141,7 @@ export const ChildForm: React.FC<ChildFormProps> = ({
             onChange={handleInput}
             maxLength={256}
             placeholder={t('children.placeholder_name')}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-hv-terracotta ${
+            className={`w-full px-3 py-2 border rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-terracotta ${
               errors.name ? 'border-red-500' : 'border-hv-border-input'
             }`}
           />
@@ -202,14 +203,14 @@ export const ChildForm: React.FC<ChildFormProps> = ({
             value={motherSearch}
             onChange={(event) => setMotherSearch(event.target.value)}
             placeholder={t('form.mother_search_placeholder')}
-            className="w-full px-3 py-2 mb-2 border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-terracotta"
+            className="w-full px-3 py-2 mb-2 border border-hv-border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-terracotta"
           />
           <select
             id="motherId"
             name="motherId"
             value={values.motherId}
             onChange={handleInput}
-            className="w-full px-3 py-2 border border-hv-border-input rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-hv-terracotta"
+            className="w-full px-3 py-2 border border-hv-border-input rounded-md bg-white focus:outline-hidden focus:ring-2 focus:ring-hv-terracotta"
           >
             <option value="">{t('form.none')}</option>
             {(mothers?.items ?? []).map((mother) => (

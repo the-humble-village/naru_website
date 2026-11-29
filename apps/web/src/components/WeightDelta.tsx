@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import React from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -15,9 +16,7 @@ export const WeightDelta: React.FC<WeightDeltaProps> = ({ from, to, unit = 'kg',
 
   const start = from ?? null;
   const end = to ?? null;
-  const wrapper = `inline-flex items-center gap-1.5 whitespace-nowrap${
-    className ? ` ${className}` : ''
-  }`;
+  const wrapper = `inline-flex items-center gap-1.5 whitespace-nowrap ${className ?? ''}`;
 
   if (start !== null && end !== null) {
     const delta = end - start;
@@ -53,7 +52,7 @@ export const WeightDelta: React.FC<WeightDeltaProps> = ({ from, to, unit = 'kg',
   }
 
   return (
-    <span className={`text-hv-gray${className ? ` ${className}` : ''}`}>
+    <span className={`text-hv-gray ${className ?? ''}`}>
       <span aria-hidden="true">&mdash;</span>
       <span className="sr-only">{t('weight.no_data')}</span>
     </span>

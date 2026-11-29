@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import {
   Role,
   type TranslationKey,
@@ -125,7 +126,7 @@ type SortDirection = 'asc' | 'desc';
 const ROLE_RANK: Record<Role, number> = { ADMIN: 0, SUPERVISOR: 1, CASEWORKER: 2 };
 
 const SORT_FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2';
+  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2';
 
 /**
  * AdminUsersPage - User management interface for admins
@@ -251,7 +252,7 @@ export const AdminUsersPage: React.FC = () => {
       'aria-required': isRequired(field),
       'aria-invalid': error ? true : undefined,
       'aria-describedby': error ? `user-${field}-error` : undefined,
-      className: `w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent ${
+      className: `w-full px-3 py-2 border rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-accent ${
         error ? 'border-red-500' : 'border-hv-border-input'
       }`,
     };
@@ -505,7 +506,7 @@ export const AdminUsersPage: React.FC = () => {
         <button
           type="button"
           onClick={() => handleSort(column)}
-          className={`inline-flex items-center gap-1 rounded uppercase tracking-wider hover:text-hv-charcoal ${SORT_FOCUS}`}
+          className={`inline-flex items-center gap-1 rounded-sm uppercase tracking-wider hover:text-hv-charcoal ${SORT_FOCUS}`}
         >
           {label}
           <span aria-hidden="true" className="text-hv-gray">
@@ -611,7 +612,7 @@ export const AdminUsersPage: React.FC = () => {
                         setLoginTouched(true);
                         setCheckedLogin(formData.login);
                       }}
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent ${
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-accent ${
                         loginError ? 'border-red-500' : 'border-hv-border-input'
                       }`}
                       required
@@ -697,7 +698,7 @@ export const AdminUsersPage: React.FC = () => {
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       onBlur={() => setPasswordTouched(true)}
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent ${
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-accent ${
                         passwordError ? 'border-red-500' : 'border-hv-border-input'
                       }`}
                       aria-invalid={passwordError ? true : undefined}
@@ -745,7 +746,7 @@ export const AdminUsersPage: React.FC = () => {
                         setFormData({ ...formData, confirmPassword: e.target.value })
                       }
                       onBlur={() => setConfirmTouched(true)}
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent ${
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-accent ${
                         confirmError ? 'border-red-500' : 'border-hv-border-input'
                       }`}
                       required={!editingUser || formData.password !== ''}
@@ -772,7 +773,7 @@ export const AdminUsersPage: React.FC = () => {
                       onChange={(e) => setFormData({ ...formData, role: e.target.value as Role })}
                       disabled={roleLocked}
                       title={roleLocked ? selfRoleTitle : undefined}
-                      className="w-full px-3 py-2 border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full px-3 py-2 border border-hv-border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-accent disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <option value="CASEWORKER">{t('role.caseworker')}</option>
                       <option value="SUPERVISOR">{t('role.supervisor')}</option>
@@ -791,7 +792,7 @@ export const AdminUsersPage: React.FC = () => {
                       id="user-language"
                       value={formData.lang}
                       onChange={(e) => setFormData({ ...formData, lang: e.target.value })}
-                      className="w-full px-3 py-2 border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent"
+                      className="w-full px-3 py-2 border border-hv-border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-accent"
                     >
                       <option value="en">{t('lang.english')}</option>
                       <option value="es">{t('lang.spanish')}</option>

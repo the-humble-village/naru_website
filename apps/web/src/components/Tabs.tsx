@@ -50,13 +50,14 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, value, onChange, label, classN
   };
 
   return (
+    // The baseline is an inset shadow, not a border, so the tabs' own 2px underline can
+    // paint over it without a -mb-px overlap. That overlap counted as vertical overflow
+    // in this overflow-x-auto row, which drew a scrollbar beside the tabs on Windows.
     <div
       role="tablist"
       aria-label={label}
       onKeyDown={handleKeyDown}
-      className={`flex gap-1 overflow-x-auto border-b border-hv-border${
-        className ? ` ${className}` : ''
-      }`}
+      className={`flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-hv-border)] ${className ?? ''}`}
     >
       {tabs.map((tab) => {
         const active = tab.key === value;
@@ -72,7 +73,7 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, value, onChange, label, classN
             aria-selected={active}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(tab.key)}
-            className={`-mb-px flex items-center gap-2 whitespace-nowrap rounded-t-md border-b-2 px-4 py-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-hv-accent ${
+            className={`flex items-center gap-2 whitespace-nowrap rounded-t-md border-b-2 px-4 py-3 text-sm font-medium transition-colors focus:outline-hidden focus:ring-2 focus:ring-hv-accent ${
               active
                 ? 'border-hv-green text-hv-green'
                 : 'border-transparent text-hv-gray hover:border-hv-border hover:text-hv-charcoal'

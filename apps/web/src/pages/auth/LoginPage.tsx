@@ -105,7 +105,7 @@ export const LoginPage: React.FC = () => {
                   type="text"
                   value={formData.login}
                   onChange={handleInputChange}
-                  className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-hv-accent focus:border-hv-accent ${
+                  className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-xs focus:outline-hidden focus:ring-hv-accent focus:border-hv-accent ${
                     errors.login ? 'border-red-500 bg-red-50' : 'border-hv-border-input bg-white'
                   }`}
                   placeholder="Enter your username"
@@ -123,7 +123,7 @@ export const LoginPage: React.FC = () => {
                   type="password"
                   value={formData.password}
                   onChange={handleInputChange}
-                  className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-hv-accent focus:border-hv-accent ${
+                  className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-xs focus:outline-hidden focus:ring-hv-accent focus:border-hv-accent ${
                     errors.password ? 'border-red-500 bg-red-50' : 'border-hv-border-input bg-white'
                   }`}
                   placeholder="Enter your password"
@@ -136,7 +136,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-hv-terracotta hover:bg-hv-terracotta-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-hv-terracotta disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-xs text-sm font-medium text-white bg-hv-terracotta hover:bg-hv-terracotta-hover focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-hv-terracotta disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {isLoading ? (
                   <div className="flex items-center">

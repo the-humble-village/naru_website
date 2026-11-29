@@ -150,3 +150,23 @@ Task: Removed the site map picker and site location (lat, lng, boundary) end to 
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Upgraded @vitejs/plugin-react from 4 to 6, because version 4 only supports Vite up to 7 and caused deprecation and "Invalid input options" warnings under Vite 8.
+
+## 2026-11-29: apps/backend/package.json, pnpm-lock.yaml, pnpm-workspace.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded bcrypt from 5 to 6 and removed the `tar` override, because bcrypt 6 ships prebuilt binaries instead of pulling in node-pre-gyp, which was the only thing that depended on tar. Left over from the abandoned PR #104.
+
+## 2026-11-29: apps/web/package.json, pnpm-lock.yaml, apps/web/postcss.config.js, apps/web/tailwind.config.ts (deleted), apps/web/src/index.css, AGENTS.md, .claude/skills/naru-design/SKILL.md, AI-ATTRIBUTION.md, plus 46 .tsx files under apps/web/src/components and apps/web/src/pages whose class names the Tailwind upgrade tool renamed: EnrollmentCard, FilterBar, ProgramRosterTable, ResourceRow, SearchBar, SubjectPicker, Tabs, TrainingPicker, VisitForm, VisitQuestionsPanel, people/PeopleDirectory, ui/ConfirmDialog, ui/FormField, ui/FormSelect, UnenrolledPage, admin/AdminBirthingAssistantsPage, admin/AdminLookupsPage, admin/AdminPage, admin/AdminProgramsPage, admin/AdminQuestionSetsPage, admin/AdminSitesPage, admin/AdminUsersPage, auth/LoginPage, children/AddChildPage, children/ChildDetailPage, children/ChildrenPage, enrollments/EnrollPage, enrollments/EnrollmentDetailPage, enrollments/ExitEnrollmentPage, events/EventsPage, families/AddFamilyPage, families/FamiliesPage, families/FamiliesTable, families/FamilyDetailPage, mothers/AddMotherPage, mothers/MotherDetailPage, mothers/MothersPage, people/AddPersonPage, people/PeoplePage, people/PersonDetailPage, programs/ProgramRosterPage, programs/ProgramsPage, reports/ReportDetailPage, reports/ReportsPage, visits/VisitDetailPage, visits/VisitsPage
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded Tailwind CSS from 3 to 4 with the official upgrade tool, which moved the theme into an `@theme` block in index.css, switched PostCSS to `@tailwindcss/postcss`, removed autoprefixer and renamed utilities to their v4 names. Added base styles that keep v3's border color, button cursor and placeholder color so the app looks the same, and updated AGENTS.md and the design skill to point at `@theme`. Left over from the abandoned PR #104.
+
+## 2026-11-29: apps/web/src/components/Tabs.tsx, apps/web/src/components/FilterBar.tsx, apps/web/src/components/EnrollmentCard.tsx, apps/web/src/components/OverdueBadge.tsx, apps/web/src/components/StatStrip.tsx, apps/web/src/components/SubjectPicker.tsx, apps/web/src/components/TrainingPicker.tsx, apps/web/src/components/WeightDelta.tsx, apps/web/src/pages/reports/ReportTable.tsx, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Removed the stray vertical scrollbar beside the tab row by drawing its baseline as an inset shadow instead of overlapping the tabs 1px onto a border. Also put a space before every `${` that followed a class name, because Tailwind 4 generates no CSS for a class written directly against `${`, which had dropped `md:items-end` from the report filter bar.
+
+## 2026-11-29: AGENTS.md, .github/workflows/branch-policy.yml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Added a Branches section to AGENTS.md that names branches `<type>/<description>` with feat, fix, hotfix, chore, docs, refactor and test types, and a `Verify branch name` job in branch-policy.yml that fails PRs into dev or main from any other name, so branch names stay consistent. Also let branch-policy.yml accept PRs into main from `hotfix/*` branches, so urgent production fixes have a path that skips dev.

@@ -291,8 +291,9 @@ After editing shared code, rebuild before using in other packages: `pnpm --filte
 ### Styling
 
 - Tailwind CSS only — no CSS modules or styled-components
-- Custom palette: `hv-green`, `hv-green-hover`, `hv-accent`, `hv-crisis`, `hv-gray`, `hv-border`, `hv-card`, `hv-page`
-- Defined in `tailwind.config.ts`
+- Custom palette: `hv-green`, `hv-green-hover`, `hv-accent`, `hv-crisis`, `hv-gray`, `hv-border`, `hv-border-input`, `hv-card`, `hv-page`, `hv-charcoal`, `hv-sage`, `hv-terracotta`, `hv-terracotta-hover`
+- Tailwind 4: the palette and fonts are defined in the `@theme` block of `apps/web/src/index.css`. There is no `tailwind.config.ts`
+- **Never write a class directly against `${` in a template literal.** Tailwind 4's scanner reads `md:items-end${…` as one invalid token and silently generates no CSS for that class. Leave a space: `` `… md:items-end ${className ?? ''}` ``
 
 ### Test patterns (`tests/**/*.test.tsx`)
 
@@ -374,6 +375,28 @@ If a TypeScript file (`.ts` or `.tsx`) you created or changed does not already s
 ```ts
 // AI-assisted: see AI-ATTRIBUTION.md
 ```
+
+## Branches
+
+`main` is production, and every push to it deploys to EC2. `dev` is the integration branch. Work branches come off `dev` and merge back into it by PR. `dev` reaches `main` as a single dev → main PR.
+
+Name every new branch `<type>/<short-description>`, in lowercase kebab-case, for example `fix/tabs-scrollbar` or `chore/tailwind-4`:
+
+| Type | Use for |
+|---|---|
+| `feat/` | A new feature or user-visible behaviour |
+| `fix/` | A bug fix that can wait for the next dev → main release |
+| `hotfix/` | An urgent production fix that cannot wait for dev |
+| `chore/` | Dependencies, tooling, config, CI and other housekeeping |
+| `docs/` | Documentation only |
+| `refactor/` | Restructuring with no behaviour change |
+| `test/` | Tests only |
+
+`dependabot/*` branches are created automatically and are exempt.
+
+**Hotfixes are the one exception to dev → main.** `.github/workflows/branch-policy.yml` lets a PR into `main` come from `dev` or a `hotfix/*` branch, and nothing else. Branch a hotfix from `main`, PR it into `main`, then merge `main` back into `dev` through a branch, so `dev` doesn't fall behind.
+
+**CI enforces the naming rule.** The `Verify branch name` job in `branch-policy.yml` fails any PR into `dev` or `main` whose branch doesn't match `^(feat|fix|hotfix|chore|docs|refactor|test)/[a-z0-9]+([.-][a-z0-9]+)*$`. `dev` and `dependabot/*` are exempt. To fix a bad name, rename the branch (`git branch -m`), push it and open a new PR. A PR's head branch can't be renamed in place.
 
 ## Git Commits
 

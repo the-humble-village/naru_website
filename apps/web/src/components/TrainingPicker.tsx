@@ -38,9 +38,7 @@ export const TrainingPicker: React.FC<TrainingPickerProps> = ({
     <div
       role="group"
       aria-label={t('visit.trainings')}
-      className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto border border-hv-border-input rounded-md p-3${
-        className ? ` ${className}` : ''
-      }`}
+      className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto border border-hv-border-input rounded-md p-3 ${className ?? ''}`}
     >
       {options.map((option) => (
         <label

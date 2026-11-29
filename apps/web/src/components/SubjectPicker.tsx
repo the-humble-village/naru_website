@@ -296,7 +296,7 @@ export const SubjectPicker: React.FC<SubjectPickerProps> = ({
   const items = results.data ?? [];
 
   return (
-    <div className={`space-y-4${className ? ` ${className}` : ''}`}>
+    <div className={`space-y-4 ${className ?? ''}`}>
       <div>
         <label htmlFor="subject-picker-search" className={LABEL}>
           {t('subject_picker.search')}

@@ -293,6 +293,7 @@ After editing shared code, rebuild before using in other packages: `pnpm --filte
 - Tailwind CSS only — no CSS modules or styled-components
 - Custom palette: `hv-green`, `hv-green-hover`, `hv-accent`, `hv-crisis`, `hv-gray`, `hv-border`, `hv-border-input`, `hv-card`, `hv-page`, `hv-charcoal`, `hv-sage`, `hv-terracotta`, `hv-terracotta-hover`
 - Tailwind 4: the palette and fonts are defined in the `@theme` block of `apps/web/src/index.css`. There is no `tailwind.config.ts`
+- **Never write a class directly against `${` in a template literal.** Tailwind 4's scanner reads `md:items-end${…` as one invalid token and silently generates no CSS for that class. Leave a space: `` `… md:items-end ${className ?? ''}` ``
 
 ### Test patterns (`tests/**/*.test.tsx`)
 

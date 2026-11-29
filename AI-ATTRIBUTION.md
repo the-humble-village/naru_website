@@ -125,3 +125,8 @@ Task: Bumped turbo from 2.11.10 to 2.11.13 to pick up the latest patch release.
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Added Biome so `pnpm format` formats code, sorts imports and deletes unused imports, and CI checks it, because the repo had no formatter or linter and unused imports were never removed. Ran it once over the codebase, which removed 58 unused imports.
+
+## 2026-11-28: apps/web/package.json, pnpm-lock.yaml, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded react, react-dom and their types from 18 to 19 together, plus react-leaflet 4 to 5, because Dependabot split the React upgrade into two PRs that each failed on their own and react-leaflet 4 only supports React 18.

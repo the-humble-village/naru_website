@@ -78,9 +78,7 @@ export const EnrollmentCard: React.FC<EnrollmentCardProps> = ({
 
   if (!isActive && !expanded) {
     return (
-      <div
-        className={`rounded-lg border border-hv-border bg-white${className ? ` ${className}` : ''}`}
-      >
+      <div className={`rounded-lg border border-hv-border bg-white ${className ?? ''}`}>
         <button
           type="button"
           onClick={toggle}

@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import React from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -31,7 +32,7 @@ export const OverdueBadge: React.FC<OverdueBadgeProps> = ({
 
   if (days === null) {
     return (
-      <span className={`text-sm text-hv-gray whitespace-nowrap${className ? ` ${className}` : ''}`}>
+      <span className={`text-sm text-hv-gray whitespace-nowrap ${className ?? ''}`}>
         {t('overdue.no_visits')}
       </span>
     );

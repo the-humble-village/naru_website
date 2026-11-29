@@ -160,3 +160,8 @@ Task: Upgraded bcrypt from 5 to 6 and removed the `tar` override, because bcrypt
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Upgraded Tailwind CSS from 3 to 4 with the official upgrade tool, which moved the theme into an `@theme` block in index.css, switched PostCSS to `@tailwindcss/postcss`, removed autoprefixer and renamed utilities to their v4 names. Added base styles that keep v3's border color, button cursor and placeholder color so the app looks the same, and updated AGENTS.md and the design skill to point at `@theme`. Left over from the abandoned PR #104.
+
+## 2026-11-29: apps/web/src/components/Tabs.tsx, apps/web/src/components/FilterBar.tsx, apps/web/src/components/EnrollmentCard.tsx, apps/web/src/components/OverdueBadge.tsx, apps/web/src/components/StatStrip.tsx, apps/web/src/components/SubjectPicker.tsx, apps/web/src/components/TrainingPicker.tsx, apps/web/src/components/WeightDelta.tsx, apps/web/src/pages/reports/ReportTable.tsx, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Removed the stray vertical scrollbar beside the tab row by drawing its baseline as an inset shadow instead of overlapping the tabs 1px onto a border. Also put a space before every `${` that followed a class name, because Tailwind 4 generates no CSS for a class written directly against `${`, which had dropped `md:items-end` from the report filter bar.

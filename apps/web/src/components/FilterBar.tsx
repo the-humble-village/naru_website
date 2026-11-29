@@ -77,9 +77,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
   return (
     <div
-      className={`bg-white p-4 rounded-lg border border-hv-border flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end${
-        className ? ` ${className}` : ''
-      }`}
+      className={`bg-white p-4 rounded-lg border border-hv-border flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end ${className ?? ''}`}
     >
       {has('dateRange') && (
         <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">

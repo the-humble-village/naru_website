@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import type { ReportCell, ReportColumn, ReportRow, TranslationKey } from '@naru/shared';
 import React, { useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
@@ -182,8 +183,8 @@ export const ReportTable: React.FC<ReportTableProps> = ({ slug, columns, rows })
   return (
     <>
       <div
-        className={`bg-white rounded-xl border border-hv-border overflow-x-auto${
-          useCards ? ' hidden md:block' : ''
+        className={`bg-white rounded-xl border border-hv-border overflow-x-auto ${
+          useCards ? 'hidden md:block' : ''
         }`}
       >
         <table className="min-w-full divide-y divide-hv-border">

@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -21,7 +22,7 @@ export const StatStrip: React.FC<StatStripProps> = ({ stats, className }) => {
   }
 
   return (
-    <div className={`grid grid-cols-2 md:grid-cols-4 gap-4${className ? ` ${className}` : ''}`}>
+    <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 ${className ?? ''}`}>
       {stats.map((stat, index) => {
         const body = (
           <>

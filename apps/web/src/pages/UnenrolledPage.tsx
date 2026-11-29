@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { SUBJECT_FK, type SubjectType } from '@naru/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -286,7 +287,7 @@ export const UnenrolledPage: React.FC = () => {
   ];
 
   return (
-    <div className="mx-auto max-w-screen-2xl py-1">
+    <div className="mx-auto max-w-(--breakpoint-2xl) py-1">
       <DirectoryHeader
         title={t('nav.unenrolled')}
         description={t('directory.unenrolled_description')}

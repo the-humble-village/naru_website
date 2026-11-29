@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import type { MotherRead } from '@naru/shared';
 import { useQuery } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
@@ -142,7 +143,7 @@ export const MothersPage: React.FC = () => {
     .replace('{total}', String(total));
 
   return (
-    <div className="mx-auto max-w-screen-2xl py-1">
+    <div className="mx-auto max-w-(--breakpoint-2xl) py-1">
       <DirectoryHeader
         title={t('nav.mothers')}
         description={t('directory.mothers_description')}

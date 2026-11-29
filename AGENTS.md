@@ -291,8 +291,8 @@ After editing shared code, rebuild before using in other packages: `pnpm --filte
 ### Styling
 
 - Tailwind CSS only — no CSS modules or styled-components
-- Custom palette: `hv-green`, `hv-green-hover`, `hv-accent`, `hv-crisis`, `hv-gray`, `hv-border`, `hv-card`, `hv-page`
-- Defined in `tailwind.config.ts`
+- Custom palette: `hv-green`, `hv-green-hover`, `hv-accent`, `hv-crisis`, `hv-gray`, `hv-border`, `hv-border-input`, `hv-card`, `hv-page`, `hv-charcoal`, `hv-sage`, `hv-terracotta`, `hv-terracotta-hover`
+- Tailwind 4: the palette and fonts are defined in the `@theme` block of `apps/web/src/index.css`. There is no `tailwind.config.ts`
 
 ### Test patterns (`tests/**/*.test.tsx`)
 

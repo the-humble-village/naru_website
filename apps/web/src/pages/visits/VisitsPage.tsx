@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import type { LocationType, NutritionalStatus, TranslationKey, VisitListItem } from '@naru/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Search, SlidersHorizontal, UserRound, UsersRound, X } from 'lucide-react';
@@ -15,9 +16,9 @@ const PAGE_SIZE = 25;
 const TH = 'px-3 py-3 text-left text-xs font-medium uppercase tracking-wider text-hv-green';
 const TD = 'px-3 py-4 text-sm text-hv-charcoal';
 const FIELD =
-  'min-h-11 w-full min-w-0 rounded-lg border border-hv-border bg-white px-3 py-2 text-sm text-hv-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hv-green';
+  'min-h-11 w-full min-w-0 rounded-lg border border-hv-border bg-white px-3 py-2 text-sm text-hv-charcoal focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hv-green';
 const FOCUS =
-  'rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2';
+  'rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2';
 
 const LOCATION_KEY: Record<LocationType, TranslationKey> = {
   SITE: 'visit.location_site',
@@ -334,7 +335,7 @@ export const VisitsPage: React.FC = () => {
                                 <div className="min-w-0">
                                   <Link
                                     to={`/enrollments/${visit.enrollmentId}`}
-                                    className={`break-words font-semibold hover:text-hv-green hover:underline ${FOCUS}`}
+                                    className={`wrap-break-word font-semibold hover:text-hv-green hover:underline ${FOCUS}`}
                                   >
                                     {visit.subjectName ?? t('common.unnamed')}
                                   </Link>
@@ -347,14 +348,14 @@ export const VisitsPage: React.FC = () => {
                                 </div>
                               </div>
                             </td>
-                            <td className={`${TD} break-words`}>{visit.program.name}</td>
-                            <td className={`${TD} break-words`}>
+                            <td className={`${TD} wrap-break-word`}>{visit.program.name}</td>
+                            <td className={`${TD} wrap-break-word`}>
                               <span className="block text-xs text-hv-gray">
                                 {t(LOCATION_KEY[visit.locationType])}
                               </span>
                               {placeOf(visit)}
                             </td>
-                            <td className={`${TD} break-words text-hv-gray`}>
+                            <td className={`${TD} wrap-break-word text-hv-gray`}>
                               {visit.recordedByName?.trim() || t('visit.not_recorded')}
                             </td>
                             <td className={TD}>{measurementOf(visit)}</td>

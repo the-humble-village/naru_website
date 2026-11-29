@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { type FamilyCreate, FamilyCreateSchema, type FamilyRead } from '@naru/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
@@ -128,7 +129,7 @@ export const FamilyForm: React.FC<FamilyFormProps> = ({
             onChange={handleInput}
             maxLength={512}
             placeholder={t('families.placeholder_name')}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-hv-terracotta ${
+            className={`w-full px-3 py-2 border rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-terracotta ${
               errors.familyName ? 'border-red-500' : 'border-hv-border-input'
             }`}
           />
@@ -181,7 +182,7 @@ export const FamilyForm: React.FC<FamilyFormProps> = ({
             onChange={handleInput}
             maxLength={256}
             placeholder={t('families.placeholder_caretaker2')}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-hv-terracotta ${
+            className={`w-full px-3 py-2 border rounded-md focus:outline-hidden focus:ring-2 focus:ring-hv-terracotta ${
               errors.caretaker2Name ? 'border-red-500' : 'border-hv-border-input'
             }`}
           />
@@ -208,7 +209,7 @@ export const FamilyForm: React.FC<FamilyFormProps> = ({
           name="inCrisis"
           checked={values.inCrisis}
           onChange={(event) => set({ inCrisis: event.target.checked })}
-          className="h-4 w-4 rounded border-hv-border-input text-hv-terracotta focus:ring-hv-terracotta"
+          className="h-4 w-4 rounded-sm border-hv-border-input text-hv-terracotta focus:ring-hv-terracotta"
         />
         <label htmlFor="inCrisis" className="ml-2 text-sm font-medium text-hv-charcoal">
           {t('families.col_crisis')}

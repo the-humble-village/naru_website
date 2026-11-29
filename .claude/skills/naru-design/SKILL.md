@@ -5,7 +5,7 @@ description: Naru/HumbleVillage UI design system and patterns. Use when creating
 
 # Naru Design System
 
-All UI uses Tailwind CSS utility classes only. No CSS modules, styled-components, or inline styles. The custom color palette is defined in `apps/web/tailwind.config.ts`.
+All UI uses Tailwind CSS utility classes only. No CSS modules, styled-components, or inline styles. The project uses Tailwind 4: the custom color palette and fonts are defined in the `@theme` block of `apps/web/src/index.css`.
 
 ## Design Philosophy
 
@@ -38,16 +38,16 @@ This UI should be  **warm, earthy, and human** — not corporate tech. It reflec
 ## Cards
 
 ```
-bg-white p-6 rounded-lg border border-hv-border shadow-sm
+bg-white p-6 rounded-lg border border-hv-border shadow-xs
 ```
 
 Clickable cards add: `hover:border-hv-accent transition-colors`
 
 ## Buttons
 
-- **Primary**: `bg-hv-green text-white px-4 py-2 rounded hover:bg-hv-green-hover transition-colors disabled:opacity-50`
-- **Secondary**: `bg-hv-gray text-white px-4 py-2 rounded hover:bg-gray-600 transition-colors`
-- **Danger**: `bg-hv-crisis text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition-colors`
+- **Primary**: `bg-hv-green text-white px-4 py-2 rounded-sm hover:bg-hv-green-hover transition-colors disabled:opacity-50`
+- **Secondary**: `bg-hv-gray text-white px-4 py-2 rounded-sm hover:bg-gray-600 transition-colors`
+- **Danger**: `bg-hv-crisis text-white px-3 py-1 rounded-sm text-sm hover:bg-red-700 transition-colors`
 - **Link**: `text-hv-accent hover:text-hv-green transition-colors`
 - **Disabled**: always add `disabled:opacity-50 disabled:cursor-not-allowed`
 - **Loading text**: `{isLoading ? 'Saving...' : 'Save'}`
@@ -60,7 +60,7 @@ Required fields add: `<span className="text-red-500">*</span>`
 **Text inputs**:
 ```
 w-full px-3 py-2 border border-hv-border-input rounded-md
-focus:outline-none focus:ring-2 focus:ring-hv-accent
+focus:outline-hidden focus:ring-2 focus:ring-hv-accent
 ```
 
 **Error state on inputs**: replace border with `border-red-500 bg-red-50`
@@ -77,7 +77,7 @@ bg-red-50 border border-red-200 rounded-md p-4
 
 **Select/dropdown**: same classes as text inputs
 
-**Checkbox**: `rounded border-hv-border-input text-hv-accent focus:ring-hv-accent`
+**Checkbox**: `rounded-sm border-hv-border-input text-hv-accent focus:ring-hv-accent`
 
 **Multi-select (checkbox grid)**:
 ```
@@ -98,7 +98,7 @@ max-h-48 overflow-y-auto border border-hv-border-input rounded-md p-3
 
 ```
 <div className="space-y-3">
-  <div className="border border-hv-border p-3 rounded">
+  <div className="border border-hv-border p-3 rounded-sm">
     <Link className="font-medium text-hv-green hover:text-hv-green-hover">{name}</Link>
     <p className="text-sm text-hv-gray">{metadata}</p>
   </div>

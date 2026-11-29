@@ -4,10 +4,13 @@ name: Branch Policy
 # expected to accumulate on dev and reach main as a single integration PR, so
 # this rejects PRs opened against main from anywhere else, except hotfix/*
 # branches, the emergency path for an urgent production fix.
+#
+# Every PR into dev or main must also come from a branch named
+# <type>/<short-description> (see AGENTS.md, Branches).
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
     types: [opened, reopened, synchronize, edited]
 
 permissions:
@@ -20,6 +23,7 @@ concurrency:
 jobs:
   verify-source-branch:
     name: Verify PR source branch
+    if: github.base_ref == 'main'
     runs-on: ubuntu-latest
     steps:
       - name: Check head branch
@@ -42,3 +46,34 @@ jobs:
               exit 1
               ;;
           esac
+
+  verify-branch-name:
+    name: Verify branch name
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check branch name
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          # dev is the integration branch (dev → main), and dependabot/* names are
+          # chosen by Dependabot, so both are exempt.
+          case "$HEAD_REF" in
+            dev | dependabot/*)
+              echo "✅ '$HEAD_REF' is exempt from the naming rule."
+              exit 0
+              ;;
+          esac
+
+          # <type>/<short-description>: lowercase letters and digits, words
+          # separated by single hyphens or dots, e.g. fix/tabs-scrollbar, chore/node-22.1.
+          pattern='^(feat|fix|hotfix|chore|docs|refactor|test)/[a-z0-9]+([.-][a-z0-9]+)*$'
+          if [[ "$HEAD_REF" =~ $pattern ]]; then
+            echo "✅ Branch name '$HEAD_REF' follows the naming rule."
+          else
+            echo "::error title=Invalid branch name::'$HEAD_REF' must be named <type>/<short-description>, where type is feat, fix, hotfix, chore, docs, refactor or test, and the description is lowercase kebab-case (e.g. fix/tabs-scrollbar)."
+            echo ""
+            echo "Rename the branch and open a new PR:"
+            echo "  git branch -m <type>/<short-description>"
+            echo "  git push -u origin <type>/<short-description>"
+            exit 1
+          fi

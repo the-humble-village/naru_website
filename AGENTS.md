@@ -396,7 +396,7 @@ Name every new branch `<type>/<short-description>`, in lowercase kebab-case, for
 
 **Hotfixes are the one exception to dev → main.** `.github/workflows/branch-policy.yml` lets a PR into `main` come from `dev` or a `hotfix/*` branch, and nothing else. Branch a hotfix from `main`, PR it into `main`, then merge `main` back into `dev` through a branch, so `dev` doesn't fall behind.
 
-The naming rule is documented, not enforced by CI.
+**CI enforces the naming rule.** The `Verify branch name` job in `branch-policy.yml` fails any PR into `dev` or `main` whose branch doesn't match `^(feat|fix|hotfix|chore|docs|refactor|test)/[a-z0-9]+([.-][a-z0-9]+)*$`. `dev` and `dependabot/*` are exempt. To fix a bad name, rename the branch (`git branch -m`), push it and open a new PR. A PR's head branch can't be renamed in place.
 
 ## Git Commits
 

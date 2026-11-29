@@ -130,3 +130,8 @@ Task: Added Biome so `pnpm format` formats code, sorts imports and deletes unuse
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Upgraded react, react-dom and their types from 18 to 19 together, plus react-leaflet 4 to 5, because Dependabot split the React upgrade into two PRs that each failed on their own and react-leaflet 4 only supports React 18.
+
+## 2026-11-28: apps/backend/package.json, apps/web/package.json, packages/shared/package.json, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Applied Dependabot's 15 minor and patch updates from #157, which conflicted with dev, and restored the ^ ranges on the React packages that the React 19 upgrade had pinned exactly.

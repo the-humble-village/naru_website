@@ -115,3 +115,8 @@ Task: Removed any from the tests and LoginPage and made lint type-check the back
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Replaced Zod's default messages in the web forms with plain English and Spanish sentences and showed form labels instead of internal field names, because a blank required field showed "Too small: expected string to have >=1 characters".
+
+## 2026-11-28: package.json, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Bumped turbo from 2.11.10 to 2.11.13 to pick up the latest patch release.

@@ -165,3 +165,8 @@ Task: Upgraded Tailwind CSS from 3 to 4 with the official upgrade tool, which mo
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Removed the stray vertical scrollbar beside the tab row by drawing its baseline as an inset shadow instead of overlapping the tabs 1px onto a border. Also put a space before every `${` that followed a class name, because Tailwind 4 generates no CSS for a class written directly against `${`, which had dropped `md:items-end` from the report filter bar.
+
+## 2026-11-29: AGENTS.md, .github/workflows/branch-policy.yml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Added a Branches section to AGENTS.md that names branches `<type>/<description>` with feat, fix, hotfix, chore, docs, refactor and test types, and a `Verify branch name` job in branch-policy.yml that fails PRs into dev or main from any other name, so branch names stay consistent. Also let branch-policy.yml accept PRs into main from `hotfix/*` branches, so urgent production fixes have a path that skips dev.

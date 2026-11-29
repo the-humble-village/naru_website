@@ -1,5 +1,12 @@
+import {
+  CommunityRead,
+  LookupCreate,
+  LookupRead,
+  LookupReorder,
+  LookupUpdate,
+  ResourceRead,
+} from '@naru/shared';
 import { apiClient } from './client';
-import { LookupRead, LookupCreate, LookupUpdate, LookupReorder, CommunityRead, ResourceRead } from '@naru/shared';
 
 /**
  * Valid lookup table names
@@ -43,7 +50,7 @@ export const fetchLookupTable = async (table: LookupTableName): Promise<LookupEn
  */
 export const createLookupEntry = async (
   table: LookupTableName,
-  data: LookupEntryCreate
+  data: LookupEntryCreate,
 ): Promise<LookupEntry> => {
   const response = await apiClient.post<LookupEntry>(`/admin/${table}`, data);
   return response.data;
@@ -55,7 +62,7 @@ export const createLookupEntry = async (
 export const updateLookupEntry = async (
   table: LookupTableName,
   id: number,
-  data: LookupEntryUpdate
+  data: LookupEntryUpdate,
 ): Promise<LookupEntry> => {
   const response = await apiClient.put<LookupEntry>(`/admin/${table}/${id}`, data);
   return response.data;
@@ -73,7 +80,7 @@ export const deleteLookupEntry = async (table: LookupTableName, id: number): Pro
  */
 export const reorderLookupEntries = async (
   table: LookupTableName,
-  items: LookupReorder
+  items: LookupReorder,
 ): Promise<void> => {
   await apiClient.put(`/admin/${table}/reorder`, items);
 };

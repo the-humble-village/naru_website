@@ -1,21 +1,21 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronUp, ChevronDown, X } from 'lucide-react';
 import {
   type AnswerType,
-  type QuestionRead,
   type QuestionCreate,
-  type QuestionUpdate,
-  type QuestionSetRead,
+  type QuestionRead,
   type QuestionSetCreate,
+  type QuestionSetRead,
   type QuestionSetUpdate,
+  type QuestionUpdate,
   type TranslationKey,
 } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import { ChevronDown, ChevronUp, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { programsApi } from '../../api/programs';
 import { questionSetsApi } from '../../api/question-sets';
 import { questionsApi } from '../../api/questions';
-import { programsApi } from '../../api/programs';
-import { RoleGate, ConfirmDialog, PageHeader } from '../../components';
+import { ConfirmDialog, PageHeader, RoleGate } from '../../components';
 import { useTranslation } from '../../hooks';
 
 const ANSWER_TYPES: AnswerType[] = ['TEXT', 'NUMBER', 'BOOL', 'CHOICE'];
@@ -148,14 +148,14 @@ export const AdminQuestionSetsPage: React.FC = () => {
   };
 
   const questionTitle = (id: number): string =>
-    questions.find((q) => q.id === id)?.title
-    ?? editingSet?.items.find((item) => item.questionId === id)?.questionTitle
-    ?? `#${id}`;
+    questions.find((q) => q.id === id)?.title ??
+    editingSet?.items.find((item) => item.questionId === id)?.questionTitle ??
+    `#${id}`;
 
   const questionAnswerType = (id: number): AnswerType | null =>
-    questions.find((q) => q.id === id)?.answerType
-    ?? editingSet?.items.find((item) => item.questionId === id)?.answerType
-    ?? null;
+    questions.find((q) => q.id === id)?.answerType ??
+    editingSet?.items.find((item) => item.questionId === id)?.answerType ??
+    null;
 
   /* ---------------- question set form ---------------- */
 
@@ -316,7 +316,11 @@ export const AdminQuestionSetsPage: React.FC = () => {
       if (editingQuestion) {
         await updateQuestionMutation.mutateAsync({
           id: editingQuestion.id,
-          payload: { title, answerType: questionForm.answerType, choices: isChoice ? choices : null },
+          payload: {
+            title,
+            answerType: questionForm.answerType,
+            choices: isChoice ? choices : null,
+          },
         });
       } else {
         await createQuestionMutation.mutateAsync({
@@ -511,9 +515,7 @@ export const AdminQuestionSetsPage: React.FC = () => {
                   </select>
                 </div>
 
-                {editingSet && (
-                  <p className={hintClass}>{t('admin.qs_retired_members_hint')}</p>
-                )}
+                {editingSet && <p className={hintClass}>{t('admin.qs_retired_members_hint')}</p>}
               </div>
 
               {setError && (
@@ -605,7 +607,9 @@ export const AdminQuestionSetsPage: React.FC = () => {
                 <div key={set.id} className="bg-white p-4 rounded-xl border border-hv-border">
                   <p className="font-medium text-hv-charcoal">{set.name}</p>
                   <p className="text-sm text-hv-sage mt-1">
-                    {set.programId === null ? t('admin.qs_all_programs') : programName(set.programId)}
+                    {set.programId === null
+                      ? t('admin.qs_all_programs')
+                      : programName(set.programId)}
                     {' · '}
                     {set.items.length} {t('admin.questions')}
                   </p>
@@ -808,7 +812,10 @@ export const AdminQuestionSetsPage: React.FC = () => {
 
               <div className="md:hidden space-y-3">
                 {questions.map((question) => (
-                  <div key={question.id} className="bg-white p-4 rounded-xl border border-hv-border">
+                  <div
+                    key={question.id}
+                    className="bg-white p-4 rounded-xl border border-hv-border"
+                  >
                     <p className="text-hv-charcoal">{question.title}</p>
                     <p className="text-sm text-hv-sage mt-1">
                       {t(ANSWER_TYPE_LABEL[question.answerType])}

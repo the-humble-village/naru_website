@@ -1,5 +1,5 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect, afterEach } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { validateAuthConfig } from '@/config-validation';
 
 // appConfig reads process.env at access time, so these mutate the environment and

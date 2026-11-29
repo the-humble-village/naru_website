@@ -1,12 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import type { Prisma } from '@prisma/client';
-import { HTTPException } from 'hono/http-exception';
+
 import {
   type EventCreate,
   type EventUpdate,
   type EventWithCount,
   type UserRead,
 } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 import { toDateOnly } from '../utils/date.js';
 
@@ -102,7 +103,7 @@ export async function createEvent(data: EventCreate, user: UserRead): Promise<Ev
 export async function updateEvent(
   eventId: number,
   data: EventUpdate,
-  user: UserRead
+  user: UserRead,
 ): Promise<EventWithCount> {
   const existing = await prisma.event.findUnique({
     where: { id: eventId },

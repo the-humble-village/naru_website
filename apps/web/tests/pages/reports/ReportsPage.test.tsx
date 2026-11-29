@@ -1,13 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import { REPORT_SLUGS, type ReportIndexResponse } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { REPORT_SLUGS, type ReportIndexResponse } from '@naru/shared';
-import { ReportsPage } from '@/pages/reports/ReportsPage';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { reportsApi } from '@/api/reports';
+import { ReportsPage } from '@/pages/reports/ReportsPage';
 
 vi.mock('@/api/reports', () => ({
   reportsApi: { listReports: vi.fn() },
@@ -25,7 +25,7 @@ vi.mock('@/store/auth', () => ({
 const mockReportsApi = vi.mocked(reportsApi);
 const index: ReportIndexResponse = {
   items: [
-    ...REPORT_SLUGS.map(slug => ({
+    ...REPORT_SLUGS.map((slug) => ({
       slug,
       title: slug,
       description: 'Detailed server description.',
@@ -52,7 +52,7 @@ const renderPage = () => {
       <MemoryRouter>
         <ReportsPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -74,10 +74,13 @@ describe('ReportsPage', () => {
       ['Visits & support', ['attendance', 'visits-by-site', 'home-visits', 'resources']],
     ] as const) {
       const links = within(screen.getByRole('region', { name: category })).getAllByRole('link');
-      expect(links.map(link => link.getAttribute('href'))).toEqual(slugs.map(slug => `/reports/${slug}`));
+      expect(links.map((link) => link.getAttribute('href'))).toEqual(
+        slugs.map((slug) => `/reports/${slug}`),
+      );
     }
-    expect(screen.getByRole('link', { name: 'Entry vs exit weight' }))
-      .toHaveAccessibleDescription('Compare admission and exit weight.');
+    expect(screen.getByRole('link', { name: 'Entry vs exit weight' })).toHaveAccessibleDescription(
+      'Compare admission and exit weight.',
+    );
   });
 
   it('keeps unavailable reports visible without a clickable link', async () => {
@@ -86,7 +89,7 @@ describe('ReportsPage', () => {
     expect(title.closest('a')).toBeNull();
     expect(screen.getByText('Coming later')).toBeInTheDocument();
     expect(title.closest('[aria-disabled="true"]')).toHaveAccessibleDescription(
-      'Not available in V1 - it needs event attendance, which is not yet recorded.'
+      'Not available in V1 - it needs event attendance, which is not yet recorded.',
     );
   });
 
@@ -97,7 +100,9 @@ describe('ReportsPage', () => {
     await user.type(search, '  WEIGHT entry  ');
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Entry vs exit weight' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Enrollment & community' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Enrollment & community' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('1 reports found');
   });
 
@@ -120,7 +125,9 @@ describe('ReportsPage', () => {
     const search = await screen.findByRole('searchbox', { name: 'Find a report' });
     await user.type(search, 'no-such-report');
     expect(screen.queryAllByRole('link')).toHaveLength(0);
-    expect(screen.getByText('No reports match your search. Try another name or category.')).toBeInTheDocument();
+    expect(
+      screen.getByText('No reports match your search. Try another name or category.'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('0 reports found');
     await user.click(screen.getByRole('button', { name: 'Clear report search' }));
     expect(screen.getAllByRole('link')).toHaveLength(12);
@@ -134,7 +141,9 @@ describe('ReportsPage', () => {
     await user.type(await screen.findByRole('searchbox', { name: 'Find a report' }), 'mobile');
     expect(screen.queryAllByRole('link')).toHaveLength(0);
     expect(screen.getByRole('heading', { name: 'Mobile clinics' })).toBeInTheDocument();
-    expect(screen.queryByText('No reports match your search. Try another name or category.')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('No reports match your search. Try another name or category.'),
+    ).not.toBeInTheDocument();
   });
 
   it('translates the catalogue and supports searching without Spanish accents', async () => {
@@ -144,8 +153,9 @@ describe('ReportsPage', () => {
     const search = await screen.findByRole('searchbox', { name: 'Buscar un informe' });
     expect(screen.getByRole('heading', { level: 1, name: 'Informes' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Nutrición y resultados' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Peso al ingreso y al egreso' }))
-      .toHaveAccessibleDescription('Compara el peso al ingreso y al egreso.');
+    expect(
+      screen.getByRole('link', { name: 'Peso al ingreso y al egreso' }),
+    ).toHaveAccessibleDescription('Compara el peso al ingreso y al egreso.');
     await user.type(search, 'nutricion');
     expect(screen.getAllByRole('link')).toHaveLength(4);
     await user.clear(search);
@@ -156,14 +166,16 @@ describe('ReportsPage', () => {
 
   it('only shows reports returned by the API and preserves unfamiliar reports', async () => {
     mockReportsApi.listReports.mockResolvedValue({
-      items: [{
-        slug: 'new-report',
-        title: 'A new report',
-        description: 'An additional report from the server.',
-        available: true,
-        note: null,
-        chart: null,
-      }],
+      items: [
+        {
+          slug: 'new-report',
+          title: 'A new report',
+          description: 'An additional report from the server.',
+          available: true,
+          note: null,
+          chart: null,
+        },
+      ],
       total: 1,
     });
     renderPage();

@@ -1,15 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import type { ProgramKind, VisitRead } from '@naru/shared';
-import VisitForm, { VisitFormProps } from '@/components/VisitForm';
-import { visitsApi } from '@/api/visits';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
 import { photosApi } from '@/api/photos';
 import { questionSetsApi } from '@/api/question-sets';
+import { visitsApi } from '@/api/visits';
+import VisitForm, { VisitFormProps } from '@/components/VisitForm';
 
 vi.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key, lang: 'en' }),
@@ -86,7 +86,7 @@ const renderForm = (props: Partial<VisitFormProps> = {}) => {
       <MemoryRouter>
         <VisitForm {...merged} />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -114,9 +114,7 @@ describe('VisitForm', () => {
     vi.mocked(visitsApi.createVisit).mockResolvedValue(SAVED_VISIT);
     vi.mocked(visitsApi.updateVisit).mockResolvedValue(SAVED_VISIT);
     vi.mocked(adminApi.fetchSites).mockResolvedValue([lookup(2, 'Quetzaltenango')]);
-    vi.mocked(adminApi.fetchCommunities).mockResolvedValue([
-      { ...lookup(5, 'Xela'), siteId: 2 },
-    ]);
+    vi.mocked(adminApi.fetchCommunities).mockResolvedValue([{ ...lookup(5, 'Xela'), siteId: 2 }]);
     vi.mocked(adminApi.fetchResources).mockResolvedValue([
       { ...lookup(7, 'Incaparina'), defaultUnit: 'bag' },
     ]);
@@ -142,11 +140,11 @@ describe('VisitForm', () => {
 
       expect(await screen.findByLabelText('visit.weight_kg')).toHaveAttribute(
         'placeholder',
-        'visit.placeholder_pregnancy_weight'
+        'visit.placeholder_pregnancy_weight',
       );
       expect(screen.getByLabelText('visit.gestation_months')).toHaveAttribute(
         'placeholder',
-        'visit.placeholder_gestation'
+        'visit.placeholder_gestation',
       );
     });
 
@@ -168,7 +166,7 @@ describe('VisitForm', () => {
         expect(screen.queryByLabelText('visit.weight_kg')).not.toBeInTheDocument();
         expect(screen.queryByLabelText('visit.height_mm')).not.toBeInTheDocument();
         expect(screen.queryByLabelText('visit.gestation_months')).not.toBeInTheDocument();
-      }
+      },
     );
 
     it('uses numeric inputs so a phone shows a number keypad', async () => {
@@ -176,7 +174,7 @@ describe('VisitForm', () => {
 
       expect(await screen.findByLabelText('visit.weight_kg')).toHaveAttribute(
         'inputMode',
-        'decimal'
+        'decimal',
       );
       expect(screen.getByLabelText('visit.height_mm')).toHaveAttribute('inputMode', 'numeric');
     });
@@ -204,7 +202,7 @@ describe('VisitForm', () => {
       renderForm();
 
       await waitFor(() =>
-        expect(screen.getByLabelText(/visit\.location_type/)).toHaveValue('HOME')
+        expect(screen.getByLabelText(/visit\.location_type/)).toHaveValue('HOME'),
       );
       expect(screen.getByLabelText('visit.site')).toHaveValue('2');
       expect(screen.getByLabelText('visit.community')).toHaveValue('5');

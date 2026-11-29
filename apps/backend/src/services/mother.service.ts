@@ -1,12 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { type MotherCreate, type MotherRead, type MotherUpdate, type UserRead } from '@naru/shared';
 import type { Prisma } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
-import {
-  type MotherCreate,
-  type MotherUpdate,
-  type MotherRead,
-  type UserRead,
-} from '@naru/shared';
 import prisma from '../db.js';
 
 const MOTHER_SELECT = {
@@ -152,7 +148,7 @@ export async function getMotherById(motherId: number, user: UserRead): Promise<M
 export async function updateMother(
   motherId: number,
   data: MotherUpdate,
-  user: UserRead
+  user: UserRead,
 ): Promise<MotherRead> {
   const existing = await prisma.mother.findUnique({
     where: { id: motherId },

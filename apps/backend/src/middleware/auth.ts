@@ -1,8 +1,8 @@
+import { type TokenPayload, TokenPayloadSchema, type UserRead } from '@naru/shared';
 import { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import jwt from 'jsonwebtoken';
 import { ZodError } from 'zod';
-import { TokenPayloadSchema, type TokenPayload, type UserRead } from '@naru/shared';
 import { appConfig } from '../config.js';
 import { prisma } from '../db.js';
 

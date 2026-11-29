@@ -1,11 +1,11 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { Program, Question } from '@prisma/client';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
-import questionsRoutes from '@/routes/questions';
 import questionSetsRoutes from '@/routes/question-sets';
-import { testDb, createTestUser, createTestProgram } from '../setup';
+import questionsRoutes from '@/routes/questions';
 import { mountRoutes, tokenFor } from '../http';
+import { createTestProgram, createTestUser, testDb } from '../setup';
 
 const questions = mountRoutes('/questions', questionsRoutes);
 const sets = mountRoutes('/question-sets', questionSetsRoutes);
@@ -15,7 +15,11 @@ describe('Questions Routes', () => {
   let adminToken: string;
 
   beforeEach(async () => {
-    const caseworker = await createTestUser({ login: 'cw', email: 'cw@example.com', role: 'CASEWORKER' });
+    const caseworker = await createTestUser({
+      login: 'cw',
+      email: 'cw@example.com',
+      role: 'CASEWORKER',
+    });
     const admin = await createTestUser({ login: 'ad', email: 'ad@example.com', role: 'ADMIN' });
 
     caseworkerToken = tokenFor(caseworker);
@@ -45,7 +49,12 @@ describe('Questions Routes', () => {
       expect(res.status).toBe(201);
 
       const body = await res.json();
-      expect(body).toMatchObject({ title: chickens.title, answerType: 'BOOL', choices: null, sortOrder: 0 });
+      expect(body).toMatchObject({
+        title: chickens.title,
+        answerType: 'BOOL',
+        choices: null,
+        sortOrder: 0,
+      });
       expect(body).not.toHaveProperty('deletedAt');
     });
 
@@ -53,7 +62,7 @@ describe('Questions Routes', () => {
       const res = await questions.post(
         '/questions',
         { title: 'Water source?', answerType: 'CHOICE', choices: ['Well', 'River', 'Tap'] },
-        adminToken
+        adminToken,
       );
 
       expect(res.status).toBe(201);
@@ -64,7 +73,7 @@ describe('Questions Routes', () => {
       const res = await questions.post(
         '/questions',
         { title: 'Water source?', answerType: 'CHOICE' },
-        adminToken
+        adminToken,
       );
 
       expect(res.status).toBe(400);
@@ -74,7 +83,7 @@ describe('Questions Routes', () => {
       const res = await questions.post(
         '/questions',
         { title: 'Meals per day?', answerType: 'NUMBER', choices: ['1', '2'] },
-        adminToken
+        adminToken,
       );
 
       expect(res.status).toBe(400);
@@ -86,7 +95,7 @@ describe('Questions Routes', () => {
       const created = await questions.post(
         '/questions',
         { title: 'Water source?', answerType: 'CHOICE', choices: ['Well', 'Tap'] },
-        adminToken
+        adminToken,
       );
       const id = (await created.json()).id;
 
@@ -101,14 +110,14 @@ describe('Questions Routes', () => {
       const created = await questions.post(
         '/questions',
         { title: 'Water source?', answerType: 'CHOICE', choices: ['Well', 'Tap'] },
-        adminToken
+        adminToken,
       );
       const id = (await created.json()).id;
 
       const res = await questions.put(
         `/questions/${id}`,
         { answerType: 'TEXT', choices: null },
-        adminToken
+        adminToken,
       );
 
       expect(res.status).toBe(200);
@@ -121,7 +130,7 @@ describe('Questions Routes', () => {
       const created = await questions.post(
         '/questions',
         { title: 'Water source?', answerType: 'CHOICE', choices: ['Well'] },
-        adminToken
+        adminToken,
       );
       const id = (await created.json()).id;
 
@@ -139,10 +148,18 @@ describe('Questions Routes', () => {
     it('orders by sortOrder', async () => {
       await questions.post('/questions', { ...chickens, title: 'third', sortOrder: 3 }, adminToken);
       await questions.post('/questions', { ...chickens, title: 'first', sortOrder: 1 }, adminToken);
-      await questions.post('/questions', { ...chickens, title: 'second', sortOrder: 2 }, adminToken);
+      await questions.post(
+        '/questions',
+        { ...chickens, title: 'second', sortOrder: 2 },
+        adminToken,
+      );
 
       const res = await questions.get('/questions', caseworkerToken);
-      expect((await res.json()).map((q: { title: unknown }) => q.title)).toEqual(['first', 'second', 'third']);
+      expect((await res.json()).map((q: { title: unknown }) => q.title)).toEqual([
+        'first',
+        'second',
+        'third',
+      ]);
     });
   });
 
@@ -154,9 +171,11 @@ describe('Questions Routes', () => {
       expect((await questions.delete(`/questions/${id}`, adminToken)).status).toBe(200);
       expect(await (await questions.get('/questions', adminToken)).json()).toEqual([]);
 
-      const row = await testDb.question.findFirst(withDeleted({
-        where: { id },
-      }));
+      const row = await testDb.question.findFirst(
+        withDeleted({
+          where: { id },
+        }),
+      );
       expect(row?.deletedAt).not.toBeNull();
     });
 
@@ -168,9 +187,11 @@ describe('Questions Routes', () => {
 
       // The answer a worker recorded is still a fact after the question retires.
       expect(await testDb.question.count({ where: { id } })).toBe(0);
-      const row = await testDb.question.findFirst(withDeleted({
-        where: { id },
-      }));
+      const row = await testDb.question.findFirst(
+        withDeleted({
+          where: { id },
+        }),
+      );
       expect(row).not.toBeNull();
     });
   });
@@ -185,14 +206,26 @@ describe('Question Sets Routes', () => {
   let meals: Question;
 
   beforeEach(async () => {
-    const caseworker = await createTestUser({ login: 'cw', email: 'cw@example.com', role: 'CASEWORKER' });
+    const caseworker = await createTestUser({
+      login: 'cw',
+      email: 'cw@example.com',
+      role: 'CASEWORKER',
+    });
     const admin = await createTestUser({ login: 'ad', email: 'ad@example.com', role: 'ADMIN' });
 
     caseworkerToken = tokenFor(caseworker);
     adminToken = tokenFor(admin);
 
-    nutrition = await createTestProgram({ name: 'Nutrition', kind: 'NUTRITION', subjectType: 'CHILD' });
-    pregnancy = await createTestProgram({ name: 'Pregnancy', kind: 'PREGNANCY', subjectType: 'MOTHER' });
+    nutrition = await createTestProgram({
+      name: 'Nutrition',
+      kind: 'NUTRITION',
+      subjectType: 'CHILD',
+    });
+    pregnancy = await createTestProgram({
+      name: 'Pregnancy',
+      kind: 'PREGNANCY',
+      subjectType: 'MOTHER',
+    });
 
     chickens = await testDb.question.create({
       data: { title: 'Chickens?', answerType: 'BOOL' },
@@ -207,7 +240,7 @@ describe('Question Sets Routes', () => {
       const res = await sets.post(
         '/question-sets',
         { name: 'Household', programId: nutrition.id, questionIds: [meals.id, chickens.id] },
-        adminToken
+        adminToken,
       );
 
       expect(res.status).toBe(201);
@@ -215,9 +248,15 @@ describe('Question Sets Routes', () => {
 
       expect(body.name).toBe('Household');
       expect(body.programId).toBe(nutrition.id);
-      expect(body.items.map((i: { questionId: unknown }) => i.questionId)).toEqual([meals.id, chickens.id]);
+      expect(body.items.map((i: { questionId: unknown }) => i.questionId)).toEqual([
+        meals.id,
+        chickens.id,
+      ]);
       expect(body.items.map((i: { sortOrder: unknown }) => i.sortOrder)).toEqual([0, 1]);
-      expect(body.items[0]).toMatchObject({ questionTitle: 'Meals per day?', answerType: 'NUMBER' });
+      expect(body.items[0]).toMatchObject({
+        questionTitle: 'Meals per day?',
+        answerType: 'NUMBER',
+      });
     });
 
     it('creates a shared set with no program', async () => {
@@ -237,7 +276,11 @@ describe('Question Sets Routes', () => {
     });
 
     it('404s on an unknown question', async () => {
-      const res = await sets.post('/question-sets', { name: 'X', questionIds: [999999] }, adminToken);
+      const res = await sets.post(
+        '/question-sets',
+        { name: 'X', questionIds: [999999] },
+        adminToken,
+      );
       expect(res.status).toBe(404);
     });
 
@@ -245,7 +288,7 @@ describe('Question Sets Routes', () => {
       const res = await sets.post(
         '/question-sets',
         { name: 'X', questionIds: [chickens.id, chickens.id] },
-        adminToken
+        adminToken,
       );
 
       expect(res.status).toBe(400);
@@ -255,14 +298,22 @@ describe('Question Sets Routes', () => {
 
   describe('GET /question-sets', () => {
     beforeEach(async () => {
-      await sets.post('/question-sets', { name: 'Nutrition only', programId: nutrition.id }, adminToken);
-      await sets.post('/question-sets', { name: 'Pregnancy only', programId: pregnancy.id }, adminToken);
+      await sets.post(
+        '/question-sets',
+        { name: 'Nutrition only', programId: nutrition.id },
+        adminToken,
+      );
+      await sets.post(
+        '/question-sets',
+        { name: 'Pregnancy only', programId: pregnancy.id },
+        adminToken,
+      );
       await sets.post('/question-sets', { name: 'Shared' }, adminToken);
     });
 
     it('lists everything by default', async () => {
       const res = await sets.get('/question-sets', caseworkerToken);
-      expect((await res.json())).toHaveLength(3);
+      expect(await res.json()).toHaveLength(3);
     });
 
     it('matches programId exactly without includeShared', async () => {
@@ -273,10 +324,13 @@ describe('Question Sets Routes', () => {
     it('ORs in the shared sets with includeShared', async () => {
       const res = await sets.get(
         `/question-sets?programId=${nutrition.id}&includeShared=true`,
-        caseworkerToken
+        caseworkerToken,
       );
 
-      expect((await res.json()).map((s: { name: unknown }) => s.name)).toEqual(['Nutrition only', 'Shared']);
+      expect((await res.json()).map((s: { name: unknown }) => s.name)).toEqual([
+        'Nutrition only',
+        'Shared',
+      ]);
     });
   });
 
@@ -287,7 +341,7 @@ describe('Question Sets Routes', () => {
       const created = await sets.post(
         '/question-sets',
         { name: 'Household', programId: nutrition.id, questionIds: [chickens.id, meals.id] },
-        adminToken
+        adminToken,
       );
       setId = (await created.json()).id;
     });
@@ -301,7 +355,11 @@ describe('Question Sets Routes', () => {
     });
 
     it('replaces membership wholesale when questionIds is present', async () => {
-      const res = await sets.put(`/question-sets/${setId}`, { questionIds: [meals.id] }, adminToken);
+      const res = await sets.put(
+        `/question-sets/${setId}`,
+        { questionIds: [meals.id] },
+        adminToken,
+      );
       const body = await res.json();
 
       expect(body.items.map((i: { questionId: unknown }) => i.questionId)).toEqual([meals.id]);
@@ -312,10 +370,13 @@ describe('Question Sets Routes', () => {
       const res = await sets.put(
         `/question-sets/${setId}`,
         { questionIds: [meals.id, chickens.id] },
-        adminToken
+        adminToken,
       );
 
-      expect((await res.json()).items.map((i: { questionId: unknown }) => i.questionId)).toEqual([meals.id, chickens.id]);
+      expect((await res.json()).items.map((i: { questionId: unknown }) => i.questionId)).toEqual([
+        meals.id,
+        chickens.id,
+      ]);
     });
 
     it('empties the set with an empty array', async () => {
@@ -334,7 +395,7 @@ describe('Question Sets Routes', () => {
       const created = await sets.post(
         '/question-sets',
         { name: 'Household', questionIds: [chickens.id, meals.id] },
-        adminToken
+        adminToken,
       );
       const setId = (await created.json()).id;
 
@@ -345,14 +406,16 @@ describe('Question Sets Routes', () => {
       expect(await testDb.questionSetItem.count({ where: { setId } })).toBe(2);
 
       const res = await sets.get(`/question-sets/${setId}`, caseworkerToken);
-      expect((await res.json()).items.map((i: { questionId: unknown }) => i.questionId)).toEqual([meals.id]);
+      expect((await res.json()).items.map((i: { questionId: unknown }) => i.questionId)).toEqual([
+        meals.id,
+      ]);
     });
 
     it('keeps a retired question in the set when membership is rewritten', async () => {
       const created = await sets.post(
         '/question-sets',
         { name: 'Household', questionIds: [chickens.id, meals.id] },
-        adminToken
+        adminToken,
       );
       const setId = (await created.json()).id;
 
@@ -360,14 +423,20 @@ describe('Question Sets Routes', () => {
 
       // The admin screen only ever sees the un-retired members, so saving a
       // reorder sends them back without the retired one. That must not evict it.
-      const res = await sets.put(`/question-sets/${setId}`, { questionIds: [meals.id] }, adminToken);
+      const res = await sets.put(
+        `/question-sets/${setId}`,
+        { questionIds: [meals.id] },
+        adminToken,
+      );
 
       expect(res.status).toBe(200);
-      expect((await res.json()).items.map((i: { questionId: unknown }) => i.questionId)).toEqual([meals.id]);
+      expect((await res.json()).items.map((i: { questionId: unknown }) => i.questionId)).toEqual([
+        meals.id,
+      ]);
 
       const rows = await testDb.questionSetItem.findMany({ where: { setId } });
       expect(rows.map((r: { questionId: unknown }) => r.questionId).sort()).toEqual(
-        [chickens.id, meals.id].sort()
+        [chickens.id, meals.id].sort(),
       );
     });
   });

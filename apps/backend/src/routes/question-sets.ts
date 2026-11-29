@@ -1,12 +1,12 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
   QuestionSetCreateSchema,
   QuestionSetUpdateSchema,
-  type UserRead,
   type TokenPayload,
+  type UserRead,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireAdmin } from '../middleware/role.js';
 import * as questionSetService from '../services/question-set.service.js';
@@ -38,7 +38,7 @@ app.get('/', auth, zValidator('query', ListQuerySchema), async (c) => {
     await questionSetService.listQuestionSets({
       programId: toInt(query.programId),
       includeShared: query.includeShared === 'true',
-    })
+    }),
   );
 });
 
@@ -58,9 +58,9 @@ app.put(
   zValidator('json', QuestionSetUpdateSchema),
   async (c) => {
     return c.json(
-      await questionSetService.updateQuestionSet(c.req.valid('param').id, c.req.valid('json'))
+      await questionSetService.updateQuestionSet(c.req.valid('param').id, c.req.valid('json')),
     );
-  }
+  },
 );
 
 app.delete('/:id', auth, requireAdmin, zValidator('param', IdParamSchema), async (c) => {

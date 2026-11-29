@@ -1,13 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   ageInDays,
-  weightForAge,
   armCircumferenceForAge,
   classifyZScore,
-  heightForAge,
-  weightForHeight,
   computeNutritionZScores,
+  heightForAge,
+  weightForAge,
+  weightForHeight,
 } from '@/health/zscore';
 
 describe('Z-Score Calculator', () => {
@@ -249,7 +249,7 @@ describe('Z-Score Calculator', () => {
       const scores = computeNutritionZScores(
         { weightKg: 6.0, heightMm: 700, armCircumferenceMm: 110 },
         oneYear,
-        'MALE'
+        'MALE',
       );
 
       expect(scores.weightForAgeZ).toBeCloseTo(-4.28, 2);
@@ -280,7 +280,7 @@ describe('Z-Score Calculator', () => {
       const withMuac = computeNutritionZScores(
         { weightKg: 6.0, armCircumferenceMm: 150 },
         oneYear,
-        'MALE'
+        'MALE',
       );
       const withoutMuac = computeNutritionZScores({ weightKg: 6.0 }, oneYear, 'MALE');
 

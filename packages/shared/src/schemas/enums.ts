@@ -30,19 +30,15 @@ export const NutritionalStatusEnum = z.enum(['SEVERE', 'MODERATE', 'MILD', 'NORM
 
 export const AnswerTypeEnum = z.enum(['TEXT', 'NUMBER', 'BOOL', 'CHOICE']);
 
-export const PhotoOwnerTypeEnum = z.enum([
-  'VISIT',
-  'CHILD',
-  'MOTHER',
-  'PERSON',
-  'FAMILY',
-  'EVENT',
-]);
+export const PhotoOwnerTypeEnum = z.enum(['VISIT', 'CHILD', 'MOTHER', 'PERSON', 'FAMILY', 'EVENT']);
 
 // Which subject FK a program's enrollments populate. Mirrors the CHECK
 // constraint in the migration — the service layer validates against this before
 // Postgres has a chance to reject the row.
-export const SUBJECT_FK: Record<z.infer<typeof SubjectTypeEnum>, 'motherId' | 'childId' | 'personId' | 'familyId'> = {
+export const SUBJECT_FK: Record<
+  z.infer<typeof SubjectTypeEnum>,
+  'motherId' | 'childId' | 'personId' | 'familyId'
+> = {
   MOTHER: 'motherId',
   CHILD: 'childId',
   PERSON: 'personId',
@@ -50,7 +46,10 @@ export const SUBJECT_FK: Record<z.infer<typeof SubjectTypeEnum>, 'motherId' | 'c
 };
 
 // Which detail table a program kind permits. MIDWIFE and FAMILY_PAF carry none.
-export const KIND_ENROLLMENT_DETAIL: Record<z.infer<typeof ProgramKindEnum>, 'pregnancy' | 'nutrition' | 'student' | null> = {
+export const KIND_ENROLLMENT_DETAIL: Record<
+  z.infer<typeof ProgramKindEnum>,
+  'pregnancy' | 'nutrition' | 'student' | null
+> = {
   PREGNANCY: 'pregnancy',
   NUTRITION: 'nutrition',
   STUDENT: 'student',
@@ -58,7 +57,10 @@ export const KIND_ENROLLMENT_DETAIL: Record<z.infer<typeof ProgramKindEnum>, 'pr
   FAMILY_PAF: null,
 };
 
-export const KIND_VISIT_DETAIL: Record<z.infer<typeof ProgramKindEnum>, 'pregnancy' | 'nutrition' | null> = {
+export const KIND_VISIT_DETAIL: Record<
+  z.infer<typeof ProgramKindEnum>,
+  'pregnancy' | 'nutrition' | null
+> = {
   PREGNANCY: 'pregnancy',
   NUTRITION: 'nutrition',
   STUDENT: null,

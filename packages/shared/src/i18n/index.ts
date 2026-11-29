@@ -37,8 +37,7 @@ export function t(key: TranslationKey, lang: Language = 'en'): string {
   return key;
 }
 
+// Export types for external use
+export type { Language, TranslationKey };
 // Export translation dictionaries for direct use if needed
 export { en, es };
-
-// Export types for external use
-export type { TranslationKey, Language };

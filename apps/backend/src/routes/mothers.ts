@@ -1,12 +1,12 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
   MotherCreateSchema,
   MotherUpdateSchema,
-  type UserRead,
   type TokenPayload,
+  type UserRead,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireSupervisor } from '../middleware/role.js';
 import * as motherService from '../services/mother.service.js';
@@ -101,7 +101,7 @@ app.put(
 
     const mother = await motherService.updateMother(id, data, user);
     return c.json(mother);
-  }
+  },
 );
 
 /**

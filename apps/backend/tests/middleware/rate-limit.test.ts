@@ -1,6 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect, beforeEach } from 'vitest';
+
 import bcrypt from 'bcrypt';
+import { beforeEach, describe, expect, it } from 'vitest';
 import app from '@/app';
 import { testDb } from '../setup';
 
@@ -13,7 +14,7 @@ const login = (body: unknown, headers: Record<string, string> = {}) =>
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify(body),
-    })
+    }),
   );
 
 const FROM_IP = (ip: string) => ({ 'X-Real-IP': ip });
@@ -51,7 +52,7 @@ describe('login rate limiting', () => {
 
     const blocked = await login(
       { login: 'ratelimited', password: 'wrong' },
-      FROM_IP('203.0.113.2')
+      FROM_IP('203.0.113.2'),
     );
 
     expect(blocked.status).toBe(429);
@@ -69,7 +70,7 @@ describe('login rate limiting', () => {
     // The correct password must not get through — the identity is locked out.
     const blocked = await login(
       { login: 'ratelimited', password: 'correct-horse-battery' },
-      FROM_IP('203.0.113.3')
+      FROM_IP('203.0.113.3'),
     );
     expect(blocked.status).toBe(429);
   });
@@ -78,7 +79,7 @@ describe('login rate limiting', () => {
     for (let i = 0; i < 8; i++) {
       const response = await login(
         { login: 'ratelimited', password: 'correct-horse-battery' },
-        FROM_IP('203.0.113.4')
+        FROM_IP('203.0.113.4'),
       );
       expect(response.status).toBe(200);
     }
@@ -91,7 +92,7 @@ describe('login rate limiting', () => {
 
     const otherHost = await login(
       { login: 'ratelimited', password: 'wrong' },
-      FROM_IP('203.0.113.6')
+      FROM_IP('203.0.113.6'),
     );
     expect(otherHost.status).toBe(401);
   });
@@ -103,7 +104,7 @@ describe('login rate limiting', () => {
 
     const otherAccount = await login(
       { login: 'someone-else', password: 'wrong' },
-      FROM_IP('203.0.113.7')
+      FROM_IP('203.0.113.7'),
     );
     expect(otherAccount.status).toBe(401);
   });
@@ -113,7 +114,7 @@ describe('login rate limiting', () => {
     for (let i = 0; i < 30; i++) {
       const response = await login(
         { login: `account-${i}`, password: 'wrong' },
-        FROM_IP('203.0.113.8')
+        FROM_IP('203.0.113.8'),
       );
       expect(response.status).toBe(401);
     }
@@ -133,7 +134,7 @@ describe('login rate limiting', () => {
 
     const spoofed = await login(
       { login: 'ratelimited', password: 'wrong' },
-      { 'X-Real-IP': '203.0.113.9', 'X-Forwarded-For': '1.2.3.4' }
+      { 'X-Real-IP': '203.0.113.9', 'X-Forwarded-For': '1.2.3.4' },
     );
     expect(spoofed.status).toBe(429);
   });
@@ -148,7 +149,7 @@ describe('login rate limiting', () => {
     // Same real client, different forged prefix — must land in the same bucket.
     const spoofed = await login(
       { login: 'ratelimited', password: 'wrong' },
-      { 'X-Forwarded-For': '9.9.9.9, 203.0.113.10' }
+      { 'X-Forwarded-For': '9.9.9.9, 203.0.113.10' },
     );
     expect(spoofed.status).toBe(429);
   });

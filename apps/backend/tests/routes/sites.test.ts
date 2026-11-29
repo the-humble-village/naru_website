@@ -1,8 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import sitesRoutes from '@/routes/sites';
-import { testDb, createTestUser } from '../setup';
 import { mountRoutes, tokenFor } from '../http';
+import { createTestUser, testDb } from '../setup';
 
 const client = mountRoutes('/sites', sitesRoutes);
 
@@ -16,7 +16,11 @@ describe('Site Routes', () => {
   let adminToken: string;
 
   beforeEach(async () => {
-    const admin = await createTestUser({ login: 'admin', email: 'admin@example.com', role: 'ADMIN' });
+    const admin = await createTestUser({
+      login: 'admin',
+      email: 'admin@example.com',
+      role: 'ADMIN',
+    });
     adminToken = tokenFor(admin);
   });
 

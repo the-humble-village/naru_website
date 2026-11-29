@@ -1,5 +1,5 @@
+import { ProgramCreate, ProgramKind, ProgramRead, ProgramUpdate } from '@naru/shared';
 import { apiClient } from './client';
-import { ProgramRead, ProgramCreate, ProgramUpdate, ProgramKind } from '@naru/shared';
 
 export interface ListProgramsParams {
   kind?: ProgramKind;
@@ -11,7 +11,9 @@ export interface ListProgramsResponse {
   total: number;
 }
 
-export const listPrograms = async (params: ListProgramsParams = {}): Promise<ListProgramsResponse> => {
+export const listPrograms = async (
+  params: ListProgramsParams = {},
+): Promise<ListProgramsResponse> => {
   const searchParams = new URLSearchParams();
 
   if (params.kind) searchParams.set('kind', params.kind);

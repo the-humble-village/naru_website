@@ -1,6 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
 import { render, screen } from '@testing-library/react';
+import React from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { vi } from 'vitest';
 import { ErrorPage } from '@/pages/ErrorPage';
@@ -65,7 +66,7 @@ describe('ErrorPage', () => {
   it('shows a 404 for an unmatched route', () => {
     const router = createMemoryRouter(
       [{ path: '/', element: <div />, errorElement: <ErrorPage /> }],
-      { initialEntries: ['/nowhere'] }
+      { initialEntries: ['/nowhere'] },
     );
     render(<RouterProvider router={router} />);
     expect(screen.getByRole('heading', { name: '404 Not Found' })).toBeInTheDocument();

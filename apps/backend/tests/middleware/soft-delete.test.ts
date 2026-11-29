@@ -1,7 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { beforeEach, describe, expect, it } from 'vitest';
 import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
-import { testDb, createTestChild } from '../setup';
+import { createTestChild, testDb } from '../setup';
 
 describe('soft-delete read filtering', () => {
   let liveId: number;

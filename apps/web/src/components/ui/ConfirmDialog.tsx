@@ -1,5 +1,5 @@
-import React, { useEffect, useId, useRef } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import React, { useEffect, useId, useRef } from 'react';
 
 interface ConfirmDialogProps {
   open: boolean;

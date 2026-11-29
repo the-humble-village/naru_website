@@ -23,7 +23,7 @@ apiClient.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  }
+  },
 );
 
 // Silent refresh state
@@ -90,7 +90,10 @@ apiClient.interceptors.response.use(
 
       processQueue(null, newAccessToken);
 
-      originalRequest.headers = { ...originalRequest.headers, Authorization: `Bearer ${newAccessToken}` };
+      originalRequest.headers = {
+        ...originalRequest.headers,
+        Authorization: `Bearer ${newAccessToken}`,
+      };
       return apiClient(originalRequest);
     } catch (refreshError) {
       processQueue(refreshError, null);
@@ -100,7 +103,7 @@ apiClient.interceptors.response.use(
     } finally {
       isRefreshing = false;
     }
-  }
+  },
 );
 
 export default apiClient;

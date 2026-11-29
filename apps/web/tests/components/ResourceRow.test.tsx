@@ -1,7 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import ResourceRow, { ResourceOption, ResourceRowValue } from '@/components/ResourceRow';
 
 vi.mock('@/hooks/useTranslation', () => ({
@@ -17,14 +17,8 @@ const OPTIONS: ResourceOption[] = [
 
 const EMPTY: ResourceRowValue = { resourceId: null, quantity: null, unit: null };
 
-const renderRow = (
-  value: ResourceRowValue = EMPTY,
-  onChange = vi.fn(),
-  onRemove = vi.fn()
-) => {
-  render(
-    <ResourceRow options={OPTIONS} value={value} onChange={onChange} onRemove={onRemove} />
-  );
+const renderRow = (value: ResourceRowValue = EMPTY, onChange = vi.fn(), onRemove = vi.fn()) => {
+  render(<ResourceRow options={OPTIONS} value={value} onChange={onChange} onRemove={onRemove} />);
   return { onChange, onRemove };
 };
 
@@ -77,7 +71,7 @@ describe('ResourceRow', () => {
         onChange={vi.fn()}
         onRemove={vi.fn()}
         unitOptions={['kg']}
-      />
+      />,
     );
 
     const unitSelect = screen.getByLabelText('visit.unit');

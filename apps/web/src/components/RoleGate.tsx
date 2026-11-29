@@ -30,7 +30,7 @@ const hasPermission = (userRole: Role, requiredRole: Role | Role[]): boolean => 
   const userPermissions = roleHierarchy[userRole] || [];
 
   if (Array.isArray(requiredRole)) {
-    return requiredRole.some(role => userPermissions.includes(role));
+    return requiredRole.some((role) => userPermissions.includes(role));
   }
 
   return userPermissions.includes(requiredRole);
@@ -39,11 +39,7 @@ const hasPermission = (userRole: Role, requiredRole: Role | Role[]): boolean => 
 /**
  * RoleGate component that conditionally renders children based on user role
  */
-export const RoleGate: React.FC<RoleGateProps> = ({
-  children,
-  requiredRole,
-  fallback = null,
-}) => {
+export const RoleGate: React.FC<RoleGateProps> = ({ children, requiredRole, fallback = null }) => {
   const { user } = useAuthStore();
 
   // If no role requirement specified, render children

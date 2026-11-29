@@ -1,12 +1,12 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import type { QuestionSetRead, VisitAnswerEntry } from '@naru/shared';
-import VisitQuestionsPanel from '@/components/VisitQuestionsPanel';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { questionSetsApi } from '@/api/question-sets';
+import VisitQuestionsPanel from '@/components/VisitQuestionsPanel';
 
 vi.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key, lang: 'en' }),
@@ -68,7 +68,7 @@ const renderPanel = (value: VisitAnswerEntry[] = [], onChange = vi.fn()) => {
       <MemoryRouter>
         <VisitQuestionsPanel programId={3} value={value} onChange={onChange} />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
   return { onChange };
 };
@@ -86,7 +86,7 @@ describe('VisitQuestionsPanel', () => {
       expect(questionSetsApi.listQuestionSets).toHaveBeenCalledWith({
         programId: 3,
         includeShared: true,
-      })
+      }),
     );
   });
 
@@ -97,7 +97,7 @@ describe('VisitQuestionsPanel', () => {
     expect(screen.getByLabelText('How many meals per day?')).toHaveAttribute('type', 'number');
     expect(screen.getByLabelText('How many meals per day?')).toHaveAttribute(
       'inputMode',
-      'decimal'
+      'decimal',
     );
     expect(screen.getByLabelText('common.yes')).toHaveAttribute('type', 'radio');
     expect(screen.getByLabelText('common.no')).toHaveAttribute('type', 'radio');

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { PhoneSchema } from './phone.js';
 import { SexEnum } from './enums.js';
+import { PhoneSchema } from './phone.js';
 
 export const PersonCreateSchema = z.object({
   name: z.string().min(1).max(256),

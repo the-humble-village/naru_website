@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { type FamilyCreate, FamilyCreateSchema, type FamilyRead } from '@naru/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
-import { FamilyCreateSchema, type FamilyCreate, type FamilyRead } from '@naru/shared';
-import { familiesApi } from '../../api/families';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { adminApi } from '../../api/admin';
+import { familiesApi } from '../../api/families';
 import { FormField, FormSelect, LoadingState, NameInput, PageHeader } from '../../components';
 import { parseZodErrors, useTranslation } from '../../hooks';
 
@@ -95,13 +95,13 @@ export const FamilyForm: React.FC<FamilyFormProps> = ({
     : undefined;
   const derivedSite =
     selectedCommunity && selectedCommunity.siteId
-      ? sites.find((site) => site.id === selectedCommunity.siteId)?.title ?? t('common.unknown')
+      ? (sites.find((site) => site.id === selectedCommunity.siteId)?.title ?? t('common.unknown'))
       : '—';
 
   const set = (patch: Partial<FamilyFormValues>) => onChange({ ...values, ...patch });
 
   const handleInput = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => set({ [event.target.name]: event.target.value } as Partial<FamilyFormValues>);
 
   if (communitiesLoading) {
@@ -232,7 +232,10 @@ export const FamilyForm: React.FC<FamilyFormProps> = ({
       )}
 
       <div className="flex justify-end gap-3 pt-4 border-t border-hv-border">
-        <Link to={backTo} className="px-4 py-2 text-hv-sage hover:text-hv-charcoal transition-colors">
+        <Link
+          to={backTo}
+          className="px-4 py-2 text-hv-sage hover:text-hv-charcoal transition-colors"
+        >
           {t('common.cancel')}
         </Link>
         <button
@@ -278,11 +281,7 @@ export const AddFamilyPage: React.FC = () => {
 
   return (
     <div>
-      <PageHeader
-        title={t('add_family.title')}
-        backTo="/families"
-        backLabel={t('nav.families')}
-      />
+      <PageHeader title={t('add_family.title')} backTo="/families" backLabel={t('nav.families')} />
       <FamilyForm
         values={values}
         onChange={setValues}

@@ -1,20 +1,21 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import type { Prisma } from '@prisma/client';
-import { HTTPException } from 'hono/http-exception';
+
 import {
-  KIND_VISIT_DETAIL,
   ageInDays,
   computeNutritionZScores,
+  KIND_VISIT_DETAIL,
   type NutritionZScores,
   type ProgramKind,
   type Sex,
   type UserRead,
   type VisitCreate,
-  type VisitUpdate,
-  type VisitRead,
   type VisitListItem,
   type VisitPrefill,
+  type VisitRead,
+  type VisitUpdate,
 } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 import { toDateOnly, toDecimal } from '../utils/date.js';
 
@@ -138,7 +139,7 @@ export async function listVisits(options: {
   // Apply name search before counting and pagination, across all subject types.
   const searchTerms = options.search?.trim().split(/\s+/).filter(Boolean) ?? [];
   if (searchTerms.length > 0) {
-    enrollmentWhere.AND = searchTerms.map(term => {
+    enrollmentWhere.AND = searchTerms.map((term) => {
       const name = { contains: term.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' as const };
       return {
         OR: [
@@ -188,10 +189,12 @@ export async function listVisits(options: {
     return {
       ...toVisitRead(rest),
       program,
-      subjectName:
-        mother?.name ?? child?.name ?? person?.name ?? family?.familyName ?? null,
-      recordedByName: [recordedBy?.firstName, recordedBy?.lastName]
-        .map(name => name?.trim()).filter(Boolean).join(' ') || null,
+      subjectName: mother?.name ?? child?.name ?? person?.name ?? family?.familyName ?? null,
+      recordedByName:
+        [recordedBy?.firstName, recordedBy?.lastName]
+          .map((name) => name?.trim())
+          .filter(Boolean)
+          .join(' ') || null,
     };
   });
 
@@ -277,7 +280,7 @@ export async function createVisit(data: VisitCreate, user: UserRead): Promise<Vi
 export async function updateVisit(
   visitId: number,
   data: VisitUpdate,
-  user: UserRead
+  user: UserRead,
 ): Promise<VisitRead> {
   const existing = await prisma.visit.findFirst({
     where: { id: visitId, enrollment: { deletedAt: null } },
@@ -301,10 +304,7 @@ export async function updateVisit(
     throw new HTTPException(404, { message: 'Visit not found' });
   }
 
-  const detail = assertDetailMatchesKind(
-    existing.enrollment.program.kind as ProgramKind,
-    data
-  );
+  const detail = assertDetailMatchesKind(existing.enrollment.program.kind as ProgramKind, data);
 
   const visitDate = data.visitDate ?? toDateOnly(existing.visitDate)!;
   assertVisitDateNotBeforeAdmission(visitDate, existing.enrollment.enrolledAt);
@@ -346,7 +346,8 @@ export async function updateVisit(
   // the date we recompute from the stored ones, or the persisted status silently
   // goes stale.
   const nutritionSource = detail.kind === 'nutrition' ? detail.value : undefined;
-  const dateMoved = data.visitDate !== undefined && data.visitDate !== toDateOnly(existing.visitDate);
+  const dateMoved =
+    data.visitDate !== undefined && data.visitDate !== toDateOnly(existing.visitDate);
 
   if (nutritionSource || (dateMoved && existing.nutritionDetail)) {
     const measurements = nutritionSource ?? {
@@ -394,10 +395,7 @@ export async function deleteVisit(visitId: number, user: UserRead): Promise<void
  * The date is not returned — the client's "today" is the honest one, and deriving
  * it from the server would shift the day for anyone far from UTC.
  */
-export async function getVisitPrefill(
-  enrollmentId: number,
-  user: UserRead
-): Promise<VisitPrefill> {
+export async function getVisitPrefill(enrollmentId: number, user: UserRead): Promise<VisitPrefill> {
   const enrollment = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
     select: {
@@ -430,8 +428,7 @@ export async function getVisitPrefill(
     };
   }
 
-  const subject =
-    enrollment.mother ?? enrollment.child ?? enrollment.person ?? enrollment.family;
+  const subject = enrollment.mother ?? enrollment.child ?? enrollment.person ?? enrollment.family;
   const communityId = subject?.communityId ?? null;
 
   if (communityId === null) {
@@ -480,14 +477,11 @@ async function loadEnrollment(enrollmentId: number) {
  * Only PREGNANCY and NUTRITION programs take a visit detail; MIDWIFE, STUDENT and
  * FAMILY_PAF visits are pure spine (SCHEMA_V2.md §6.3).
  */
-function assertDetailMatchesKind(
-  kind: ProgramKind,
-  data: VisitDetails
-): DetailBlock {
+function assertDetailMatchesKind(kind: ProgramKind, data: VisitDetails): DetailBlock {
   const allowed = KIND_VISIT_DETAIL[kind];
 
   const supplied = (['pregnancy', 'nutrition'] as const).filter(
-    (name) => data[`${name}Detail` as const] !== undefined
+    (name) => data[`${name}Detail` as const] !== undefined,
   );
 
   const disallowed = supplied.filter((name) => name !== allowed);
@@ -520,7 +514,7 @@ function assertVisitDateNotBeforeAdmission(visitDate: string, enrolledAt: Date):
  */
 async function assertReferencesExist(
   data: Partial<VisitCreate>,
-  detail: DetailBlock
+  detail: DetailBlock,
 ): Promise<void> {
   const checks: Promise<void>[] = [];
 
@@ -530,7 +524,7 @@ async function assertReferencesExist(
 
   if (detail.kind === 'pregnancy' && detail.value?.examinationTypeId) {
     checks.push(
-      assertRowExists('examinationType', detail.value.examinationTypeId, 'Examination type')
+      assertRowExists('examinationType', detail.value.examinationTypeId, 'Examination type'),
     );
   }
 
@@ -585,7 +579,7 @@ const ROWS_LOOKUP = {
 async function assertRowExists(
   model: keyof typeof ROW_LOOKUP,
   id: number,
-  label: string
+  label: string,
 ): Promise<void> {
   if (!(await ROW_LOOKUP[model](id))) {
     throw new HTTPException(404, { message: `${label} not found` });
@@ -595,7 +589,7 @@ async function assertRowExists(
 async function assertRowsExist(
   model: keyof typeof ROWS_LOOKUP,
   ids: number[],
-  label: string
+  label: string,
 ): Promise<void> {
   if (ids.length === 0) return;
 
@@ -635,9 +629,13 @@ function toAnswerRow(entry: {
  * rather than recalculating WHO tables on every read.
  */
 function withZScores(
-  measurements: { weight?: number | null; height?: number | null; armCircumference?: number | null },
+  measurements: {
+    weight?: number | null;
+    height?: number | null;
+    armCircumference?: number | null;
+  },
   child: { birthDate: Date; sex: Sex } | null | undefined,
-  visitDate: string
+  visitDate: string,
 ) {
   const scores: NutritionZScores = child
     ? computeNutritionZScores(
@@ -647,7 +645,7 @@ function withZScores(
           armCircumferenceMm: measurements.armCircumference,
         },
         ageInDays(child.birthDate, new Date(visitDate)),
-        child.sex
+        child.sex,
       )
     : {
         weightForAgeZ: null,

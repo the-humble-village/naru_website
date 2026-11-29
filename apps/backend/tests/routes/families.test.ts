@@ -1,21 +1,21 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { Community, Family, User } from '@prisma/client';
-import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import jwt from 'jsonwebtoken';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { appConfig } from '@/config';
+import { withDeleted } from '@/middleware/soft-delete';
 import familiesRoutes from '@/routes/families';
 import {
-  testDb,
-  createTestUser,
-  createTestFamily,
   createTestCommunity,
-  createTestProgram,
   createTestEnrollment,
+  createTestFamily,
+  createTestProgram,
+  createTestUser,
   createTestVisit,
+  testDb,
 } from '../setup';
-import { appConfig } from '@/config';
 
 // Create test app with family routes and error handler
 const app = new Hono();
@@ -32,11 +32,7 @@ app.route('/families', familiesRoutes);
 
 // Helper to create JWT tokens
 const createTokens = (userId: number, role: string, lang: string = 'en') => {
-  const accessToken = jwt.sign(
-    { userId, role, lang },
-    appConfig.JWT_SECRET,
-    { expiresIn: '15m' }
-  );
+  const accessToken = jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
   return accessToken;
 };
 
@@ -158,8 +154,16 @@ describe('Family Routes', () => {
 
     it('ignores deleted visits and deleted enrollments in lastVisitDate', async () => {
       const family = await createTestFamily({ familyName: 'Visited Family' });
-      const program = await createTestProgram({ name: 'PAF', kind: 'FAMILY_PAF', subjectType: 'FAMILY' });
-      const other = await createTestProgram({ name: 'PAF 2', kind: 'FAMILY_PAF', subjectType: 'FAMILY' });
+      const program = await createTestProgram({
+        name: 'PAF',
+        kind: 'FAMILY_PAF',
+        subjectType: 'FAMILY',
+      });
+      const other = await createTestProgram({
+        name: 'PAF 2',
+        kind: 'FAMILY_PAF',
+        subjectType: 'FAMILY',
+      });
       const deletedAt = new Date();
 
       const enrollment = await createTestEnrollment(program.id, { familyId: family.id });
@@ -187,10 +191,14 @@ describe('Family Routes', () => {
       await createTestFamily({ familyName: 'Never Enrolled' });
 
       await createTestEnrollment(program.id, { familyId: enrolled.id });
-      await createTestEnrollment(program.id, { familyId: exited.id }, {
-        exitedAt: new Date('2026-06-01'),
-        exitReason: 'GRADUATED',
-      });
+      await createTestEnrollment(
+        program.id,
+        { familyId: exited.id },
+        {
+          exitedAt: new Date('2026-06-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const response = await testClient.get('/families?unenrolled=true', caseworkerToken);
       const result = await response.json();
@@ -218,11 +226,14 @@ describe('Family Routes', () => {
     it('should support community filtering', async () => {
       await createTestFamily({
         familyName: 'Community Family',
-        communityId: testCommunity.id
+        communityId: testCommunity.id,
       });
       await createTestFamily({ familyName: 'No Community Family' });
 
-      const response = await testClient.get(`/families?communityId=${testCommunity.id}`, caseworkerToken);
+      const response = await testClient.get(
+        `/families?communityId=${testCommunity.id}`,
+        caseworkerToken,
+      );
       const result = await response.json();
 
       expect(response.status).toBe(200);
@@ -344,9 +355,13 @@ describe('Family Routes', () => {
     });
 
     it('should allow creating families with minimal data (empty object)', async () => {
-      const response = await testClient.post('/families', {
-        // Empty object is valid - all fields are optional with defaults
-      }, caseworkerToken);
+      const response = await testClient.post(
+        '/families',
+        {
+          // Empty object is valid - all fields are optional with defaults
+        },
+        caseworkerToken,
+      );
 
       expect(response.status).toBe(201);
 
@@ -423,7 +438,11 @@ describe('Family Routes', () => {
         notes: 'Updated notes',
       };
 
-      const response = await testClient.put(`/families/${testFamily.id}`, updateData, caseworkerToken);
+      const response = await testClient.put(
+        `/families/${testFamily.id}`,
+        updateData,
+        caseworkerToken,
+      );
       const result = await response.json();
 
       expect(response.status).toBe(200);
@@ -433,9 +452,11 @@ describe('Family Routes', () => {
       expect(result.notes).toBe(updateData.notes);
 
       // Verify in database
-      const dbFamily = await testDb.family.findUnique(withDeleted({
-        where: { id: testFamily.id },
-      }));
+      const dbFamily = await testDb.family.findUnique(
+        withDeleted({
+          where: { id: testFamily.id },
+        }),
+      );
       expect(dbFamily?.familyName).toBe(updateData.familyName);
       expect(dbFamily?.inCrisis).toBe(updateData.inCrisis);
     });
@@ -445,7 +466,11 @@ describe('Family Routes', () => {
         inCrisis: true, // Only update crisis flag
       };
 
-      const response = await testClient.put(`/families/${testFamily.id}`, updateData, caseworkerToken);
+      const response = await testClient.put(
+        `/families/${testFamily.id}`,
+        updateData,
+        caseworkerToken,
+      );
       const result = await response.json();
 
       expect(response.status).toBe(200);
@@ -494,9 +519,11 @@ describe('Family Routes', () => {
       }
 
       // Verify soft delete in database
-      const dbFamily = await testDb.family.findUnique(withDeleted({
-        where: { id: testFamily.id },
-      }));
+      const dbFamily = await testDb.family.findUnique(
+        withDeleted({
+          where: { id: testFamily.id },
+        }),
+      );
       expect(dbFamily?.deletedAt).toBeTruthy(); // Should be soft deleted
     });
 
@@ -506,9 +533,11 @@ describe('Family Routes', () => {
       expect(response.status).toBe(200);
 
       // Verify soft delete in database
-      const dbFamily = await testDb.family.findUnique(withDeleted({
-        where: { id: testFamily.id },
-      }));
+      const dbFamily = await testDb.family.findUnique(
+        withDeleted({
+          where: { id: testFamily.id },
+        }),
+      );
       expect(dbFamily?.deletedAt).toBeTruthy(); // Should be soft deleted
     });
 
@@ -523,9 +552,11 @@ describe('Family Routes', () => {
       }
 
       // Verify family was NOT deleted
-      const dbFamily = await testDb.family.findUnique(withDeleted({
-        where: { id: testFamily.id },
-      }));
+      const dbFamily = await testDb.family.findUnique(
+        withDeleted({
+          where: { id: testFamily.id },
+        }),
+      );
       expect(dbFamily?.deletedAt).toBeNull(); // Should NOT be deleted
     });
 

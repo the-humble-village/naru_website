@@ -1,13 +1,14 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import type { Prisma } from '@prisma/client';
-import { HTTPException } from 'hono/http-exception';
+
 import {
   type PhotoAttachmentCreate,
-  type PhotoAttachmentUpdate,
   type PhotoAttachmentRead,
+  type PhotoAttachmentUpdate,
   type PhotoOwnerType,
   type UserRead,
 } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 
 const PHOTO_SELECT = {
@@ -28,12 +29,30 @@ const OWNER_LOOKUP: Record<
   PhotoOwnerType,
   { label: string; find: (id: number) => Promise<{ id: number } | null> }
 > = {
-  VISIT: { label: 'Visit', find: (id) => prisma.visit.findFirst({ where: { id }, select: { id: true } }) },
-  CHILD: { label: 'Child', find: (id) => prisma.child.findFirst({ where: { id }, select: { id: true } }) },
-  MOTHER: { label: 'Mother', find: (id) => prisma.mother.findFirst({ where: { id }, select: { id: true } }) },
-  PERSON: { label: 'Person', find: (id) => prisma.person.findFirst({ where: { id }, select: { id: true } }) },
-  FAMILY: { label: 'Family', find: (id) => prisma.family.findFirst({ where: { id }, select: { id: true } }) },
-  EVENT: { label: 'Event', find: (id) => prisma.event.findFirst({ where: { id }, select: { id: true } }) },
+  VISIT: {
+    label: 'Visit',
+    find: (id) => prisma.visit.findFirst({ where: { id }, select: { id: true } }),
+  },
+  CHILD: {
+    label: 'Child',
+    find: (id) => prisma.child.findFirst({ where: { id }, select: { id: true } }),
+  },
+  MOTHER: {
+    label: 'Mother',
+    find: (id) => prisma.mother.findFirst({ where: { id }, select: { id: true } }),
+  },
+  PERSON: {
+    label: 'Person',
+    find: (id) => prisma.person.findFirst({ where: { id }, select: { id: true } }),
+  },
+  FAMILY: {
+    label: 'Family',
+    find: (id) => prisma.family.findFirst({ where: { id }, select: { id: true } }),
+  },
+  EVENT: {
+    label: 'Event',
+    find: (id) => prisma.event.findFirst({ where: { id }, select: { id: true } }),
+  },
 };
 
 type PhotoRow = Prisma.PhotoAttachmentGetPayload<{ select: typeof PHOTO_SELECT }>;
@@ -88,7 +107,7 @@ export async function listPhotoAttachments(options: {
 
 export async function getPhotoAttachmentById(
   photoId: number,
-  user: UserRead
+  user: UserRead,
 ): Promise<PhotoAttachmentRead> {
   const photo = await prisma.photoAttachment.findUnique({
     where: { id: photoId },
@@ -104,9 +123,12 @@ export async function getPhotoAttachmentById(
 
 export async function createPhotoAttachment(
   data: PhotoAttachmentCreate,
-  user: UserRead
+  user: UserRead,
 ): Promise<PhotoAttachmentRead> {
-  await Promise.all([assertFileExists(data.fileId), assertOwnerExists(data.ownerType, data.ownerId)]);
+  await Promise.all([
+    assertFileExists(data.fileId),
+    assertOwnerExists(data.ownerType, data.ownerId),
+  ]);
 
   const created = await prisma.photoAttachment.create({
     data: {
@@ -129,7 +151,7 @@ export async function createPhotoAttachment(
 export async function updatePhotoAttachment(
   photoId: number,
   data: PhotoAttachmentUpdate,
-  user: UserRead
+  user: UserRead,
 ): Promise<PhotoAttachmentRead> {
   const existing = await prisma.photoAttachment.findUnique({
     where: { id: photoId },
@@ -178,7 +200,7 @@ export async function reorderPhotoAttachments(
   ownerType: PhotoOwnerType,
   ownerId: number,
   photoIds: number[],
-  user: UserRead
+  user: UserRead,
 ): Promise<{ photos: PhotoAttachmentRead[]; total: number }> {
   await assertOwnerExists(ownerType, ownerId);
 

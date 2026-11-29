@@ -1,14 +1,14 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
-  EnrollmentCreateSchema,
-  EnrollmentUpdateSchema,
-  EnrollmentExitSchema,
   DateOnlySchema,
-  type UserRead,
+  EnrollmentCreateSchema,
+  EnrollmentExitSchema,
+  EnrollmentUpdateSchema,
   type TokenPayload,
+  type UserRead,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireSupervisor } from '../middleware/role.js';
 import * as enrollmentService from '../services/enrollment.service.js';
@@ -111,7 +111,7 @@ app.put(
 
     const enrollment = await enrollmentService.updateEnrollment(id, data, user);
     return c.json(enrollment);
-  }
+  },
 );
 
 /**
@@ -129,26 +129,20 @@ app.post(
 
     const enrollment = await enrollmentService.exitEnrollment(id, data, user);
     return c.json(enrollment);
-  }
+  },
 );
 
 /**
  * POST /enrollments/:id/reopen
  * Undo an exit. Supervisor+ only.
  */
-app.post(
-  '/:id/reopen',
-  auth,
-  requireSupervisor,
-  zValidator('param', IdParamSchema),
-  async (c) => {
-    const { id } = c.req.valid('param');
-    const user = c.get('user') as UserRead;
+app.post('/:id/reopen', auth, requireSupervisor, zValidator('param', IdParamSchema), async (c) => {
+  const { id } = c.req.valid('param');
+  const user = c.get('user') as UserRead;
 
-    const enrollment = await enrollmentService.reopenEnrollment(id, user);
-    return c.json(enrollment);
-  }
-);
+  const enrollment = await enrollmentService.reopenEnrollment(id, user);
+  return c.json(enrollment);
+});
 
 /**
  * DELETE /enrollments/:id

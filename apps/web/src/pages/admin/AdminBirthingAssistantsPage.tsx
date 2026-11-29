@@ -1,14 +1,18 @@
+import {
+  BirthingAssistantCreate,
+  BirthingAssistantRead,
+  BirthingAssistantUpdate,
+} from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import { Info } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { birthingAssistantsApi } from '../../api/birthing-assistants';
 import { adminApi } from '../../api/admin';
-import axios from 'axios';
-import { BirthingAssistantRead, BirthingAssistantCreate, BirthingAssistantUpdate } from '@naru/shared';
+import { birthingAssistantsApi } from '../../api/birthing-assistants';
 import { RoleGate } from '../../components/RoleGate';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { NameInput } from '../../components/ui/NameInput';
-import { Info } from 'lucide-react';
 import { useTranslation } from '../../hooks';
 import { formatDate } from '../../utils/datetime';
 
@@ -58,7 +62,11 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
   const queryClient = useQueryClient();
 
   // Fetch birthing assistants
-  const { data: birthingAssistants = [], isLoading: loadingBAs, error: errorBAs } = useQuery({
+  const {
+    data: birthingAssistants = [],
+    isLoading: loadingBAs,
+    error: errorBAs,
+  } = useQuery({
     queryKey: ['birthing-assistants'],
     queryFn: birthingAssistantsApi.fetchBirthingAssistants,
   });
@@ -200,8 +208,8 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
     setFormData({
       ...formData,
       communityIds: formData.communityIds.includes(communityId)
-        ? formData.communityIds.filter(id => id !== communityId)
-        : [...formData.communityIds, communityId]
+        ? formData.communityIds.filter((id) => id !== communityId)
+        : [...formData.communityIds, communityId],
     });
   };
 
@@ -209,8 +217,8 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
     setFormData({
       ...formData,
       trainingIds: formData.trainingIds.includes(trainingId)
-        ? formData.trainingIds.filter(id => id !== trainingId)
-        : [...formData.trainingIds, trainingId]
+        ? formData.trainingIds.filter((id) => id !== trainingId)
+        : [...formData.trainingIds, trainingId],
     });
   };
 
@@ -235,14 +243,14 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
    * would be invisible and impossible to remove.
    */
   const communityLabel = (id: number): string =>
-    communities.find((c) => c.id === id)?.title
-    ?? editingBA?.servedCommunities?.find((sc) => sc.id === id)?.title
-    ?? `Community ${id}`;
+    communities.find((c) => c.id === id)?.title ??
+    editingBA?.servedCommunities?.find((sc) => sc.id === id)?.title ??
+    `Community ${id}`;
 
   const trainingLabel = (id: number): string =>
-    trainings.find((t) => t.id === id)?.title
-    ?? editingBA?.trainingsReceived?.find((tr) => tr.id === id)?.title
-    ?? `Training ${id}`;
+    trainings.find((t) => t.id === id)?.title ??
+    editingBA?.trainingsReceived?.find((tr) => tr.id === id)?.title ??
+    `Training ${id}`;
 
   const getCommunityNames = (ba: BirthingAssistantRead) => {
     if (!ba.servedCommunities || ba.servedCommunities.length === 0) return '—';
@@ -259,11 +267,10 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
     return (
       <div>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
-          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">{t('admin.birthing_assistants')}</h1>
-          <Link
-            to="/admin"
-            className="text-hv-terracotta hover:underline transition-colors"
-          >
+          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">
+            {t('admin.birthing_assistants')}
+          </h1>
+          <Link to="/admin" className="text-hv-terracotta hover:underline transition-colors">
             ← {t('common.back_to_admin')}
           </Link>
         </div>
@@ -279,11 +286,10 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
     return (
       <div>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
-          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">{t('admin.birthing_assistants')}</h1>
-          <Link
-            to="/admin"
-            className="text-hv-terracotta hover:underline transition-colors"
-          >
+          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">
+            {t('admin.birthing_assistants')}
+          </h1>
+          <Link to="/admin" className="text-hv-terracotta hover:underline transition-colors">
             ← {t('common.back_to_admin')}
           </Link>
         </div>
@@ -298,11 +304,10 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
     <RoleGate requiredRole="SUPERVISOR">
       <div>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
-          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">{t('admin.birthing_assistants')}</h1>
-          <Link
-            to="/admin"
-            className="text-hv-terracotta hover:underline transition-colors"
-          >
+          <h1 className="text-2xl font-serif font-bold text-hv-charcoal">
+            {t('admin.birthing_assistants')}
+          </h1>
+          <Link to="/admin" className="text-hv-terracotta hover:underline transition-colors">
             ← {t('common.back_to_admin')}
           </Link>
         </div>
@@ -334,7 +339,10 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
               <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
                 {/* Name */}
                 <div>
-                  <label htmlFor="ba-name" className="block text-sm font-medium text-hv-charcoal mb-1">
+                  <label
+                    htmlFor="ba-name"
+                    className="block text-sm font-medium text-hv-charcoal mb-1"
+                  >
                     Name <span className="text-red-500">*</span>
                   </label>
                   <NameInput
@@ -354,7 +362,10 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border border-hv-border-input rounded-md p-3">
                     {communities.map((community) => (
-                      <label key={community.id} className="flex items-center space-x-2 cursor-pointer">
+                      <label
+                        key={community.id}
+                        className="flex items-center space-x-2 cursor-pointer"
+                      >
                         <input
                           type="checkbox"
                           checked={formData.communityIds.includes(community.id)}
@@ -401,7 +412,10 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border border-hv-border-input rounded-md p-3">
                     {trainings.map((training) => (
-                      <label key={training.id} className="flex items-center space-x-2 cursor-pointer">
+                      <label
+                        key={training.id}
+                        className="flex items-center space-x-2 cursor-pointer"
+                      >
                         <input
                           type="checkbox"
                           checked={formData.trainingIds.includes(training.id)}
@@ -445,7 +459,11 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={editingBA ? handleUpdate : handleCreate}
-                    disabled={createBAMutation.isPending || updateBAMutation.isPending || !formData.name.trim()}
+                    disabled={
+                      createBAMutation.isPending ||
+                      updateBAMutation.isPending ||
+                      !formData.name.trim()
+                    }
                     className="px-4 py-2 bg-hv-terracotta text-white rounded-md hover:bg-hv-terracotta-hover disabled:opacity-50 transition-colors"
                   >
                     {createBAMutation.isPending || updateBAMutation.isPending
@@ -499,9 +517,7 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
                 {birthingAssistants.map((ba) => (
                   <tr key={ba.id} className="hover:bg-hv-page">
                     <td className="px-6 py-4">
-                      <div className="font-medium text-hv-charcoal">
-                        {ba.name}
-                      </div>
+                      <div className="font-medium text-hv-charcoal">{ba.name}</div>
                     </td>
                     <td className="px-6 py-4 text-sm text-hv-gray max-w-xs">
                       <div className="truncate" title={getCommunityNames(ba)}>
@@ -539,9 +555,7 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
           </div>
 
           {birthingAssistants.length === 0 && (
-            <div className="p-6 text-center text-hv-gray">
-              {t('admin.ba_empty_hint')}
-            </div>
+            <div className="p-6 text-center text-hv-gray">{t('admin.ba_empty_hint')}</div>
           )}
         </div>
 
@@ -557,9 +571,7 @@ export const AdminBirthingAssistantsPage: React.FC = () => {
                   Delete <strong>{deleteTarget.name}</strong>? Their community and training
                   associations will be removed with them.
                 </p>
-                {deleteError && (
-                  <p className="text-hv-crisis font-medium">{deleteError}</p>
-                )}
+                {deleteError && <p className="text-hv-crisis font-medium">{deleteError}</p>}
               </div>
             }
             warning="Families already assigned to this birthing assistant keep the assignment until they are edited."

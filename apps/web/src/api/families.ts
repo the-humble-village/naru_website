@@ -1,6 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { FamilyCreate, FamilyListItem, FamilyRead, FamilyUpdate } from '@naru/shared';
 import { apiClient } from './client';
-import { FamilyRead, FamilyListItem, FamilyCreate, FamilyUpdate } from '@naru/shared';
 
 /**
  * List families with pagination and filtering options
@@ -23,7 +24,9 @@ export interface ListFamiliesResponse {
 /**
  * Fetch a paginated list of families with optional filters
  */
-export const listFamilies = async (params: ListFamiliesParams = {}): Promise<ListFamiliesResponse> => {
+export const listFamilies = async (
+  params: ListFamiliesParams = {},
+): Promise<ListFamiliesResponse> => {
   const searchParams = new URLSearchParams();
 
   if (params.search) searchParams.set('search', params.search);

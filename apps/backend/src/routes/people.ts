@@ -1,12 +1,12 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
   PersonCreateSchema,
   PersonUpdateSchema,
-  type UserRead,
   type TokenPayload,
+  type UserRead,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireSupervisor } from '../middleware/role.js';
 import * as personService from '../services/person.service.js';
@@ -110,7 +110,7 @@ app.put(
 
     const person = await personService.updatePerson(id, data, user);
     return c.json(person);
-  }
+  },
 );
 
 /**

@@ -1,14 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import {
+  type ProgramCreate,
+  type ProgramKind,
+  type ProgramRead,
+  type ProgramUpdate,
+  SUBJECT_FK,
+  type SubjectType,
+} from '@naru/shared';
 import type { Prisma } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
-import {
-  SUBJECT_FK,
-  type ProgramCreate,
-  type ProgramUpdate,
-  type ProgramRead,
-  type SubjectType,
-  type ProgramKind,
-} from '@naru/shared';
 import prisma from '../db.js';
 
 const PROGRAM_SELECT = {
@@ -200,7 +201,9 @@ export async function deleteProgram(programId: number): Promise<void> {
 /**
  * The subject FK column this program's enrollments populate.
  */
-export function subjectFkFor(subjectType: SubjectType): 'motherId' | 'childId' | 'personId' | 'familyId' {
+export function subjectFkFor(
+  subjectType: SubjectType,
+): 'motherId' | 'childId' | 'personId' | 'familyId' {
   return SUBJECT_FK[subjectType];
 }
 

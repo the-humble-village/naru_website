@@ -1,5 +1,5 @@
+import { QuestionCreate, QuestionRead, QuestionUpdate } from '@naru/shared';
 import { apiClient } from './client';
-import { QuestionRead, QuestionCreate, QuestionUpdate } from '@naru/shared';
 
 export const listQuestions = async (): Promise<QuestionRead[]> => {
   const response = await apiClient.get<QuestionRead[]>('/questions');

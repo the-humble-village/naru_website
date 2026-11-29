@@ -1,10 +1,10 @@
-import { apiClient } from './client';
 import type {
-  PresignUploadRequest,
-  PresignUploadResponse,
   ConfirmUploadResponse,
   PresignDownloadResponse,
+  PresignUploadRequest,
+  PresignUploadResponse,
 } from '@naru/shared';
+import { apiClient } from './client';
 
 export const filesApi = {
   requestPresignedUpload: async (data: PresignUploadRequest): Promise<PresignUploadResponse> => {
@@ -33,7 +33,7 @@ export const filesApi = {
   uploadFileToS3: (
     uploadUrl: string,
     file: File,
-    onProgress?: (percent: number) => void
+    onProgress?: (percent: number) => void,
   ): Promise<void> => {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();

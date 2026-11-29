@@ -1,13 +1,13 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import {
+  DateOnlySchema,
+  type TokenPayload,
+  type UserRead,
   VisitCreateSchema,
   VisitUpdateSchema,
-  DateOnlySchema,
-  type UserRead,
-  type TokenPayload,
 } from '@naru/shared';
+import { Hono } from 'hono';
+import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { requireSupervisor } from '../middleware/role.js';
 import * as visitService from '../services/visit.service.js';
@@ -133,7 +133,7 @@ app.put(
 
     const visit = await visitService.updateVisit(id, data, user);
     return c.json(visit);
-  }
+  },
 );
 
 /**

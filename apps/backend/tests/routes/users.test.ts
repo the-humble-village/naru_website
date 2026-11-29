@@ -1,16 +1,16 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { User } from '@prisma/client';
-import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
+import bcrypt from 'bcrypt';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import userRoutes from '@/routes/users';
-import * as userService from '@/services/user.service';
-import * as authService from '@/services/auth.service';
-import { testDb } from '../setup';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { appConfig } from '@/config';
+import { withDeleted } from '@/middleware/soft-delete';
+import userRoutes from '@/routes/users';
+import * as authService from '@/services/auth.service';
+import * as userService from '@/services/user.service';
+import { testDb } from '../setup';
 
 // Create test app with user routes and error handler
 const app = new Hono();
@@ -27,11 +27,7 @@ app.route('/users', userRoutes);
 
 // Helper to create JWT token
 const createToken = (userId: number, role: string, lang = 'en') => {
-  return jwt.sign(
-    { userId, role, lang },
-    appConfig.JWT_SECRET,
-    { expiresIn: '15m' }
-  );
+  return jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
 };
 
 // Helper to make authenticated requests
@@ -121,7 +117,7 @@ describe('User Routes', () => {
   beforeEach(async () => {
     // Create test users AFTER the database cleanup
     // We need a slight delay to ensure the setup.ts beforeEach has completed
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
 
     adminUser = await testDb.user.create({
       data: {
@@ -213,13 +209,19 @@ describe('User Routes', () => {
 
   describe('GET /users/login-availability', () => {
     it('reports a free login as available', async () => {
-      const response = await testClient.get('/users/login-availability?login=newperson', adminToken);
+      const response = await testClient.get(
+        '/users/login-availability?login=newperson',
+        adminToken,
+      );
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ available: true, deleted: false });
     });
 
     it("reports an active user's login as taken", async () => {
-      const response = await testClient.get('/users/login-availability?login=caseworker', adminToken);
+      const response = await testClient.get(
+        '/users/login-availability?login=caseworker',
+        adminToken,
+      );
       expect(await response.json()).toEqual({ available: false, deleted: false });
     });
 
@@ -228,14 +230,17 @@ describe('User Routes', () => {
         where: { id: caseworkerUser.id },
         data: { deletedAt: new Date() },
       });
-      const response = await testClient.get('/users/login-availability?login=caseworker', adminToken);
+      const response = await testClient.get(
+        '/users/login-availability?login=caseworker',
+        adminToken,
+      );
       expect(await response.json()).toEqual({ available: false, deleted: true });
     });
 
     it("treats the edited user's own login as available", async () => {
       const response = await testClient.get(
         `/users/login-availability?login=caseworker&excludeId=${caseworkerUser.id}`,
-        adminToken
+        adminToken,
       );
       expect(await response.json()).toEqual({ available: true, deleted: false });
     });
@@ -358,14 +363,22 @@ describe('User Routes', () => {
     });
 
     it('should return 403 for non-admin users', async () => {
-      const response = await testClient.put(`/users/${adminUser.id}`, { firstName: 'Test' }, caseworkerToken);
+      const response = await testClient.put(
+        `/users/${adminUser.id}`,
+        { firstName: 'Test' },
+        caseworkerToken,
+      );
       expect(response.status).toBe(403);
     });
   });
 
   describe('PATCH /users/me/language', () => {
     it('should update current user language', async () => {
-      const response = await testClient.patch('/users/me/language', { lang: 'fr' }, caseworkerToken);
+      const response = await testClient.patch(
+        '/users/me/language',
+        { lang: 'fr' },
+        caseworkerToken,
+      );
       const result = await response.json();
 
       expect(response.status).toBe(200);
@@ -385,7 +398,11 @@ describe('User Routes', () => {
     });
 
     it('should validate language max length', async () => {
-      const response = await testClient.patch('/users/me/language', { lang: 'toolong' }, caseworkerToken);
+      const response = await testClient.patch(
+        '/users/me/language',
+        { lang: 'toolong' },
+        caseworkerToken,
+      );
       expect(response.status).toBe(400);
     });
 
@@ -448,30 +465,42 @@ describe('User Routes', () => {
     });
 
     it('should validate required fields', async () => {
-      const response = await testClient.post('/users', {
-        // Missing login and password
-        email: 'test@example.com',
-      }, adminToken);
+      const response = await testClient.post(
+        '/users',
+        {
+          // Missing login and password
+          email: 'test@example.com',
+        },
+        adminToken,
+      );
 
       expect(response.status).toBe(400);
     });
 
     it('should require an email', async () => {
-      const response = await testClient.post('/users', {
-        login: 'noemail',
-        firstName: 'No',
-        lastName: 'Email',
-        password: 'password12345',
-      }, adminToken);
+      const response = await testClient.post(
+        '/users',
+        {
+          login: 'noemail',
+          firstName: 'No',
+          lastName: 'Email',
+          password: 'password12345',
+        },
+        adminToken,
+      );
       expect(response.status).toBe(400);
 
-      const blank = await testClient.post('/users', {
-        login: 'noemail',
-        email: '',
-        firstName: 'No',
-        lastName: 'Email',
-        password: 'password12345',
-      }, adminToken);
+      const blank = await testClient.post(
+        '/users',
+        {
+          login: 'noemail',
+          email: '',
+          firstName: 'No',
+          lastName: 'Email',
+          password: 'password12345',
+        },
+        adminToken,
+      );
       expect(blank.status).toBe(400);
 
       expect(await testDb.user.findUnique({ where: { login: 'noemail' } })).toBeNull();
@@ -480,10 +509,20 @@ describe('User Routes', () => {
     it('should require a first and last name', async () => {
       const base = { login: 'noname', email: 'noname@example.com', password: 'password12345' };
 
-      expect((await testClient.post('/users', { ...base, lastName: 'Name' }, adminToken)).status).toBe(400);
-      expect((await testClient.post('/users', { ...base, firstName: 'No' }, adminToken)).status).toBe(400);
       expect(
-        (await testClient.post('/users', { ...base, firstName: '   ', lastName: 'Name' }, adminToken)).status
+        (await testClient.post('/users', { ...base, lastName: 'Name' }, adminToken)).status,
+      ).toBe(400);
+      expect(
+        (await testClient.post('/users', { ...base, firstName: 'No' }, adminToken)).status,
+      ).toBe(400);
+      expect(
+        (
+          await testClient.post(
+            '/users',
+            { ...base, firstName: '   ', lastName: 'Name' },
+            adminToken,
+          )
+        ).status,
       ).toBe(400);
 
       expect(await testDb.user.findUnique({ where: { login: 'noname' } })).toBeNull();
@@ -528,23 +567,31 @@ describe('User Routes', () => {
     });
 
     it('should return 403 for non-admin users', async () => {
-      const response = await testClient.post('/users', {
-        login: 'test',
-        password: 'password12345',
-      }, caseworkerToken);
+      const response = await testClient.post(
+        '/users',
+        {
+          login: 'test',
+          password: 'password12345',
+        },
+        caseworkerToken,
+      );
       expect(response.status).toBe(403);
     });
 
     it('should return 400 when the login belongs to a soft-deleted user', async () => {
       await testClient.delete(`/users/${caseworkerUser.id}`, adminToken);
 
-      const response = await testClient.post('/users', {
-        login: 'caseworker',
-        email: 'caseworker2@example.com',
-        firstName: 'Test',
-        lastName: 'User',
-        password: 'password12345',
-      }, adminToken);
+      const response = await testClient.post(
+        '/users',
+        {
+          login: 'caseworker',
+          email: 'caseworker2@example.com',
+          firstName: 'Test',
+          lastName: 'User',
+          password: 'password12345',
+        },
+        adminToken,
+      );
 
       expect(response.status).toBe(400);
     });
@@ -562,7 +609,7 @@ describe('User Routes', () => {
       const response = await testClient.put(
         `/users/${caseworkerUser.id}`,
         { email: null },
-        adminToken
+        adminToken,
       );
       expect(response.status).toBe(400);
     });
@@ -590,7 +637,7 @@ describe('User Routes', () => {
       const response = await testClient.put(
         `/users/${caseworkerUser.id}`,
         { password: 'brand-new-password' },
-        adminToken
+        adminToken,
       );
       const result = await response.json();
 
@@ -609,7 +656,7 @@ describe('User Routes', () => {
       const response = await testClient.put(
         `/users/${caseworkerUser.id}`,
         { password: 'eleven-char' },
-        adminToken
+        adminToken,
       );
       expect(response.status).toBe(400);
     });
@@ -618,7 +665,7 @@ describe('User Routes', () => {
       const response = await testClient.put(
         `/users/${caseworkerUser.id}`,
         { password: 'twelve-chars' },
-        adminToken
+        adminToken,
       );
       expect(response.status).toBe(200);
     });
@@ -637,7 +684,7 @@ describe('User Routes', () => {
       const response = await testClient.put(
         `/users/${adminUser.id}`,
         { role: 'CASEWORKER' },
-        adminToken
+        adminToken,
       );
       const result = await response.json();
 
@@ -652,7 +699,7 @@ describe('User Routes', () => {
       const response = await testClient.put(
         `/users/${adminUser.id}`,
         { firstName: 'Still', role: 'ADMIN' },
-        adminToken
+        adminToken,
       );
       const result = await response.json();
 
@@ -671,7 +718,11 @@ describe('User Routes', () => {
         },
       });
 
-      const response = await testClient.put(`/users/${admin2.id}`, { role: 'SUPERVISOR' }, adminToken);
+      const response = await testClient.put(
+        `/users/${admin2.id}`,
+        { role: 'SUPERVISOR' },
+        adminToken,
+      );
       const result = await response.json();
 
       expect(response.status).toBe(200);
@@ -682,7 +733,7 @@ describe('User Routes', () => {
       // Guarded at the service layer: through the route the acting admin is
       // always an active admin, so the target can never be the last one.
       await expect(
-        userService.updateUser(adminUser.id, { role: 'CASEWORKER' }, caseworkerUser.id)
+        userService.updateUser(adminUser.id, { role: 'CASEWORKER' }, caseworkerUser.id),
       ).rejects.toMatchObject({ status: 400 });
 
       const dbUser = await testDb.user.findUnique({ where: { id: adminUser.id } });
@@ -695,7 +746,7 @@ describe('User Routes', () => {
       const response = await testClient.put(
         `/users/${caseworkerUser.id}`,
         { firstName: 'Resurrected' },
-        adminToken
+        adminToken,
       );
       expect(response.status).toBe(404);
 
@@ -709,7 +760,7 @@ describe('User Routes', () => {
       const response = await testClient.post(
         `/users/${caseworkerUser.id}/password`,
         { password: 'reset-password-1' },
-        adminToken
+        adminToken,
       );
       const result = await response.json();
 
@@ -733,13 +784,17 @@ describe('User Routes', () => {
       const response = await testClient.post(
         `/users/${caseworkerUser.id}/password`,
         { password: 'eleven-char' }, // 11 — one below the minimum
-        adminToken
+        adminToken,
       );
       expect(response.status).toBe(400);
     });
 
     it('should return 404 for a non-existent user', async () => {
-      const response = await testClient.post('/users/99999/password', { password: 'password12345' }, adminToken);
+      const response = await testClient.post(
+        '/users/99999/password',
+        { password: 'password12345' },
+        adminToken,
+      );
       expect(response.status).toBe(404);
     });
 
@@ -747,7 +802,7 @@ describe('User Routes', () => {
       const response = await testClient.post(
         `/users/${caseworkerUser.id}/password`,
         { password: 'password12345' },
-        supervisorToken
+        supervisorToken,
       );
       expect(response.status).toBe(403);
     });
@@ -772,7 +827,7 @@ describe('User Routes', () => {
       await testClient.post(
         `/users/${caseworkerUser.id}/password`,
         { password: 'reset-password-1' },
-        adminToken
+        adminToken,
       );
 
       expect(await versionOf(caseworkerUser.id)).toBe(before + 1);
@@ -784,7 +839,7 @@ describe('User Routes', () => {
       await testClient.put(
         `/users/${caseworkerUser.id}`,
         { password: 'brand-new-password' },
-        adminToken
+        adminToken,
       );
 
       expect(await versionOf(caseworkerUser.id)).toBe(before + 1);
@@ -796,7 +851,7 @@ describe('User Routes', () => {
       await testClient.put(
         `/users/${caseworkerUser.id}`,
         { firstName: 'Renamed', email: 'renamed@example.com' },
-        adminToken
+        adminToken,
       );
 
       expect(await versionOf(caseworkerUser.id)).toBe(before);
@@ -858,7 +913,7 @@ describe('User Routes', () => {
       await testClient.delete(`/users/${caseworkerUser.id}`, adminToken);
 
       await expect(
-        authService.login({ login: 'caseworker', password: 'password123' })
+        authService.login({ login: 'caseworker', password: 'password123' }),
       ).rejects.toMatchObject({ status: 401 });
     });
 
@@ -876,9 +931,9 @@ describe('User Routes', () => {
     it('should refuse to delete the last remaining admin', async () => {
       // Guarded at the service layer: through the route the acting admin is
       // always an active admin, so the target can never be the last one.
-      await expect(
-        userService.deleteUser(adminUser.id, caseworkerUser.id)
-      ).rejects.toMatchObject({ status: 400 });
+      await expect(userService.deleteUser(adminUser.id, caseworkerUser.id)).rejects.toMatchObject({
+        status: 400,
+      });
 
       const row = await findRowIncludingDeleted(adminUser.id);
       expect(row?.deletedAt).toBeNull();

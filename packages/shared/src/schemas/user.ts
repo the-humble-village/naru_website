@@ -21,16 +21,18 @@ export const UserCreateSchema = z.object({
 // User update schema (partial fields for updates)
 // `password` is the admin password-reset path: when present the plain password is
 // hashed server-side and replaces passwordHash. It is never echoed back.
-export const UserUpdateSchema = z.object({
-  login: z.string().min(1).max(255).optional(),
-  // Not nullable: these can be changed, not removed.
-  email: z.string().email().optional(),
-  firstName: z.string().trim().min(1).max(255).optional(),
-  lastName: z.string().trim().min(1).max(255).optional(),
-  role: RoleSchema.optional(),
-  lang: z.string().max(5).optional(),
-  password: z.string().min(12).optional(),
-}).partial();
+export const UserUpdateSchema = z
+  .object({
+    login: z.string().min(1).max(255).optional(),
+    // Not nullable: these can be changed, not removed.
+    email: z.string().email().optional(),
+    firstName: z.string().trim().min(1).max(255).optional(),
+    lastName: z.string().trim().min(1).max(255).optional(),
+    role: RoleSchema.optional(),
+    lang: z.string().max(5).optional(),
+    password: z.string().min(12).optional(),
+  })
+  .partial();
 
 // Dedicated password reset payload (admin resetting another user's password)
 export const UserPasswordResetSchema = z.object({

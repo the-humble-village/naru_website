@@ -1,11 +1,6 @@
-import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
-import {
-  SearchQuerySchema,
-  type UserRead,
-  type TokenPayload,
-} from '@naru/shared';
+import { SearchQuerySchema, type TokenPayload, type UserRead } from '@naru/shared';
+import { Hono } from 'hono';
 import { auth } from '../middleware/auth.js';
 import * as searchService from '../services/search.service.js';
 

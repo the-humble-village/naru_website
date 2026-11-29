@@ -1,16 +1,16 @@
+import type { ReportSlug } from '@naru/shared';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import type { ReportSlug } from '@naru/shared';
-import { reportsApi, type ReportParams } from '../../api/reports';
 import { adminApi } from '../../api/admin';
 import { programsApi } from '../../api/programs';
+import { type ReportParams, reportsApi } from '../../api/reports';
 import {
   EmptyState,
   FilterBar,
+  type FilterValues,
   LoadingState,
   PageHeader,
-  type FilterValues,
 } from '../../components';
 import { ReportChart, ReportTable, useReportText } from './ReportTable';
 
@@ -79,7 +79,7 @@ export const ReportDetailPage: React.FC = () => {
 
   const siteOptions = useMemo(
     () => sites.map((site) => ({ id: site.id, title: site.title })),
-    [sites]
+    [sites],
   );
 
   const communityOptions = useMemo(
@@ -87,12 +87,12 @@ export const ReportDetailPage: React.FC = () => {
       communities
         .filter((community) => !draft.siteId || (community.siteId ?? null) === draft.siteId)
         .map((community) => ({ id: community.id, title: community.title })),
-    [communities, draft.siteId]
+    [communities, draft.siteId],
   );
 
   const programOptions = useMemo(
     () => (programData?.items ?? []).map((program) => ({ id: program.id, title: program.name })),
-    [programData]
+    [programData],
   );
 
   const {
@@ -113,7 +113,7 @@ export const ReportDetailPage: React.FC = () => {
   const handleChange = useCallback((next: FilterValues) => {
     setDraft((previous) => {
       const siteChanged = next.siteId !== previous.siteId;
-      return { ...next, communityId: siteChanged ? null : next.communityId ?? null };
+      return { ...next, communityId: siteChanged ? null : (next.communityId ?? null) };
     });
   }, []);
 
@@ -155,11 +155,7 @@ export const ReportDetailPage: React.FC = () => {
   if (notFound) {
     return (
       <div>
-        <PageHeader
-          title={t('reports.not_found_title')}
-          backTo="/reports"
-          backLabel={backLabel}
-        />
+        <PageHeader title={t('reports.not_found_title')} backTo="/reports" backLabel={backLabel} />
         <EmptyState message={t('reports.not_found')} />
       </div>
     );

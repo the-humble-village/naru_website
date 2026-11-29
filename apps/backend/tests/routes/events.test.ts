@@ -1,18 +1,18 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { Enrollment } from '@prisma/client';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
 import eventsRoutes from '@/routes/events';
 import visitsRoutes from '@/routes/visits';
-import {
-  testDb,
-  createTestUser,
-  createTestChild,
-  createTestProgram,
-  createTestEnrollment,
-  createTestVisit,
-} from '../setup';
 import { mountRoutes, tokenFor } from '../http';
+import {
+  createTestChild,
+  createTestEnrollment,
+  createTestProgram,
+  createTestUser,
+  createTestVisit,
+  testDb,
+} from '../setup';
 
 const client = mountRoutes('/events', eventsRoutes);
 const visitClient = mountRoutes('/visits', visitsRoutes);
@@ -23,13 +23,25 @@ describe('Event Routes', () => {
   let enrollment: Enrollment;
 
   beforeEach(async () => {
-    const caseworker = await createTestUser({ login: 'cw', email: 'cw@example.com', role: 'CASEWORKER' });
-    const supervisor = await createTestUser({ login: 'sv', email: 'sv@example.com', role: 'SUPERVISOR' });
+    const caseworker = await createTestUser({
+      login: 'cw',
+      email: 'cw@example.com',
+      role: 'CASEWORKER',
+    });
+    const supervisor = await createTestUser({
+      login: 'sv',
+      email: 'sv@example.com',
+      role: 'SUPERVISOR',
+    });
 
     caseworkerToken = tokenFor(caseworker);
     supervisorToken = tokenFor(supervisor);
 
-    const program = await createTestProgram({ name: 'Nutrition', kind: 'NUTRITION', subjectType: 'CHILD' });
+    const program = await createTestProgram({
+      name: 'Nutrition',
+      kind: 'NUTRITION',
+      subjectType: 'CHILD',
+    });
     const child = await createTestChild({ name: 'Ana' });
     enrollment = await createTestEnrollment(program.id, { childId: child.id });
   });
@@ -59,7 +71,11 @@ describe('Event Routes', () => {
 
   describe('POST /events', () => {
     it('creates an event', async () => {
-      const res = await client.post('/events', newEvent({ notes: 'At the church' }), caseworkerToken);
+      const res = await client.post(
+        '/events',
+        newEvent({ notes: 'At the church' }),
+        caseworkerToken,
+      );
       expect(res.status).toBe(201);
 
       const body = await res.json();
@@ -76,7 +92,7 @@ describe('Event Routes', () => {
       const res = await client.post(
         '/events',
         newEvent({ eventDate: '2026-03-01T23:30:00Z' }),
-        caseworkerToken
+        caseworkerToken,
       );
       expect(res.status).toBe(201);
       expect((await res.json()).eventDate).toBe('2026-03-01');
@@ -88,7 +104,11 @@ describe('Event Routes', () => {
     });
 
     it('rejects a malformed date', async () => {
-      const res = await client.post('/events', newEvent({ eventDate: 'March 1st' }), caseworkerToken);
+      const res = await client.post(
+        '/events',
+        newEvent({ eventDate: 'March 1st' }),
+        caseworkerToken,
+      );
       expect(res.status).toBe(400);
     });
 
@@ -100,9 +120,21 @@ describe('Event Routes', () => {
 
   describe('GET /events', () => {
     beforeEach(async () => {
-      await client.post('/events', newEvent({ name: 'January', eventDate: '2026-01-10' }), caseworkerToken);
-      await client.post('/events', newEvent({ name: 'March', eventDate: '2026-03-10' }), caseworkerToken);
-      await client.post('/events', newEvent({ name: 'February', eventDate: '2026-02-10' }), caseworkerToken);
+      await client.post(
+        '/events',
+        newEvent({ name: 'January', eventDate: '2026-01-10' }),
+        caseworkerToken,
+      );
+      await client.post(
+        '/events',
+        newEvent({ name: 'March', eventDate: '2026-03-10' }),
+        caseworkerToken,
+      );
+      await client.post(
+        '/events',
+        newEvent({ name: 'February', eventDate: '2026-02-10' }),
+        caseworkerToken,
+      );
     });
 
     it('orders by eventDate descending', async () => {
@@ -113,7 +145,11 @@ describe('Event Routes', () => {
       expect(body.total).toBe(3);
       expect(body.skip).toBe(0);
       expect(body.limit).toBe(50);
-      expect(body.items.map((e: { name: unknown }) => e.name)).toEqual(['March', 'February', 'January']);
+      expect(body.items.map((e: { name: unknown }) => e.name)).toEqual([
+        'March',
+        'February',
+        'January',
+      ]);
       expect(body.items[0]).not.toHaveProperty('deletedAt');
     });
 
@@ -155,7 +191,10 @@ describe('Event Routes', () => {
       const created = await (await client.post('/events', newEvent(), caseworkerToken)).json();
 
       await createTestVisit(enrollment.id, { eventId: created.id });
-      await createTestVisit(enrollment.id, { eventId: created.id, visitDate: new Date('2026-03-02') });
+      await createTestVisit(enrollment.id, {
+        eventId: created.id,
+        visitDate: new Date('2026-03-02'),
+      });
       await createTestVisit(enrollment.id, { visitDate: new Date('2026-03-03') });
 
       const res = await client.get(`/events/${created.id}`, caseworkerToken);
@@ -185,7 +224,7 @@ describe('Event Routes', () => {
       const res = await client.put(
         `/events/${created.id}`,
         { name: 'Fathers Day', eventDate: '2026-06-21', notes: 'Rescheduled' },
-        caseworkerToken
+        caseworkerToken,
       );
       expect(res.status).toBe(200);
 

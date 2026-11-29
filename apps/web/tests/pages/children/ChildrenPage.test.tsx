@@ -1,13 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { ChildrenPage } from '@/pages/children/ChildrenPage';
-import { childrenApi } from '@/api/children';
-import { adminApi } from '@/api/admin';
+
 import type { ChildRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminApi } from '@/api/admin';
+import { childrenApi } from '@/api/children';
+import { ChildrenPage } from '@/pages/children/ChildrenPage';
 
 vi.mock('@/api/children', () => ({
   childrenApi: {
@@ -53,7 +53,7 @@ const renderPage = () => {
       <QueryClientProvider client={queryClient}>
         <ChildrenPage />
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -103,7 +103,7 @@ describe('ChildrenPage', () => {
 
     await waitFor(() => {
       expect(childrenApi.listChildren).toHaveBeenLastCalledWith(
-        expect.objectContaining({ siteId: 9, skip: 0 })
+        expect.objectContaining({ siteId: 9, skip: 0 }),
       );
     });
   });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { PhoneSchema } from './phone.js';
 import { DateOnlySchema, ExitReasonEnum, NutritionalStatusEnum } from './enums.js';
+import { PhoneSchema } from './phone.js';
 import { ProgramReadSchema } from './program.js';
 
 export const PregnancyEnrollmentDetailSchema = z.object({
@@ -39,10 +39,10 @@ const EnrollmentAdmissionSchema = z.object({
 // the row with a field-level message instead of a Postgres error.
 function exactlyOneSubject(
   value: z.infer<typeof EnrollmentSubjectSchema>,
-  ctx: z.RefinementCtx
+  ctx: z.RefinementCtx,
 ): void {
   const populated = (['motherId', 'childId', 'personId', 'familyId'] as const).filter(
-    (key) => value[key] !== undefined && value[key] !== null
+    (key) => value[key] !== undefined && value[key] !== null,
   );
 
   if (populated.length !== 1) {

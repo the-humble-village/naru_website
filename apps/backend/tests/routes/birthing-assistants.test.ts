@@ -1,12 +1,12 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { User } from '@prisma/client';
-import { describe, it, expect, beforeEach } from 'vitest';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import jwt from 'jsonwebtoken';
-import birthingAssistantRoutes from '@/routes/birthing-assistants';
-import { testDb, createTestUser, createTestCommunity, createTestTraining } from '../setup';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { appConfig } from '@/config';
+import birthingAssistantRoutes from '@/routes/birthing-assistants';
+import { createTestCommunity, createTestTraining, createTestUser, testDb } from '../setup';
 
 // Create test app with birthing assistants routes and error handler
 const app = new Hono();
@@ -23,11 +23,7 @@ app.route('/birthing-assistants', birthingAssistantRoutes);
 
 // Helper to create JWT tokens
 const createTokens = (userId: number, role: string, lang: string = 'en') => {
-  const accessToken = jwt.sign(
-    { userId, role, lang },
-    appConfig.JWT_SECRET,
-    { expiresIn: '15m' }
-  );
+  const accessToken = jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
   return accessToken;
 };
 
@@ -131,11 +127,15 @@ describe('Birthing Assistant Routes', () => {
       const training = await createTestTraining('Test Training');
 
       // Create a birthing assistant with associations
-      await testClient.post('/birthing-assistants', {
-        name: 'Test BA',
-        communityIds: [community.id],
-        trainingIds: [training.id],
-      }, supervisorToken);
+      await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Test BA',
+          communityIds: [community.id],
+          trainingIds: [training.id],
+        },
+        supervisorToken,
+      );
 
       const response = await testClient.get('/birthing-assistants', caseworkerToken);
 
@@ -144,12 +144,8 @@ describe('Birthing Assistant Routes', () => {
       expect(data).toHaveLength(1);
       expect(data[0]).toMatchObject({
         name: 'Test BA',
-        servedCommunities: [
-          { id: community.id, title: 'Test Community' }
-        ],
-        trainingsReceived: [
-          { id: training.id, title: 'Test Training' }
-        ],
+        servedCommunities: [{ id: community.id, title: 'Test Community' }],
+        trainingsReceived: [{ id: training.id, title: 'Test Training' }],
       });
     });
 
@@ -161,11 +157,15 @@ describe('Birthing Assistant Routes', () => {
       const keptTraining = await createTestTraining('Kept Training');
       const doomedTraining = await createTestTraining('Doomed Training');
 
-      const created = await testClient.post('/birthing-assistants', {
-        name: 'Association BA',
-        communityIds: [keptCommunity.id, doomedCommunity.id],
-        trainingIds: [keptTraining.id, doomedTraining.id],
-      }, supervisorToken);
+      const created = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Association BA',
+          communityIds: [keptCommunity.id, doomedCommunity.id],
+          trainingIds: [keptTraining.id, doomedTraining.id],
+        },
+        supervisorToken,
+      );
       const { id } = await created.json();
 
       await testDb.community.update({
@@ -179,11 +179,17 @@ describe('Birthing Assistant Routes', () => {
 
       const listed = await (await testClient.get('/birthing-assistants', caseworkerToken)).json();
       const fromList = listed.find((ba: { id: unknown }) => ba.id === id);
-      expect(fromList.servedCommunities).toEqual([{ id: keptCommunity.id, title: 'Kept Community' }]);
+      expect(fromList.servedCommunities).toEqual([
+        { id: keptCommunity.id, title: 'Kept Community' },
+      ]);
       expect(fromList.trainingsReceived).toEqual([{ id: keptTraining.id, title: 'Kept Training' }]);
 
-      const fetched = await (await testClient.get(`/birthing-assistants/${id}`, caseworkerToken)).json();
-      expect(fetched.servedCommunities).toEqual([{ id: keptCommunity.id, title: 'Kept Community' }]);
+      const fetched = await (
+        await testClient.get(`/birthing-assistants/${id}`, caseworkerToken)
+      ).json();
+      expect(fetched.servedCommunities).toEqual([
+        { id: keptCommunity.id, title: 'Kept Community' },
+      ]);
       expect(fetched.trainingsReceived).toEqual([{ id: keptTraining.id, title: 'Kept Training' }]);
     });
 
@@ -198,22 +204,22 @@ describe('Birthing Assistant Routes', () => {
       const community = await createTestCommunity({ title: 'Test Community' });
       const training = await createTestTraining('Test Training');
 
-      const response = await testClient.post('/birthing-assistants', {
-        name: 'New BA',
-        communityIds: [community.id],
-        trainingIds: [training.id],
-      }, supervisorToken);
+      const response = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'New BA',
+          communityIds: [community.id],
+          trainingIds: [training.id],
+        },
+        supervisorToken,
+      );
 
       expect(response.status).toBe(201);
       const data = await response.json();
       expect(data).toMatchObject({
         name: 'New BA',
-        servedCommunities: [
-          { id: community.id, title: 'Test Community' }
-        ],
-        trainingsReceived: [
-          { id: training.id, title: 'Test Training' }
-        ],
+        servedCommunities: [{ id: community.id, title: 'Test Community' }],
+        trainingsReceived: [{ id: training.id, title: 'Test Training' }],
       });
       expect(data.id).toBeDefined();
       expect(data.createdAt).toBeDefined();
@@ -221,9 +227,13 @@ describe('Birthing Assistant Routes', () => {
     });
 
     it('should create birthing assistant with minimal data', async () => {
-      const response = await testClient.post('/birthing-assistants', {
-        name: 'Minimal BA',
-      }, supervisorToken);
+      const response = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Minimal BA',
+        },
+        supervisorToken,
+      );
 
       expect(response.status).toBe(201);
       const data = await response.json();
@@ -237,10 +247,14 @@ describe('Birthing Assistant Routes', () => {
     it('should handle localId for offline sync', async () => {
       const localId = '550e8400-e29b-41d4-a716-446655440000';
 
-      const response = await testClient.post('/birthing-assistants', {
-        name: 'Offline BA',
-        localId,
-      }, supervisorToken);
+      const response = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Offline BA',
+          localId,
+        },
+        supervisorToken,
+      );
 
       expect(response.status).toBe(201);
       const data = await response.json();
@@ -251,16 +265,24 @@ describe('Birthing Assistant Routes', () => {
       const localId = '550e8400-e29b-41d4-a716-446655440000';
 
       // Create first birthing assistant
-      await testClient.post('/birthing-assistants', {
-        name: 'First BA',
-        localId,
-      }, supervisorToken);
+      await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'First BA',
+          localId,
+        },
+        supervisorToken,
+      );
 
       // Try to create second with same localId
-      const response = await testClient.post('/birthing-assistants', {
-        name: 'Second BA',
-        localId,
-      }, supervisorToken);
+      const response = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Second BA',
+          localId,
+        },
+        supervisorToken,
+      );
 
       expect(response.status).toBe(400);
       const data = await response.json();
@@ -268,10 +290,14 @@ describe('Birthing Assistant Routes', () => {
     });
 
     it('should return 400 for non-existent community', async () => {
-      const response = await testClient.post('/birthing-assistants', {
-        name: 'Test BA',
-        communityIds: [99999],
-      }, supervisorToken);
+      const response = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Test BA',
+          communityIds: [99999],
+        },
+        supervisorToken,
+      );
 
       expect(response.status).toBe(400);
       const data = await response.json();
@@ -279,10 +305,14 @@ describe('Birthing Assistant Routes', () => {
     });
 
     it('should return 400 for non-existent training', async () => {
-      const response = await testClient.post('/birthing-assistants', {
-        name: 'Test BA',
-        trainingIds: [99999],
-      }, supervisorToken);
+      const response = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Test BA',
+          trainingIds: [99999],
+        },
+        supervisorToken,
+      );
 
       expect(response.status).toBe(400);
       const data = await response.json();
@@ -297,9 +327,13 @@ describe('Birthing Assistant Routes', () => {
     });
 
     it('should return 403 for caseworker role', async () => {
-      const response = await testClient.post('/birthing-assistants', {
-        name: 'Test BA',
-      }, caseworkerToken);
+      const response = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Test BA',
+        },
+        caseworkerToken,
+      );
       expect(response.status).toBe(403);
     });
 
@@ -314,10 +348,14 @@ describe('Birthing Assistant Routes', () => {
       const community = await createTestCommunity({ title: 'Test Community' });
 
       // Create birthing assistant
-      const createResponse = await testClient.post('/birthing-assistants', {
-        name: 'Test BA',
-        communityIds: [community.id],
-      }, supervisorToken);
+      const createResponse = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Test BA',
+          communityIds: [community.id],
+        },
+        supervisorToken,
+      );
       const created = await createResponse.json();
 
       const response = await testClient.get(`/birthing-assistants/${created.id}`, caseworkerToken);
@@ -327,9 +365,7 @@ describe('Birthing Assistant Routes', () => {
       expect(data).toMatchObject({
         id: created.id,
         name: 'Test BA',
-        servedCommunities: [
-          { id: community.id, title: 'Test Community' }
-        ],
+        servedCommunities: [{ id: community.id, title: 'Test Community' }],
       });
     });
 
@@ -351,42 +387,54 @@ describe('Birthing Assistant Routes', () => {
       const training = await createTestTraining('Test Training');
 
       // Create birthing assistant
-      const createResponse = await testClient.post('/birthing-assistants', {
-        name: 'Original BA',
-        communityIds: [community1.id],
-      }, supervisorToken);
+      const createResponse = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Original BA',
+          communityIds: [community1.id],
+        },
+        supervisorToken,
+      );
       const created = await createResponse.json();
 
-      const response = await testClient.put(`/birthing-assistants/${created.id}`, {
-        name: 'Updated BA',
-        communityIds: [community2.id],
-        trainingIds: [training.id],
-      }, supervisorToken);
+      const response = await testClient.put(
+        `/birthing-assistants/${created.id}`,
+        {
+          name: 'Updated BA',
+          communityIds: [community2.id],
+          trainingIds: [training.id],
+        },
+        supervisorToken,
+      );
 
       expect(response.status).toBe(200);
       const data = await response.json();
       expect(data).toMatchObject({
         id: created.id,
         name: 'Updated BA',
-        servedCommunities: [
-          { id: community2.id, title: 'Community 2' }
-        ],
-        trainingsReceived: [
-          { id: training.id, title: 'Test Training' }
-        ],
+        servedCommunities: [{ id: community2.id, title: 'Community 2' }],
+        trainingsReceived: [{ id: training.id, title: 'Test Training' }],
       });
     });
 
     it('should update partial fields', async () => {
       // Create birthing assistant
-      const createResponse = await testClient.post('/birthing-assistants', {
-        name: 'Original BA',
-      }, supervisorToken);
+      const createResponse = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'Original BA',
+        },
+        supervisorToken,
+      );
       const created = await createResponse.json();
 
-      const response = await testClient.put(`/birthing-assistants/${created.id}`, {
-        name: 'Updated Name Only',
-      }, supervisorToken);
+      const response = await testClient.put(
+        `/birthing-assistants/${created.id}`,
+        {
+          name: 'Updated Name Only',
+        },
+        supervisorToken,
+      );
 
       expect(response.status).toBe(200);
       const data = await response.json();
@@ -401,16 +449,24 @@ describe('Birthing Assistant Routes', () => {
     });
 
     it('should return 403 for caseworker role', async () => {
-      const response = await testClient.put('/birthing-assistants/1', {
-        name: 'Updated BA',
-      }, caseworkerToken);
+      const response = await testClient.put(
+        '/birthing-assistants/1',
+        {
+          name: 'Updated BA',
+        },
+        caseworkerToken,
+      );
       expect(response.status).toBe(403);
     });
 
     it('should return 404 for non-existent birthing assistant', async () => {
-      const response = await testClient.put('/birthing-assistants/99999', {
-        name: 'Updated BA',
-      }, supervisorToken);
+      const response = await testClient.put(
+        '/birthing-assistants/99999',
+        {
+          name: 'Updated BA',
+        },
+        supervisorToken,
+      );
       expect(response.status).toBe(404);
     });
   });
@@ -418,12 +474,19 @@ describe('Birthing Assistant Routes', () => {
   describe('DELETE /birthing-assistants/:id', () => {
     it('should delete birthing assistant successfully (supervisor)', async () => {
       // Create birthing assistant
-      const createResponse = await testClient.post('/birthing-assistants', {
-        name: 'To Delete BA',
-      }, supervisorToken);
+      const createResponse = await testClient.post(
+        '/birthing-assistants',
+        {
+          name: 'To Delete BA',
+        },
+        supervisorToken,
+      );
       const created = await createResponse.json();
 
-      const response = await testClient.delete(`/birthing-assistants/${created.id}`, supervisorToken);
+      const response = await testClient.delete(
+        `/birthing-assistants/${created.id}`,
+        supervisorToken,
+      );
 
       expect(response.status).toBe(200);
       const data = await response.json();
@@ -431,7 +494,7 @@ describe('Birthing Assistant Routes', () => {
 
       // Verify it's actually soft deleted (check that deletedAt is set)
       const deletedRecord = await testDb.birthingAssistant.findFirst({
-        where: { id: created.id, deletedAt: { not: null } }
+        where: { id: created.id, deletedAt: { not: null } },
       });
       expect(deletedRecord).not.toBeNull();
       expect(deletedRecord?.deletedAt).toBeDefined();

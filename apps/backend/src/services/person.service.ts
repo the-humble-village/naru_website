@@ -1,12 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { type PersonCreate, type PersonRead, type PersonUpdate, type UserRead } from '@naru/shared';
 import type { Prisma } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
-import {
-  type PersonCreate,
-  type PersonUpdate,
-  type PersonRead,
-  type UserRead,
-} from '@naru/shared';
 import prisma from '../db.js';
 
 const PERSON_SELECT = {
@@ -146,7 +142,7 @@ export async function getPersonById(personId: number, user: UserRead): Promise<P
 export async function updatePerson(
   personId: number,
   data: PersonUpdate,
-  user: UserRead
+  user: UserRead,
 ): Promise<PersonRead> {
   const existing = await prisma.person.findUnique({
     where: { id: personId },
@@ -215,7 +211,7 @@ export async function deletePerson(personId: number, user: UserRead): Promise<vo
  * `mother.midwifeId` exists to serve (WEB_DESIGN_V2.md §6).
  */
 export async function listAssignedMothers(
-  personId: number
+  personId: number,
 ): Promise<Array<{ id: number; name: string; communityId: number | null }>> {
   const person = await prisma.person.findUnique({
     where: { id: personId },

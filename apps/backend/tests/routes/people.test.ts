@@ -1,17 +1,18 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { beforeEach, describe, expect, it } from 'vitest';
 import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
 import peopleRoutes from '@/routes/people';
+import { mountRoutes, tokenFor } from '../http';
 import {
-  testDb,
-  createTestUser,
+  createTestCommunity,
+  createTestEnrollment,
   createTestMother,
   createTestPerson,
-  createTestCommunity,
   createTestProgram,
-  createTestEnrollment,
+  createTestUser,
+  testDb,
 } from '../setup';
-import { mountRoutes, tokenFor } from '../http';
 
 const client = mountRoutes('/people', peopleRoutes);
 
@@ -20,8 +21,16 @@ describe('People Routes', () => {
   let supervisorToken: string;
 
   beforeEach(async () => {
-    const caseworker = await createTestUser({ login: 'cw', email: 'cw@example.com', role: 'CASEWORKER' });
-    const supervisor = await createTestUser({ login: 'sv', email: 'sv@example.com', role: 'SUPERVISOR' });
+    const caseworker = await createTestUser({
+      login: 'cw',
+      email: 'cw@example.com',
+      role: 'CASEWORKER',
+    });
+    const supervisor = await createTestUser({
+      login: 'sv',
+      email: 'sv@example.com',
+      role: 'SUPERVISOR',
+    });
 
     caseworkerToken = tokenFor(caseworker);
     supervisorToken = tokenFor(supervisor);
@@ -51,7 +60,7 @@ describe('People Routes', () => {
       const res = await client.post(
         '/people',
         { name: 'Full', sex: 'FEMALE', phone: '5512-3344', communityId: community.id },
-        caseworkerToken
+        caseworkerToken,
       );
 
       const body = await res.json();
@@ -105,10 +114,14 @@ describe('People Routes', () => {
       });
       const person = await createTestPerson({ name: 'Left' });
 
-      await createTestEnrollment(midwives.id, { personId: person.id }, {
-        exitedAt: new Date('2026-04-01'),
-        exitReason: 'WITHDREW',
-      });
+      await createTestEnrollment(
+        midwives.id,
+        { personId: person.id },
+        {
+          exitedAt: new Date('2026-04-01'),
+          exitReason: 'WITHDREW',
+        },
+      );
 
       const res = await client.get(`/people?programId=${midwives.id}`, caseworkerToken);
       expect((await res.json()).total).toBe(0);

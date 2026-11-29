@@ -1,7 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { type LookupRead, type LookupReorder } from '@naru/shared';
 import type { Prisma } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
-import { type LookupRead, type LookupReorder } from '@naru/shared';
 import prisma from '../db.js';
 
 /**
@@ -15,18 +16,16 @@ export type LookupTableName =
   | 'examination-types';
 
 // Tables carrying a sortOrder column, which are the ones that support reorder.
-const SORTABLE_TABLES = new Set<LookupTableName>([
-  'examination-types',
-]);
+const SORTABLE_TABLES = new Set<LookupTableName>(['examination-types']);
 
 /**
  * Mapping of table names to Prisma model names
  */
 const TABLE_MODEL_MAP = {
-  'communities': 'community',
-  'sites': 'site',
-  'resources': 'resource',
-  'training': 'training',
+  communities: 'community',
+  sites: 'site',
+  resources: 'resource',
+  training: 'training',
   'examination-types': 'examinationType',
 } as const;
 
@@ -63,7 +62,8 @@ type LookupPayload = { title?: string; siteId?: number | null; defaultUnit?: str
 
 function extraColumns(table: LookupTableName, data: LookupPayload) {
   if (table === 'communities' && data.siteId !== undefined) return { siteId: data.siteId };
-  if (table === 'resources' && data.defaultUnit !== undefined) return { defaultUnit: data.defaultUnit };
+  if (table === 'resources' && data.defaultUnit !== undefined)
+    return { defaultUnit: data.defaultUnit };
   return {};
 }
 
@@ -98,9 +98,7 @@ export async function listLookupEntries(table: string): Promise<LookupRead[]> {
       createdAt: true,
       updatedAt: true,
     },
-    orderBy: isSortable
-      ? [{ sortOrder: 'asc' }, { id: 'asc' }]
-      : { title: 'asc' },
+    orderBy: isSortable ? [{ sortOrder: 'asc' }, { id: 'asc' }] : { title: 'asc' },
   });
 
   const entriesRead: LookupRead[] = entries.map((entry) => ({
@@ -166,7 +164,11 @@ export async function createLookupEntry(table: string, data: LookupPayload): Pro
 /**
  * Update a lookup entry by ID
  */
-export async function updateLookupEntry(table: string, id: number, data: LookupPayload): Promise<LookupRead> {
+export async function updateLookupEntry(
+  table: string,
+  id: number,
+  data: LookupPayload,
+): Promise<LookupRead> {
   if (!validateTableName(table)) {
     throw new HTTPException(400, { message: `Invalid table name: ${table}` });
   }
@@ -246,8 +248,8 @@ export async function reorderLookupEntries(table: string, items: LookupReorder):
       model.update({
         where: { id: item.id },
         data: { sortOrder: item.sortOrder },
-      })
-    )
+      }),
+    ),
   );
 }
 

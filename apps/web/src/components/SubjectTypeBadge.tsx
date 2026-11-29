@@ -1,5 +1,5 @@
-import React from 'react';
 import type { SubjectType, TranslationKey } from '@naru/shared';
+import React from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 
 export interface SubjectTypeBadgeProps {

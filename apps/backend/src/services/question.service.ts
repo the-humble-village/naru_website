@@ -1,7 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { HTTPException } from 'hono/http-exception';
+
+import { type QuestionCreate, type QuestionRead, type QuestionUpdate } from '@naru/shared';
 import { Prisma, type Question } from '@prisma/client';
-import { type QuestionCreate, type QuestionUpdate, type QuestionRead } from '@naru/shared';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 
 function fmt(q: Question): QuestionRead {

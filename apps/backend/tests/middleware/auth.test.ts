@@ -1,9 +1,10 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect, beforeEach } from 'vitest';
+
 import jwt from 'jsonwebtoken';
+import { beforeEach, describe, expect, it } from 'vitest';
 import app from '@/app';
-import { createTestUser, testDb } from '../setup';
 import { appConfig } from '@/config';
+import { createTestUser, testDb } from '../setup';
 
 // Exercises the real app so the global onError, the security headers and the auth
 // middleware are all in the path — these behaviours only compose correctly together.
@@ -12,7 +13,7 @@ const get = (path: string, token?: string) =>
   app.request(
     new Request(`http://localhost${path}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
+    }),
   );
 
 describe('auth middleware', () => {
@@ -72,7 +73,7 @@ describe('auth middleware', () => {
     const token = jwt.sign(
       { userId, role: 'CASEWORKER', lang: 'en' },
       appConfig.JWT_REFRESH_SECRET,
-      { expiresIn: '15m' }
+      { expiresIn: '15m' },
     );
 
     expect((await get('/api/users/me', token)).status).toBe(401);
@@ -80,9 +81,9 @@ describe('auth middleware', () => {
 
   it('rejects an unsigned (alg: none) token', async () => {
     const unsigned = `${Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString(
-      'base64url'
+      'base64url',
     )}.${Buffer.from(JSON.stringify({ userId, role: 'ADMIN', lang: 'en' })).toString(
-      'base64url'
+      'base64url',
     )}.`;
 
     expect((await get('/api/users/me', unsigned)).status).toBe(401);

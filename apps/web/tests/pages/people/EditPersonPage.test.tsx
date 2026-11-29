@@ -1,14 +1,14 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import type { PersonRead } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { EditPersonPage } from '@/pages/people/EditPersonPage';
-import { peopleApi } from '@/api/people';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
-import type { PersonRead } from '@naru/shared';
+import { peopleApi } from '@/api/people';
+import { EditPersonPage } from '@/pages/people/EditPersonPage';
 
 vi.mock('@/api/people', () => ({
   peopleApi: {
@@ -51,7 +51,7 @@ const renderPage = () => {
           <Route path="/people/:id/edit" element={<EditPersonPage />} />
         </Routes>
       </QueryClientProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -99,7 +99,7 @@ describe('EditPersonPage', () => {
     await waitFor(() => {
       expect(peopleApi.updatePerson).toHaveBeenCalledWith(
         12,
-        expect.objectContaining({ name: 'Juana R', sex: 'FEMALE', communityId: 3 })
+        expect.objectContaining({ name: 'Juana R', sex: 'FEMALE', communityId: 3 }),
       );
     });
   });

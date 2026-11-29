@@ -1,7 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect } from 'vitest';
+
+import { EnrollmentExitSchema, en, type TranslationKey, VisitCreateSchema } from '@naru/shared';
+import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { en, EnrollmentExitSchema, VisitCreateSchema, type TranslationKey } from '@naru/shared';
 import { firstFieldError } from '@/hooks/useFieldErrors';
 
 const t = (key: TranslationKey): string => en[key];
@@ -16,7 +17,7 @@ describe('firstFieldError', () => {
     const error = firstFieldError(
       EnrollmentExitSchema,
       { exitedAt: '', exitReason: 'GRADUATED' },
-      t
+      t,
     );
     expect(error).toMatch(new RegExp(`^${en['exit.exit_date']}: `));
   });

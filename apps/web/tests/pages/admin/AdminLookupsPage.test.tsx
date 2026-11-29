@@ -1,12 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { AdminLookupsPage } from '@/pages/admin/AdminLookupsPage';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi, type LookupEntry } from '@/api/admin';
+import { AdminLookupsPage } from '@/pages/admin/AdminLookupsPage';
 
 // Mock the admin API
 vi.mock('@/api/admin', () => ({
@@ -83,15 +84,13 @@ const createTestQueryClient = () => {
 
 const renderWithProviders = (
   component: React.ReactElement,
-  initialEntries: string[] = ['/admin/communities']
+  initialEntries: string[] = ['/admin/communities'],
 ) => {
   const queryClient = createTestQueryClient();
   return render(
     <MemoryRouter initialEntries={initialEntries}>
-      <QueryClientProvider client={queryClient}>
-        {component}
-      </QueryClientProvider>
-    </MemoryRouter>
+      <QueryClientProvider client={queryClient}>{component}</QueryClientProvider>
+    </MemoryRouter>,
   );
 };
 
@@ -180,7 +179,9 @@ describe('AdminLookupsPage', () => {
 
       const dialog = await screen.findByRole('dialog');
       expect(
-        within(dialog).getByText(/Existing records that already reference this community keep their current value/i)
+        within(dialog).getByText(
+          /Existing records that already reference this community keep their current value/i,
+        ),
       ).toBeInTheDocument();
       // The warning must not block: the confirm button stays enabled.
       expect(within(dialog).getByRole('button', { name: 'Delete' })).toBeEnabled();
@@ -245,8 +246,20 @@ describe('AdminLookupsPage', () => {
       const user = userEvent.setup();
       mockUseParams.mockReturnValue({ table: 'examination-types' });
       vi.mocked(adminApi.fetchLookupTable).mockResolvedValue([
-        { id: 10, title: 'Exam A', sortOrder: 0, createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
-        { id: 11, title: 'Exam B', sortOrder: 1, createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
+        {
+          id: 10,
+          title: 'Exam A',
+          sortOrder: 0,
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-01T00:00:00Z',
+        },
+        {
+          id: 11,
+          title: 'Exam B',
+          sortOrder: 1,
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-01T00:00:00Z',
+        },
       ]);
       vi.mocked(adminApi.reorderLookupEntries).mockResolvedValue(undefined);
 
@@ -267,7 +280,12 @@ describe('AdminLookupsPage', () => {
 
   describe('communities gain a site column', () => {
     const sites: LookupEntry[] = [
-      { id: 7, title: 'Clinic Alpha', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
+      {
+        id: 7,
+        title: 'Clinic Alpha',
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+      },
     ];
 
     beforeEach(() => {
@@ -327,7 +345,13 @@ describe('AdminLookupsPage', () => {
       const user = userEvent.setup();
       mockUseParams.mockReturnValue({ table: 'resources' });
       vi.mocked(adminApi.fetchLookupTable).mockResolvedValue([
-        { id: 30, title: 'Chickens', defaultUnit: 'birds', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
+        {
+          id: 30,
+          title: 'Chickens',
+          defaultUnit: 'birds',
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-01T00:00:00Z',
+        },
       ]);
       vi.mocked(adminApi.createLookupEntry).mockResolvedValue({
         id: 31,

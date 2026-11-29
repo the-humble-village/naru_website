@@ -15,8 +15,8 @@ try {
     stdio: 'inherit',
     env: {
       ...process.env,
-      DATABASE_URL: process.env.DATABASE_URL
-    }
+      DATABASE_URL: process.env.DATABASE_URL,
+    },
   });
 
   console.log('✅ Test database set up successfully!');

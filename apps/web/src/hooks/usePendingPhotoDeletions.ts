@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useRef, useState } from 'react';
 import { filesApi } from '../api/files';
 
 export interface PendingPhotoDeletions {
@@ -44,12 +44,15 @@ export function usePendingPhotoDeletions(): PendingPhotoDeletions {
     setIds(next);
   }, []);
 
-  const stage = useCallback((fileId: number) => {
-    setError(null);
-    if (!idsRef.current.includes(fileId)) {
-      setStaged([...idsRef.current, fileId]);
-    }
-  }, [setStaged]);
+  const stage = useCallback(
+    (fileId: number) => {
+      setError(null);
+      if (!idsRef.current.includes(fileId)) {
+        setStaged([...idsRef.current, fileId]);
+      }
+    },
+    [setStaged],
+  );
 
   const discard = useCallback(() => {
     setStaged([]);
@@ -69,11 +72,14 @@ export function usePendingPhotoDeletions(): PendingPhotoDeletions {
       // A failed cleanup leaves an orphaned file, which is untidy but harmless —
       // the record itself already saved without it. Surface it, do not throw.
       if (failed.length > 0) {
-        console.error('Failed to delete photos:', failed.map((f) => f.reason));
+        console.error(
+          'Failed to delete photos:',
+          failed.map((f) => f.reason),
+        );
         setError(
           failed.length === 1
             ? 'One photo could not be deleted from storage.'
-            : `${failed.length} photos could not be deleted from storage.`
+            : `${failed.length} photos could not be deleted from storage.`,
         );
       }
 

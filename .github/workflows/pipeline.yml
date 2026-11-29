@@ -69,6 +69,11 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # Biome: formatting, import order and unused imports. Run `pnpm format`
+      # locally to fix whatever this reports.
+      - name: Format
+        run: pnpm format:check
+
   test:
     name: Run Tests
     runs-on: ubuntu-latest

@@ -1,8 +1,8 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import type { ProgramKind, ProgramRead, SubjectType, TranslationKey } from '@naru/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
-import type { ProgramKind, ProgramRead, SubjectType, TranslationKey } from '@naru/shared';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import { programsApi } from '../../api/programs';
 import { EmptyState, LoadingState } from '../../components';
 import { useTranslation } from '../../hooks';
@@ -54,10 +54,14 @@ export const ProgramsPage: React.FC = () => {
   });
 
   const programs: ProgramIndexItem[] = data?.items ?? [];
-  const visibleSections = sections.map(section => ({
-    ...section,
-    programs: programs.filter(program => PROGRAM_STYLE[program.kind].category === section.category),
-  })).filter(section => section.programs.length > 0);
+  const visibleSections = sections
+    .map((section) => ({
+      ...section,
+      programs: programs.filter(
+        (program) => PROGRAM_STYLE[program.kind].category === section.category,
+      ),
+    }))
+    .filter((section) => section.programs.length > 0);
 
   return (
     <div className="mx-auto max-w-7xl py-1">
@@ -84,7 +88,7 @@ export const ProgramsPage: React.FC = () => {
 
       {!isLoading && !isError && visibleSections.length > 0 && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {visibleSections.map(section => (
+          {visibleSections.map((section) => (
             <section
               key={section.category}
               aria-labelledby={`programs-${section.category}-heading`}
@@ -97,11 +101,14 @@ export const ProgramsPage: React.FC = () => {
                 {t(section.label)}
               </h2>
               <ul className="grid flex-1 auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                {section.programs.map(program => {
+                {section.programs.map((program) => {
                   const id = `program-${program.id}`;
-                  const icon = program.kind === 'NUTRITION' && program.maxAgeMonths !== null && program.maxAgeMonths <= 6
-                    ? 'fa-baby'
-                    : PROGRAM_STYLE[program.kind].icon;
+                  const icon =
+                    program.kind === 'NUTRITION' &&
+                    program.maxAgeMonths !== null &&
+                    program.maxAgeMonths <= 6
+                      ? 'fa-baby'
+                      : PROGRAM_STYLE[program.kind].icon;
 
                   return (
                     <li key={program.id} className="min-w-0">
@@ -113,40 +120,62 @@ export const ProgramsPage: React.FC = () => {
                           program.description ? `${id}-description` : '',
                           `${id}-enrollments`,
                           !program.active ? `${id}-inactive` : '',
-                        ].filter(Boolean).join(' ')}
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
                         className={`flex h-full min-h-[184px] flex-col rounded-xl border border-hv-green/15 bg-white transition-[border-color,box-shadow] hover:border-hv-green hover:shadow-[0_4px_12px_rgba(47,79,57,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2 focus-visible:ring-offset-[#eaf0e9] motion-reduce:transition-none ${program.active ? '' : 'border-dashed'}`}
                       >
                         <div className="flex flex-1 items-start gap-3 p-4">
-                          <span aria-hidden="true" className="flex h-12 w-10 shrink-0 items-center justify-center text-hv-terracotta">
+                          <span
+                            aria-hidden="true"
+                            className="flex h-12 w-10 shrink-0 items-center justify-center text-hv-terracotta"
+                          >
                             <i className={`fas ${icon} text-4xl`} />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <h3 id={`${id}-name`} className="break-words text-base font-semibold leading-snug text-hv-green">
+                            <h3
+                              id={`${id}-name`}
+                              className="break-words text-base font-semibold leading-snug text-hv-green"
+                            >
                               {program.name}
                             </h3>
                             <p id={`${id}-details`} className="mt-1 text-xs leading-5 text-hv-gray">
-                              {t(KIND_LABEL[program.kind])} &middot; {t(SUBJECT_LABEL[program.subjectType])}
+                              {t(KIND_LABEL[program.kind])} &middot;{' '}
+                              {t(SUBJECT_LABEL[program.subjectType])}
                             </p>
                             {program.description && (
-                              <p id={`${id}-description`} className="mt-2 break-words text-sm leading-5 text-hv-gray">
+                              <p
+                                id={`${id}-description`}
+                                className="mt-2 break-words text-sm leading-5 text-hv-gray"
+                              >
                                 {program.description}
                               </p>
                             )}
                             {!program.active && (
-                              <span id={`${id}-inactive`} className="mt-2 inline-block rounded-full border border-hv-border bg-hv-page px-2 py-0.5 text-xs font-medium text-hv-gray">
+                              <span
+                                id={`${id}-inactive`}
+                                className="mt-2 inline-block rounded-full border border-hv-border bg-hv-page px-2 py-0.5 text-xs font-medium text-hv-gray"
+                              >
                                 {t('admin.program_inactive')}
                               </span>
                             )}
                           </div>
                         </div>
                         <div className="flex items-center justify-between gap-3 border-t border-hv-green/10 px-4 py-2.5">
-                          <span id={`${id}-enrollments`} className="flex flex-wrap items-baseline gap-x-2 text-sm text-hv-gray">
+                          <span
+                            id={`${id}-enrollments`}
+                            className="flex flex-wrap items-baseline gap-x-2 text-sm text-hv-gray"
+                          >
                             <span className="text-3xl font-semibold leading-none tabular-nums text-hv-green">
                               {program.activeEnrollmentCount ?? 0}
                             </span>{' '}
                             {t('programs.active_enrollments')}
                           </span>
-                          <ChevronRight aria-hidden="true" size={22} className="shrink-0 text-hv-green" />
+                          <ChevronRight
+                            aria-hidden="true"
+                            size={22}
+                            className="shrink-0 text-hv-green"
+                          />
                         </div>
                       </Link>
                     </li>

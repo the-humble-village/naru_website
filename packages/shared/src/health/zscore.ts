@@ -5,8 +5,8 @@
  * Source: https://www.who.int/tools/child-growth-standards
  */
 
-import { WHO_DATA } from './who-data.js';
 import type { NutritionalStatus, Sex } from '../schemas/enums.js';
+import { WHO_DATA } from './who-data.js';
 
 /**
  * Calculate the age of a child in days from their birth date to a reference date.
@@ -53,7 +53,10 @@ function computeZScore(value: number, lms: [number, number, number]): number {
  * @param ageDays Age in days
  * @return [L, M, S] or null if age is out of range
  */
-function getLMS(table: Record<number, [number, number, number]>, ageDays: number): [number, number, number] | null {
+function getLMS(
+  table: Record<number, [number, number, number]>,
+  ageDays: number,
+): [number, number, number] | null {
   if (table[ageDays]) {
     return table[ageDays];
   }
@@ -67,7 +70,11 @@ function getLMS(table: Record<number, [number, number, number]>, ageDays: number
  * @param sex 'MALE' or 'FEMALE' (using enum values from Prisma schema)
  * @return Z-score or null if out of range
  */
-export function weightForAge(weightKg: number, ageDays: number, sex: 'MALE' | 'FEMALE'): number | null {
+export function weightForAge(
+  weightKg: number,
+  ageDays: number,
+  sex: 'MALE' | 'FEMALE',
+): number | null {
   const table = sex === 'FEMALE' ? WHO_DATA.WFA_GIRLS : WHO_DATA.WFA_BOYS;
   const lms = getLMS(table, ageDays);
 
@@ -85,7 +92,11 @@ export function weightForAge(weightKg: number, ageDays: number, sex: 'MALE' | 'F
  * @param sex 'MALE' or 'FEMALE' (using enum values from Prisma schema)
  * @return Z-score or null if out of range (requires age >= 91 days)
  */
-export function armCircumferenceForAge(circumferenceCm: number, ageDays: number, sex: 'MALE' | 'FEMALE'): number | null {
+export function armCircumferenceForAge(
+  circumferenceCm: number,
+  ageDays: number,
+  sex: 'MALE' | 'FEMALE',
+): number | null {
   const table = sex === 'FEMALE' ? WHO_DATA.ACFA_GIRLS : WHO_DATA.ACFA_BOYS;
   const lms = getLMS(table, ageDays);
 
@@ -103,7 +114,11 @@ export function armCircumferenceForAge(circumferenceCm: number, ageDays: number,
  * @param sex 'MALE' or 'FEMALE' (using enum values from Prisma schema)
  * @return Z-score or null if out of range
  */
-export function heightForAge(heightCm: number, ageDays: number, sex: 'MALE' | 'FEMALE'): number | null {
+export function heightForAge(
+  heightCm: number,
+  ageDays: number,
+  sex: 'MALE' | 'FEMALE',
+): number | null {
   const table = sex === 'FEMALE' ? WHO_DATA.LHFA_GIRLS : WHO_DATA.LHFA_BOYS;
   const lms = getLMS(table, ageDays);
 
@@ -139,7 +154,7 @@ export function weightForHeight(
   weightKg: number,
   heightMm: number,
   ageDays: number,
-  sex: 'MALE' | 'FEMALE'
+  sex: 'MALE' | 'FEMALE',
 ): number | null {
   const standing = ageDays >= STANDING_HEIGHT_FROM_DAYS;
   const table = standing
@@ -164,7 +179,9 @@ export function weightForHeight(
  * @param z The z-score
  * @return Classification label
  */
-export function classifyZScore(z: number): 'severe' | 'moderate' | 'mild' | 'normal' | 'above' | 'high' {
+export function classifyZScore(
+  z: number,
+): 'severe' | 'moderate' | 'mild' | 'normal' | 'above' | 'high' {
   if (z <= -3) return 'severe';
   if (z <= -2) return 'moderate';
   if (z <= -1) return 'mild';
@@ -236,7 +253,7 @@ function round2(z: number | null): number | null {
 export function computeNutritionZScores(
   measurements: NutritionMeasurements,
   ageDays: number | null,
-  sex: Sex
+  sex: Sex,
 ): NutritionZScores {
   const { weightKg, heightMm, armCircumferenceMm } = measurements;
 

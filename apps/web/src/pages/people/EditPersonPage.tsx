@@ -1,17 +1,17 @@
+import { type PersonUpdate, PersonUpdateSchema } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PersonUpdateSchema, type PersonUpdate } from '@naru/shared';
 import { peopleApi } from '../../api/people';
 import { LoadingState, PageHeader } from '../../components';
 import { parseZodErrors, useTranslation } from '../../hooks';
 import {
+  apiErrorMessage,
   EMPTY_PERSON_FORM,
   PersonForm,
-  apiErrorMessage,
+  type PersonFormValues,
   personFormToPayload,
   personToFormValues,
-  type PersonFormValues,
 } from './AddPersonPage';
 
 export const EditPersonPage: React.FC = () => {
@@ -25,7 +25,11 @@ export const EditPersonPage: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
 
-  const { data: person, isLoading, isError } = useQuery({
+  const {
+    data: person,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['person', personId],
     queryFn: () => peopleApi.fetchPerson(personId),
     enabled: Number.isFinite(personId),

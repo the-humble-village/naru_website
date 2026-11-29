@@ -37,8 +37,7 @@ export const OverdueBadge: React.FC<OverdueBadgeProps> = ({
     );
   }
 
-  const isOverdue =
-    intervalDays !== null && intervalDays !== undefined && days > intervalDays;
+  const isOverdue = intervalDays !== null && intervalDays !== undefined && days > intervalDays;
 
   return (
     <span

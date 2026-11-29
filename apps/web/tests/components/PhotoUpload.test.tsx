@@ -1,11 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { PhotoUpload } from '@/components/PhotoUpload';
-import { usePendingPhotoDeletions, type PendingPhotoDeletions } from '@/hooks/usePendingPhotoDeletions';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { filesApi } from '@/api/files';
+import { PhotoUpload } from '@/components/PhotoUpload';
+import {
+  type PendingPhotoDeletions,
+  usePendingPhotoDeletions,
+} from '@/hooks/usePendingPhotoDeletions';
 
 vi.mock('@/api/files', () => ({
   filesApi: {
@@ -25,7 +29,9 @@ const Harness: React.FC<{
 }> = ({ photos: initial, staged, onHook }) => {
   const [photos, setPhotos] = React.useState(initial);
   const pendingDeletions = usePendingPhotoDeletions();
-  React.useEffect(() => { onHook?.(pendingDeletions); });
+  React.useEffect(() => {
+    onHook?.(pendingDeletions);
+  });
 
   return (
     <PhotoUpload
@@ -36,12 +42,16 @@ const Harness: React.FC<{
   );
 };
 
-const renderUpload = (props: { photos: number[]; staged: boolean; onHook?: (h: PendingPhotoDeletions) => void }) => {
+const renderUpload = (props: {
+  photos: number[];
+  staged: boolean;
+  onHook?: (h: PendingPhotoDeletions) => void;
+}) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
       <Harness {...props} />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -55,7 +65,10 @@ describe('PhotoUpload photo removal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(filesApi.getPresignedDownloadUrls).mockResolvedValue({
-      urls: [{ fileId: 1, url: 'http://example.test/1.jpg' }, { fileId: 2, url: 'http://example.test/2.jpg' }],
+      urls: [
+        { fileId: 1, url: 'http://example.test/1.jpg' },
+        { fileId: 2, url: 'http://example.test/2.jpg' },
+      ],
     });
     vi.mocked(filesApi.deleteFile).mockResolvedValue(undefined);
   });
@@ -84,7 +97,13 @@ describe('PhotoUpload photo removal', () => {
 
     it('removes the photo from the form and stages the id', async () => {
       let hook: PendingPhotoDeletions | undefined;
-      renderUpload({ photos: [1, 2], staged: true, onHook: (h) => { hook = h; } });
+      renderUpload({
+        photos: [1, 2],
+        staged: true,
+        onHook: (h) => {
+          hook = h;
+        },
+      });
 
       await confirmRemoval(1, /^Remove$/);
 
@@ -107,13 +126,21 @@ describe('PhotoUpload photo removal', () => {
 
     it('deletes the staged files only when commit() is called', async () => {
       let hook: PendingPhotoDeletions | undefined;
-      renderUpload({ photos: [1, 2], staged: true, onHook: (h) => { hook = h; } });
+      renderUpload({
+        photos: [1, 2],
+        staged: true,
+        onHook: (h) => {
+          hook = h;
+        },
+      });
 
       await confirmRemoval(1, /^Remove$/);
       await confirmRemoval(2, /^Remove$/);
       expect(filesApi.deleteFile).not.toHaveBeenCalled();
 
-      await act(async () => { await hook!.commit(); });
+      await act(async () => {
+        await hook!.commit();
+      });
 
       expect(filesApi.deleteFile).toHaveBeenCalledWith(1);
       expect(filesApi.deleteFile).toHaveBeenCalledWith(2);
@@ -122,12 +149,20 @@ describe('PhotoUpload photo removal', () => {
 
     it('deletes nothing when the staged list is discarded, as on Cancel', async () => {
       let hook: PendingPhotoDeletions | undefined;
-      renderUpload({ photos: [1], staged: true, onHook: (h) => { hook = h; } });
+      renderUpload({
+        photos: [1],
+        staged: true,
+        onHook: (h) => {
+          hook = h;
+        },
+      });
 
       await confirmRemoval(1, /^Remove$/);
       act(() => hook!.discard());
 
-      await act(async () => { await hook!.commit(); });
+      await act(async () => {
+        await hook!.commit();
+      });
       expect(filesApi.deleteFile).not.toHaveBeenCalled();
     });
 
@@ -148,11 +183,19 @@ describe('PhotoUpload photo removal', () => {
         .mockResolvedValueOnce(undefined);
       const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-      renderUpload({ photos: [1, 2], staged: true, onHook: (h) => { hook = h; } });
+      renderUpload({
+        photos: [1, 2],
+        staged: true,
+        onHook: (h) => {
+          hook = h;
+        },
+      });
       await confirmRemoval(1, /^Remove$/);
       await confirmRemoval(2, /^Remove$/);
 
-      await act(async () => { await hook!.commit(); });
+      await act(async () => {
+        await hook!.commit();
+      });
 
       // The record already saved without them, so a failure is reported, not thrown.
       expect(filesApi.deleteFile).toHaveBeenCalledTimes(2);

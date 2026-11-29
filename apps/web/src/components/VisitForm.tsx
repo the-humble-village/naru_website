@@ -1,13 +1,12 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { NUTRITION_STATUS_STYLE } from '../utils/nutritionStatus';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+
 import {
+  ageInDays,
+  computeNutritionZScores,
   KIND_VISIT_DETAIL,
   LocationType,
-  NutritionVisitDetailRead,
   NutritionalStatus,
+  NutritionVisitDetailRead,
   ProgramKind,
   Sex,
   VisitAnswerEntry,
@@ -16,22 +15,24 @@ import {
   VisitRead,
   VisitResourceEntry,
   VisitUpdate,
-  ageInDays,
-  computeNutritionZScores,
 } from '@naru/shared';
-import { visitsApi } from '../api/visits';
-import { photosApi } from '../api/photos';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { adminApi } from '../api/admin';
-import { useTranslation } from '../hooks/useTranslation';
-import { usePendingPhotoDeletions } from '../hooks/usePendingPhotoDeletions';
+import { photosApi } from '../api/photos';
+import { visitsApi } from '../api/visits';
 import { firstFieldError } from '../hooks/useFieldErrors';
-import { FormSelect } from './ui/FormSelect';
+import { usePendingPhotoDeletions } from '../hooks/usePendingPhotoDeletions';
+import { useTranslation } from '../hooks/useTranslation';
+import { NUTRITION_STATUS_STYLE } from '../utils/nutritionStatus';
+import { PhotoUpload } from './PhotoUpload';
 import { ResourceRow, ResourceRowValue } from './ResourceRow';
 import { TrainingPicker } from './TrainingPicker';
+import { FormSelect } from './ui/FormSelect';
+import { VisitQuestionsPanel } from './VisitQuestionsPanel';
 import { WeightDelta } from './WeightDelta';
 import { ZScoreBadge } from './ZScoreBadge';
-import { PhotoUpload } from './PhotoUpload';
-import { VisitQuestionsPanel } from './VisitQuestionsPanel';
 
 export interface VisitFormSubject {
   birthDate?: string | null;
@@ -77,7 +78,6 @@ const FIELD =
   'w-full min-h-[44px] px-3 py-2 bg-white border border-hv-border-input rounded-md focus:outline-none focus:ring-2 focus:ring-hv-accent';
 const LABEL = 'block text-sm font-medium text-hv-charcoal mb-1';
 const SECTION = 'text-lg font-semibold text-hv-green';
-
 
 const todayLocal = (): string => {
   const now = new Date();
@@ -138,7 +138,7 @@ export const VisitForm: React.FC<VisitFormProps> = ({
         quantity: entry.quantity,
         unit: entry.unit ?? null,
       },
-    }))
+    })),
   );
   const [trainingIds, setTrainingIds] = useState<number[]>(() => visit?.trainingIds ?? []);
   const [answers, setAnswers] = useState<VisitAnswerEntry[]>(() => visit?.answers ?? []);
@@ -195,7 +195,7 @@ export const VisitForm: React.FC<VisitFormProps> = ({
   // edited is the previous visit the deltas are measured against.
   const previous = useMemo(
     () => (history?.items ?? []).find((item) => item.id !== visit?.id) ?? null,
-    [history, visit]
+    [history, visit],
   );
 
   const prefillApplied = useRef(false);
@@ -223,9 +223,9 @@ export const VisitForm: React.FC<VisitFormProps> = ({
         (community) =>
           form.siteId === '' ||
           asString(community.siteId ?? null) === form.siteId ||
-          String(community.id) === form.communityId
+          String(community.id) === form.communityId,
       ),
-    [communities, form.siteId, form.communityId]
+    [communities, form.siteId, form.communityId],
   );
 
   const handleCommunity = (raw: string): void => {
@@ -233,8 +233,7 @@ export const VisitForm: React.FC<VisitFormProps> = ({
     setForm((previous_) => ({
       ...previous_,
       communityId: raw,
-      siteId:
-        previous_.siteId === '' && picked?.siteId ? String(picked.siteId) : previous_.siteId,
+      siteId: previous_.siteId === '' && picked?.siteId ? String(picked.siteId) : previous_.siteId,
     }));
   };
 
@@ -598,7 +597,9 @@ export const VisitForm: React.FC<VisitFormProps> = ({
               value={row.value}
               onChange={(next) =>
                 setResources((current) =>
-                  current.map((entry) => (entry.key === row.key ? { ...entry, value: next } : entry))
+                  current.map((entry) =>
+                    entry.key === row.key ? { ...entry, value: next } : entry,
+                  ),
                 )
               }
               onRemove={() =>
@@ -743,7 +744,9 @@ const NutritionReadout: React.FC<NutritionReadoutProps> = ({
         {previous?.nutritionalStatus && (
           <span className="text-sm text-hv-gray">
             {t('visit.was_status')}{' '}
-            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${NUTRITION_STATUS_STYLE[previous.nutritionalStatus].badge}`}>
+            <span
+              className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${NUTRITION_STATUS_STYLE[previous.nutritionalStatus].badge}`}
+            >
               {statusLabel(previous.nutritionalStatus)}
             </span>
             {delta !== null && basis && (
@@ -756,9 +759,7 @@ const NutritionReadout: React.FC<NutritionReadoutProps> = ({
         )}
 
         {delta !== null && delta !== 0 && (
-          <span
-            className={`text-sm font-medium ${delta > 0 ? 'text-hv-green' : 'text-hv-crisis'}`}
-          >
+          <span className={`text-sm font-medium ${delta > 0 ? 'text-hv-green' : 'text-hv-crisis'}`}>
             {delta > 0 ? `↑ ${t('visit.improving')}` : `↓ ${t('visit.worsening')}`}
           </span>
         )}

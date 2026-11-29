@@ -1,7 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import FilterBar, { FilterOption, FilterValues } from '@/components/FilterBar';
 
 vi.mock('@/hooks/useTranslation', () => ({
@@ -28,7 +28,7 @@ describe('FilterBar', () => {
         sites={SITES}
         programs={PROGRAMS}
         communities={COMMUNITIES}
-      />
+      />,
     );
 
     expect(screen.getByLabelText('filter.date_from')).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe('FilterBar', () => {
         onChange={vi.fn()}
         programs={PROGRAMS}
         communities={COMMUNITIES}
-      />
+      />,
     );
 
     expect(screen.getByRole('option', { name: 'Expectant Mother' })).toBeInTheDocument();
@@ -68,9 +68,7 @@ describe('FilterBar', () => {
 
   it('reports a selected site as a number and the All option as null', () => {
     const onChange = vi.fn();
-    render(
-      <FilterBar fields={['site']} value={{ siteId: 2 }} onChange={onChange} sites={SITES} />
-    );
+    render(<FilterBar fields={['site']} value={{ siteId: 2 }} onChange={onChange} sites={SITES} />);
 
     fireEvent.change(screen.getByLabelText('filter.site'), { target: { value: '1' } });
     expect(onChange).toHaveBeenCalledWith({ siteId: 1 });
@@ -82,7 +80,7 @@ describe('FilterBar', () => {
   it('renders the Apply button only when an onApply handler is given', () => {
     const onApply = vi.fn();
     const { unmount } = render(
-      <FilterBar fields={['site']} value={EMPTY} onChange={vi.fn()} sites={SITES} />
+      <FilterBar fields={['site']} value={EMPTY} onChange={vi.fn()} sites={SITES} />,
     );
     expect(screen.queryByRole('button', { name: 'filter.apply' })).not.toBeInTheDocument();
     unmount();
@@ -94,7 +92,7 @@ describe('FilterBar', () => {
         onChange={vi.fn()}
         sites={SITES}
         onApply={onApply}
-      />
+      />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'filter.apply' }));
     expect(onApply).toHaveBeenCalledTimes(1);
@@ -108,7 +106,7 @@ describe('FilterBar', () => {
         onChange={vi.fn()}
         sites={SITES}
         actions={<button type="button">Export CSV</button>}
-      />
+      />,
     );
 
     expect(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument();

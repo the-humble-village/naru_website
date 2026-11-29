@@ -17,9 +17,12 @@ function subjectOf(enrollment: {
   person: { id: number; name: string } | null;
   family: { id: number; familyName: string | null } | null;
 }): { type: 'MOTHER' | 'CHILD' | 'PERSON' | 'FAMILY'; id: number; name: string | null } {
-  if (enrollment.mother) return { type: 'MOTHER', id: enrollment.mother.id, name: enrollment.mother.name };
-  if (enrollment.child) return { type: 'CHILD', id: enrollment.child.id, name: enrollment.child.name };
-  if (enrollment.person) return { type: 'PERSON', id: enrollment.person.id, name: enrollment.person.name };
+  if (enrollment.mother)
+    return { type: 'MOTHER', id: enrollment.mother.id, name: enrollment.mother.name };
+  if (enrollment.child)
+    return { type: 'CHILD', id: enrollment.child.id, name: enrollment.child.name };
+  if (enrollment.person)
+    return { type: 'PERSON', id: enrollment.person.id, name: enrollment.person.name };
   return { type: 'FAMILY', id: enrollment.family!.id, name: enrollment.family!.familyName };
 }
 
@@ -171,15 +174,24 @@ export async function getDashboardData(user: UserRead): Promise<DashboardRespons
     monthSlots.map(async ({ label, start, end }) => {
       const [visits, newcomers] = await Promise.all([
         prisma.visit.count({ where: { ...LIVE_VISIT, visitDate: { gte: start, lt: end } } }),
-        prisma.enrollment.count({ where: { enrolledAt: { gte: start, lt: end }, deletedAt: null } }),
+        prisma.enrollment.count({
+          where: { enrolledAt: { gte: start, lt: end }, deletedAt: null },
+        }),
       ]);
       return { month: label, visits, newcomers };
-    })
+    }),
   );
 
-  const communityMap = new Map<number | null, { families: number; children: number; activeEnrollments: number }>();
+  const communityMap = new Map<
+    number | null,
+    { families: number; children: number; activeEnrollments: number }
+  >();
   for (const family of familiesWithCounts) {
-    const existing = communityMap.get(family.communityId) ?? { families: 0, children: 0, activeEnrollments: 0 };
+    const existing = communityMap.get(family.communityId) ?? {
+      families: 0,
+      children: 0,
+      activeEnrollments: 0,
+    };
     existing.families += 1;
     existing.children += family._count.children;
     existing.activeEnrollments += family._count.enrollments;

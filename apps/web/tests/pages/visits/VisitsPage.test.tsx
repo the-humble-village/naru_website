@@ -1,14 +1,14 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import VisitsPage from '@/pages/visits/VisitsPage';
-import { visitsApi } from '@/api/visits';
-import { programsApi } from '@/api/programs';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
+import { programsApi } from '@/api/programs';
+import { visitsApi } from '@/api/visits';
+import VisitsPage from '@/pages/visits/VisitsPage';
 
 const mockAuth = vi.fn();
 vi.mock('@/store/auth', () => ({ useAuthStore: () => mockAuth() }));
@@ -64,7 +64,7 @@ const renderPage = () => {
       <MemoryRouter>
         <VisitsPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -131,7 +131,7 @@ describe('VisitsPage', () => {
     fireEvent.change(await screen.findByLabelText('Program'), { target: { value: '3' } });
 
     await waitFor(() =>
-      expect(mockList).toHaveBeenLastCalledWith(expect.objectContaining({ programId: 3 }))
+      expect(mockList).toHaveBeenLastCalledWith(expect.objectContaining({ programId: 3 })),
     );
   });
 
@@ -155,14 +155,24 @@ describe('VisitsPage', () => {
     renderPage();
     await screen.findByRole('button', { name: 'Next' });
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    await waitFor(() => expect(mockList).toHaveBeenLastCalledWith(expect.objectContaining({ skip: 25 })));
+    await waitFor(() =>
+      expect(mockList).toHaveBeenLastCalledWith(expect.objectContaining({ skip: 25 })),
+    );
     // The initial empty search must not reset a page chosen shortly after loading.
-    await new Promise(resolve => setTimeout(resolve, 350));
+    await new Promise((resolve) => setTimeout(resolve, 350));
     expect(mockList).toHaveBeenLastCalledWith(expect.objectContaining({ skip: 25 }));
     await user.type(screen.getByRole('searchbox', { name: 'Find a person or family' }), ' Jose ');
-    await waitFor(() => expect(mockList).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'Jose', skip: 0 })));
+    await waitFor(() =>
+      expect(mockList).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: 'Jose', skip: 0 }),
+      ),
+    );
     await user.click(screen.getByRole('button', { name: 'Clear visit search' }));
-    await waitFor(() => expect(mockList).toHaveBeenLastCalledWith(expect.objectContaining({ search: undefined, skip: 0 })));
+    await waitFor(() =>
+      expect(mockList).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: undefined, skip: 0 }),
+      ),
+    );
     expect(screen.getByRole('searchbox')).toHaveFocus();
   });
 
@@ -172,13 +182,25 @@ describe('VisitsPage', () => {
     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-09-01' } });
     fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-09-30' } });
     fireEvent.change(screen.getByLabelText('Community'), { target: { value: '2' } });
-    await waitFor(() => expect(mockList).toHaveBeenLastCalledWith(expect.objectContaining({
-      from: '2026-09-01', to: '2026-09-30', communityId: 2,
-    })));
+    await waitFor(() =>
+      expect(mockList).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          from: '2026-09-01',
+          to: '2026-09-30',
+          communityId: 2,
+        }),
+      ),
+    );
     fireEvent.change(screen.getByLabelText('Site'), { target: { value: '9' } });
-    await waitFor(() => expect(mockList).toHaveBeenLastCalledWith(expect.objectContaining({
-      siteId: 9, communityId: undefined, skip: 0,
-    })));
+    await waitFor(() =>
+      expect(mockList).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          siteId: 9,
+          communityId: undefined,
+          skip: 0,
+        }),
+      ),
+    );
     expect(screen.getByLabelText('Community')).toHaveValue('');
     expect(screen.queryByRole('option', { name: 'Xela' })).not.toBeInTheDocument();
   });
@@ -189,9 +211,14 @@ describe('VisitsPage', () => {
     fireEvent.change(screen.getByLabelText('Site'), { target: { value: '1' } });
     fireEvent.change(screen.getByLabelText('Community'), { target: { value: '2' } });
     fireEvent.change(screen.getByLabelText('Site'), { target: { value: '' } });
-    await waitFor(() => expect(mockList).toHaveBeenLastCalledWith(expect.objectContaining({
-      siteId: undefined, communityId: 2,
-    })));
+    await waitFor(() =>
+      expect(mockList).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          siteId: undefined,
+          communityId: 2,
+        }),
+      ),
+    );
   });
 
   it('shows a useful empty message when filters have no matches', async () => {
@@ -204,8 +231,12 @@ describe('VisitsPage', () => {
 
   it('uses the missing-recorder label without losing pregnancy measurements', async () => {
     mockList.mockResolvedValue({
-      items: [{ ...VISIT, recordedByName: null, nutritionDetail: null, pregnancyDetail: { weight: 65 } }],
-      total: 1, skip: 0, limit: 25,
+      items: [
+        { ...VISIT, recordedByName: null, nutritionDetail: null, pregnancyDetail: { weight: 65 } },
+      ],
+      total: 1,
+      skip: 0,
+      limit: 25,
     });
     renderPage();
     expect((await screen.findAllByText('Not recorded')).length).toBeGreaterThan(0);
@@ -218,11 +249,14 @@ describe('VisitsPage', () => {
   it('translates the new headings and filter controls', async () => {
     mockAuth.mockReturnValue({ user: { id: 1, role: 'CASEWORKER' }, lang: 'es' });
     renderPage();
-    expect(screen.getByRole('heading', { level: 1, name: 'Todas las visitas' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Todas las visitas' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Filtrar visitas' })).toBeInTheDocument();
-    expect(screen.getByRole('searchbox', { name: 'Buscar una persona o familia' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('searchbox', { name: 'Buscar una persona o familia' }),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText('Desde')).toBeInTheDocument();
     await screen.findByRole('option', { name: 'Xela' });
   });
-
 });

@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  type ProgramRead,
   type ProgramCreate,
-  type ProgramUpdate,
   type ProgramKind,
+  type ProgramRead,
+  type ProgramUpdate,
   type SubjectType,
   type TranslationKey,
 } from '@naru/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import React, { useState } from 'react';
 import { programsApi } from '../../api/programs';
-import { RoleGate, ConfirmDialog, PageHeader, NameInput } from '../../components';
+import { ConfirmDialog, NameInput, PageHeader, RoleGate } from '../../components';
 import { useTranslation } from '../../hooks';
 
 // Duplicates the backend's KIND_SUBJECT_TYPE map (program.service.ts). Each kind
@@ -411,7 +411,10 @@ export const AdminProgramsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="program-active" className="flex items-center gap-2 cursor-pointer">
+                  <label
+                    htmlFor="program-active"
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
                     <input
                       id="program-active"
                       type="checkbox"
@@ -439,7 +442,11 @@ export const AdminProgramsPage: React.FC = () => {
                   disabled={isSaving}
                   className="px-4 py-2 bg-hv-terracotta text-white rounded-md hover:bg-hv-terracotta-hover disabled:opacity-50 transition-colors"
                 >
-                  {isSaving ? t('common.saving') : editing ? t('common.update') : t('common.create')}
+                  {isSaving
+                    ? t('common.saving')
+                    : editing
+                      ? t('common.update')
+                      : t('common.create')}
                 </button>
                 <button
                   type="button"
@@ -457,7 +464,9 @@ export const AdminProgramsPage: React.FC = () => {
           <p className="text-hv-gray">{t('common.loading')}</p>
         ) : error ? (
           <div className="bg-red-50 border border-red-200 rounded-md p-4">
-            <p className="text-hv-crisis">{getErrorMessage(error, t('admin.program_load_failed'))}</p>
+            <p className="text-hv-crisis">
+              {getErrorMessage(error, t('admin.program_load_failed'))}
+            </p>
           </div>
         ) : programs.length === 0 ? (
           <p className="text-hv-gray text-center py-8">{t('admin.programs_empty')}</p>
@@ -499,7 +508,9 @@ export const AdminProgramsPage: React.FC = () => {
                           <div className="text-sm text-hv-sage">{program.description}</div>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-sm text-hv-gray">{t(KIND_LABEL[program.kind])}</td>
+                      <td className="px-6 py-4 text-sm text-hv-gray">
+                        {t(KIND_LABEL[program.kind])}
+                      </td>
                       <td className="px-6 py-4 text-sm text-hv-gray">
                         {t(SUBJECT_LABEL[program.subjectType])}
                       </td>
@@ -508,7 +519,9 @@ export const AdminProgramsPage: React.FC = () => {
                       <td className="px-6 py-4">
                         <span
                           className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                            program.active ? 'bg-green-500 text-white' : 'bg-hv-page text-hv-sage border border-hv-border'
+                            program.active
+                              ? 'bg-green-500 text-white'
+                              : 'bg-hv-page text-hv-sage border border-hv-border'
                           }`}
                         >
                           {program.active ? t('admin.program_active') : t('admin.program_inactive')}
@@ -526,7 +539,9 @@ export const AdminProgramsPage: React.FC = () => {
                           disabled={updateMutation.isPending}
                           className="text-hv-accent hover:underline disabled:opacity-50 transition-colors"
                         >
-                          {program.active ? t('admin.program_deactivate') : t('admin.program_activate')}
+                          {program.active
+                            ? t('admin.program_deactivate')
+                            : t('admin.program_activate')}
                         </button>
                         <button
                           onClick={() => requestDelete(program)}
@@ -554,7 +569,9 @@ export const AdminProgramsPage: React.FC = () => {
                     </div>
                     <span
                       className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium shrink-0 ${
-                        program.active ? 'bg-green-500 text-white' : 'bg-hv-page text-hv-sage border border-hv-border'
+                        program.active
+                          ? 'bg-green-500 text-white'
+                          : 'bg-hv-page text-hv-sage border border-hv-border'
                       }`}
                     >
                       {program.active ? t('admin.program_active') : t('admin.program_inactive')}
@@ -610,9 +627,7 @@ export const AdminProgramsPage: React.FC = () => {
             busy={deleteMutation.isPending}
             message={
               <div className="space-y-2">
-                <p>
-                  {t('admin.program_delete_message').replace('{name}', deleteTarget.name)}
-                </p>
+                <p>{t('admin.program_delete_message').replace('{name}', deleteTarget.name)}</p>
                 {deleteError && (
                   <>
                     <p className="text-hv-crisis font-medium">{deleteError}</p>

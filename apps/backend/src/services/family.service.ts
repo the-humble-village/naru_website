@@ -1,13 +1,14 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import type { Prisma } from '@prisma/client';
-import { HTTPException } from 'hono/http-exception';
+
 import {
   type FamilyCreate,
-  type FamilyUpdate,
-  type FamilyRead,
   type FamilyListItem,
-  type UserRead
+  type FamilyRead,
+  type FamilyUpdate,
+  type UserRead,
 } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 import { toDateOnly } from '../utils/date.js';
 
@@ -123,23 +124,19 @@ export async function listFamilies(options: {
     prisma.family.count({ where }),
   ]);
 
-  const familiesRead: FamilyListItem[] = families.map(
-    ({ community, enrollments, ...family }) => {
-      const visitDates = enrollments
-        .flatMap((enrollment) => enrollment.visits)
-        .map((visit) => visit.visitDate);
+  const familiesRead: FamilyListItem[] = families.map(({ community, enrollments, ...family }) => {
+    const visitDates = enrollments
+      .flatMap((enrollment) => enrollment.visits)
+      .map((visit) => visit.visitDate);
 
-      const lastVisit = visitDates.length
-        ? visitDates.reduce((a, b) => (a > b ? a : b))
-        : null;
+    const lastVisit = visitDates.length ? visitDates.reduce((a, b) => (a > b ? a : b)) : null;
 
-      return {
-        ...toFamilyRead(family),
-        siteId: community?.siteId ?? null,
-        lastVisitDate: toDateOnly(lastVisit),
-      };
-    }
-  );
+    return {
+      ...toFamilyRead(family),
+      siteId: community?.siteId ?? null,
+      lastVisitDate: toDateOnly(lastVisit),
+    };
+  });
 
   return {
     families: familiesRead,
@@ -204,7 +201,11 @@ export async function getFamilyById(id: number, user: UserRead): Promise<FamilyR
 /**
  * Update family by ID
  */
-export async function updateFamily(id: number, data: FamilyUpdate, user: UserRead): Promise<FamilyRead> {
+export async function updateFamily(
+  id: number,
+  data: FamilyUpdate,
+  user: UserRead,
+): Promise<FamilyRead> {
   const existingFamily = await prisma.family.findUnique({
     where: { id },
     select: { id: true, localId: true },

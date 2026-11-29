@@ -1,17 +1,27 @@
+import { SUBJECT_FK, type SubjectType } from '@naru/shared';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { SUBJECT_FK, type SubjectType } from '@naru/shared';
-import { mothersApi } from '../api/mothers';
-import { childrenApi } from '../api/children';
-import { peopleApi } from '../api/people';
-import { familiesApi } from '../api/families';
-import { programsApi } from '../api/programs';
-import { dashboardApi } from '../api/dashboard';
 import { adminApi } from '../api/admin';
-import { EmptyState, LoadingState, SubjectTypeBadge, Tabs, type FilterValues } from '../components';
+import { childrenApi } from '../api/children';
+import { dashboardApi } from '../api/dashboard';
+import { familiesApi } from '../api/families';
+import { mothersApi } from '../api/mothers';
+import { peopleApi } from '../api/people';
+import { programsApi } from '../api/programs';
+import { EmptyState, type FilterValues, LoadingState, SubjectTypeBadge, Tabs } from '../components';
+import {
+  DIRECTORY_FIELD,
+  type DirectoryColumn,
+  DirectoryFilters,
+  DirectoryHeader,
+  DirectoryNameLink,
+  DirectoryPagination,
+  DirectoryPanel,
+  DirectoryTable,
+  directoryCount,
+} from '../components/people/PeopleDirectory';
 import { useTranslation } from '../hooks';
-import { DirectoryHeader, DirectoryFilters, DirectoryPanel, DirectoryTable, DirectoryNameLink, DirectoryPagination, directoryCount, DIRECTORY_FIELD, type DirectoryColumn } from '../components/people/PeopleDirectory';
 
 const PAGE_SIZE = 25;
 
@@ -68,7 +78,14 @@ export const UnenrolledPage: React.FC = () => {
     queryFn: () => programsApi.listPrograms({ activeOnly: true }),
   });
 
-  const listParams = { unenrolled: true, search: search.trim() || undefined, siteId: filters.siteId ?? undefined, communityId: filters.communityId ?? undefined, skip: page * PAGE_SIZE, limit: PAGE_SIZE };
+  const listParams = {
+    unenrolled: true,
+    search: search.trim() || undefined,
+    siteId: filters.siteId ?? undefined,
+    communityId: filters.communityId ?? undefined,
+    skip: page * PAGE_SIZE,
+    limit: PAGE_SIZE,
+  };
 
   const wantMothers = tab === 'ALL' || tab === 'MOTHER';
   const wantChildren = tab === 'ALL' || tab === 'CHILD';
@@ -123,7 +140,7 @@ export const UnenrolledPage: React.FC = () => {
           id: mother.id,
           name: mother.name,
           communityId: mother.communityId,
-        })
+        }),
       );
     }
     if (wantChildren) {
@@ -133,7 +150,7 @@ export const UnenrolledPage: React.FC = () => {
           id: child.id,
           name: child.name,
           communityId: child.communityId,
-        })
+        }),
       );
     }
     if (wantPeople) {
@@ -143,7 +160,7 @@ export const UnenrolledPage: React.FC = () => {
           id: person.id,
           name: person.name,
           communityId: person.communityId,
-        })
+        }),
       );
     }
     if (wantFamilies) {
@@ -154,7 +171,7 @@ export const UnenrolledPage: React.FC = () => {
           name: family.familyName || t('common.unnamed'),
           communityId: family.communityId,
           siteId: family.siteId,
-        })
+        }),
       );
     }
     return collected;
@@ -177,8 +194,8 @@ export const UnenrolledPage: React.FC = () => {
       wantMothers ? pagesFor(mothersQuery.data?.total) : 0,
       wantChildren ? pagesFor(childrenQuery.data?.total) : 0,
       wantPeople ? pagesFor(peopleQuery.data?.total) : 0,
-      wantFamilies ? pagesFor(familiesQuery.data?.total) : 0
-    )
+      wantFamilies ? pagesFor(familiesQuery.data?.total) : 0,
+    ),
   );
 
   const isLoading =
@@ -225,47 +242,127 @@ export const UnenrolledPage: React.FC = () => {
     );
   };
 
-  const total = (wantMothers ? mothersQuery.data?.total ?? 0 : 0)
-    + (wantChildren ? childrenQuery.data?.total ?? 0 : 0)
-    + (wantPeople ? peopleQuery.data?.total ?? 0 : 0)
-    + (wantFamilies ? familiesQuery.data?.total ?? 0 : 0);
-  const isError = (wantMothers && mothersQuery.isError) || (wantChildren && childrenQuery.isError)
-    || (wantPeople && peopleQuery.isError) || (wantFamilies && familiesQuery.isError);
-  const filtersActive = search.trim() !== '' || filters.siteId != null || filters.communityId != null;
-  const nameLink = (row: WorklistRow) => <DirectoryNameLink to={profilePath(row)}>{row.name}</DirectoryNameLink>;
+  const total =
+    (wantMothers ? (mothersQuery.data?.total ?? 0) : 0) +
+    (wantChildren ? (childrenQuery.data?.total ?? 0) : 0) +
+    (wantPeople ? (peopleQuery.data?.total ?? 0) : 0) +
+    (wantFamilies ? (familiesQuery.data?.total ?? 0) : 0);
+  const isError =
+    (wantMothers && mothersQuery.isError) ||
+    (wantChildren && childrenQuery.isError) ||
+    (wantPeople && peopleQuery.isError) ||
+    (wantFamilies && familiesQuery.isError);
+  const filtersActive =
+    search.trim() !== '' || filters.siteId != null || filters.communityId != null;
+  const nameLink = (row: WorklistRow) => (
+    <DirectoryNameLink to={profilePath(row)}>{row.name}</DirectoryNameLink>
+  );
   const columns: DirectoryColumn<WorklistRow>[] = [
     { key: 'name', label: t('subject.col_name'), render: nameLink },
-    { key: 'type', label: t('subject.col_type'), render: row => <SubjectTypeBadge type={row.type} /> },
-    { key: 'community', label: t('subject.col_community'), render: row => row.communityId ? communityTitle.get(row.communityId) ?? t('common.unknown') : t('unenrolled.no_community') },
-    { key: 'site', label: t('subject.col_site'), render: row => row.siteId
-      ? sites.find(site => site.id === row.siteId)?.title ?? t('common.unknown')
-      : row.communityId ? siteTitleOfCommunity.get(row.communityId) ?? '—' : '—' },
+    {
+      key: 'type',
+      label: t('subject.col_type'),
+      render: (row) => <SubjectTypeBadge type={row.type} />,
+    },
+    {
+      key: 'community',
+      label: t('subject.col_community'),
+      render: (row) =>
+        row.communityId
+          ? (communityTitle.get(row.communityId) ?? t('common.unknown'))
+          : t('unenrolled.no_community'),
+    },
+    {
+      key: 'site',
+      label: t('subject.col_site'),
+      render: (row) =>
+        row.siteId
+          ? (sites.find((site) => site.id === row.siteId)?.title ?? t('common.unknown'))
+          : row.communityId
+            ? (siteTitleOfCommunity.get(row.communityId) ?? '—')
+            : '—',
+    },
     { key: 'actions', label: t('subject.col_actions'), render: enrollControl },
   ];
 
   return (
     <div className="mx-auto max-w-screen-2xl py-1">
-      <DirectoryHeader title={t('nav.unenrolled')} description={t('directory.unenrolled_description')} />
-      <DirectoryFilters search={search} searchLabel={t('directory.search_unenrolled')}
-        onSearchChange={value => { setSearch(value); setPage(0); }} value={filters}
-        onChange={value => {
-          const communityValid = !value.siteId || communities.find(community => community.id === value.communityId)?.siteId === value.siteId;
-          setFilters({ ...value, communityId: communityValid ? value.communityId ?? null : null });
+      <DirectoryHeader
+        title={t('nav.unenrolled')}
+        description={t('directory.unenrolled_description')}
+      />
+      <DirectoryFilters
+        search={search}
+        searchLabel={t('directory.search_unenrolled')}
+        onSearchChange={(value) => {
+          setSearch(value);
           setPage(0);
-        }} sites={sites} communities={communities.filter(community => !filters.siteId || community.siteId === filters.siteId)}
-        onClear={() => { setSearch(''); setFilters({ siteId: null, communityId: null }); setPage(0); }} />
-      <DirectoryPanel title={isLoading || isError ? t('nav.unenrolled') : directoryCount(t, 'unenrolled', total)}>
-        <Tabs tabs={tabs} value={tab} onChange={key => { setTab(key as TabKey); setPage(0); }} label={t('nav.unenrolled')} className="mb-4" />
+        }}
+        value={filters}
+        onChange={(value) => {
+          const communityValid =
+            !value.siteId ||
+            communities.find((community) => community.id === value.communityId)?.siteId ===
+              value.siteId;
+          setFilters({
+            ...value,
+            communityId: communityValid ? (value.communityId ?? null) : null,
+          });
+          setPage(0);
+        }}
+        sites={sites}
+        communities={communities.filter(
+          (community) => !filters.siteId || community.siteId === filters.siteId,
+        )}
+        onClear={() => {
+          setSearch('');
+          setFilters({ siteId: null, communityId: null });
+          setPage(0);
+        }}
+      />
+      <DirectoryPanel
+        title={isLoading || isError ? t('nav.unenrolled') : directoryCount(t, 'unenrolled', total)}
+      >
+        <Tabs
+          tabs={tabs}
+          value={tab}
+          onChange={(key) => {
+            setTab(key as TabKey);
+            setPage(0);
+          }}
+          label={t('nav.unenrolled')}
+          className="mb-4"
+        />
         <div role="tabpanel" aria-labelledby={`tab-${tab}`}>
           {isLoading && <LoadingState message={t('common.loading')} />}
-          {isError && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-hv-crisis">{t('directory.unenrolled_load_failed')}</div>}
-          {!isLoading && !isError && rows.length === 0 && <EmptyState message={t(filtersActive ? 'directory.no_matches' : 'unenrolled.empty')} />}
+          {isError && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 p-4 text-hv-crisis"
+            >
+              {t('directory.unenrolled_load_failed')}
+            </div>
+          )}
+          {!isLoading && !isError && rows.length === 0 && (
+            <EmptyState message={t(filtersActive ? 'directory.no_matches' : 'unenrolled.empty')} />
+          )}
           {!isLoading && !isError && rows.length > 0 && (
-            <DirectoryTable rows={rows} columns={columns} rowKey={row => `${row.type}-${row.id}`} rowTitle={nameLink} label={t('nav.unenrolled')} mobileActionBelow />
+            <DirectoryTable
+              rows={rows}
+              columns={columns}
+              rowKey={(row) => `${row.type}-${row.id}`}
+              rowTitle={nameLink}
+              label={t('nav.unenrolled')}
+              mobileActionBelow
+            />
           )}
           {!isLoading && !isError && (
-            <DirectoryPagination page={page} totalPages={totalPages} onPageChange={setPage}
-              resultText={t('directory.page_records').replace('{count}', String(rows.length))} />
+            <DirectoryPagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              resultText={t('directory.page_records').replace('{count}', String(rows.length))}
+            />
           )}
         </div>
       </DirectoryPanel>

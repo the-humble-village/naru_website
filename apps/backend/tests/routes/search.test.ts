@@ -1,12 +1,18 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { Family, User } from '@prisma/client';
-import { describe, it, expect, beforeEach } from 'vitest';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import jwt from 'jsonwebtoken';
-import searchRoutes from '@/routes/search';
-import { testDb, createTestUser, createTestFamily, createTestMother, createTestPerson, createTestChild } from '../setup';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { appConfig } from '@/config';
+import searchRoutes from '@/routes/search';
+import {
+  createTestChild,
+  createTestFamily,
+  createTestMother,
+  createTestPerson,
+  createTestUser,
+} from '../setup';
 
 // Create test app with search routes and error handler
 const app = new Hono();
@@ -23,11 +29,7 @@ app.route('/search', searchRoutes);
 
 // Helper to create JWT tokens
 const createTokens = (userId: number, role: string, lang: string = 'en') => {
-  const accessToken = jwt.sign(
-    { userId, role, lang },
-    appConfig.JWT_SECRET,
-    { expiresIn: '15m' }
-  );
+  const accessToken = jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
   return accessToken;
 };
 

@@ -1,8 +1,9 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PhotoGallery } from '@/components/PhotoGallery';
 
 vi.mock('@/api/files', () => ({
@@ -127,7 +128,7 @@ describe('PhotoGallery', () => {
     mockedFilesApi.deleteFile.mockReturnValue(
       new Promise<void>((resolve) => {
         resolveDelete = resolve;
-      })
+      }),
     );
 
     renderGallery(<PhotoGallery photos={[1]} onDeleted={vi.fn()} />);
@@ -138,7 +139,10 @@ describe('PhotoGallery', () => {
     await waitFor(() => {
       expect(screen.getByText('Deleting photo 1')).toBeInTheDocument();
     });
-    expect(screen.getByAltText('Photo 1').closest('[aria-busy]')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByAltText('Photo 1').closest('[aria-busy]')).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
     expect(screen.getByRole('button', { name: 'Delete photo 1' })).toBeDisabled();
     // The confirm button is disabled while busy.
     expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();

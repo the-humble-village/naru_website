@@ -1,10 +1,11 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
 import { render, screen, within } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import ProgramRosterTable, { formatSubjectAge } from '@/components/ProgramRosterTable';
+import { describe, expect, it, vi } from 'vitest';
 import type { RosterRow } from '@/components/ProgramRosterTable';
+import ProgramRosterTable, { formatSubjectAge } from '@/components/ProgramRosterTable';
 
 vi.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key, lang: 'en' }),
@@ -39,7 +40,7 @@ const renderTable = (props: Partial<React.ComponentProps<typeof ProgramRosterTab
   render(
     <MemoryRouter>
       <ProgramRosterTable kind="PREGNANCY" rows={[row()]} visitIntervalDays={30} {...props} />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 
 const headers = (): string[] =>
@@ -51,12 +52,15 @@ describe('ProgramRosterTable', () => {
     ['MODERATE', 'bg-yellow-100', 'text-yellow-900'],
     ['MILD', 'bg-green-100', 'text-green-800'],
     ['NORMAL', 'bg-slate-100', 'text-slate-700'],
-  ] as const)('uses the consistent %s color in desktop and mobile rosters', (status, background, foreground) => {
-    renderTable({ kind: 'NUTRITION', rows: [row({ nutritionalStatus: status })] });
-    const badges = screen.getAllByText(`nutritional_status.${status.toLowerCase()}`);
-    expect(badges).toHaveLength(2);
-    badges.forEach(badge => expect(badge).toHaveClass(background, foreground));
-  });
+  ] as const)(
+    'uses the consistent %s color in desktop and mobile rosters',
+    (status, background, foreground) => {
+      renderTable({ kind: 'NUTRITION', rows: [row({ nutritionalStatus: status })] });
+      const badges = screen.getAllByText(`nutritional_status.${status.toLowerCase()}`);
+      expect(badges).toHaveLength(2);
+      badges.forEach((badge) => expect(badge).toHaveClass(background, foreground));
+    },
+  );
 
   it('renders the pregnancy column set', () => {
     renderTable({
@@ -136,13 +140,21 @@ describe('ProgramRosterTable', () => {
   });
 
   it('only offers visits for active records on the All tab', () => {
-    renderTable({ variant: 'all', rows: [
-      row({ enrollmentId: 1 }),
-      row({ enrollmentId: 2, subjectName: 'Exited member', exitedAt: '2025-06-01', exitReason: 'GRADUATED' }),
-    ] });
+    renderTable({
+      variant: 'all',
+      rows: [
+        row({ enrollmentId: 1 }),
+        row({
+          enrollmentId: 2,
+          subjectName: 'Exited member',
+          exitedAt: '2025-06-01',
+          exitReason: 'GRADUATED',
+        }),
+      ],
+    });
     const links = screen.getAllByRole('link', { name: 'roster.add_visit' });
     expect(links).toHaveLength(2); // Desktop and mobile renderings of the active record.
-    links.forEach(link => expect(link).toHaveAttribute('href', '/enrollments/1/visits/new'));
+    links.forEach((link) => expect(link).toHaveAttribute('href', '/enrollments/1/visits/new'));
     expect(screen.getAllByText('enrollment.exited · 1/6/2025')).toHaveLength(2);
   });
 

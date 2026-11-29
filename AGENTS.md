@@ -86,6 +86,11 @@ pnpm dev:backend                 # backend only
 pnpm dev:web                     # web only
 pnpm studio                      # Prisma Studio (run in a second terminal)
 
+# Type-check and format
+pnpm lint                        # tsc --noEmit in every package (type errors only)
+pnpm format                      # Biome: format, sort imports, delete unused imports
+pnpm format:check                # what CI runs — fails on anything `pnpm format` would change
+
 # Run tests
 pnpm test                        # all packages
 pnpm --filter @naru/web test     # web only
@@ -122,6 +127,7 @@ DATABASE_URL="postgresql://$(whoami)@127.0.0.1:5432/naru_test" npx prisma migrat
 | Auth | JWT (access 1h + refresh 30d, silent refresh) |
 | Testing | Vitest + React Testing Library (jsdom) |
 | Monorepo | pnpm workspaces + Turborepo |
+| Formatting | Biome (`biome.json`): formatter, import sorting, unused-import removal. Markdown, YAML and `who-data.ts` are excluded |
 
 ## Invariants
 

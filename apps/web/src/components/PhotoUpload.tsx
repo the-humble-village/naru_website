@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
-import { usePhotoUrls } from '../hooks/usePhotoUrls';
-import { type PendingPhotoDeletions } from '../hooks/usePendingPhotoDeletions';
+import React, { useRef, useState } from 'react';
 import { filesApi } from '../api/files';
+import { type PendingPhotoDeletions } from '../hooks/usePendingPhotoDeletions';
+import { usePhotoUrls } from '../hooks/usePhotoUrls';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 
 interface PhotoUploadProps {
@@ -91,9 +91,7 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
 
         // Step 2: Upload directly to S3
         await filesApi.uploadFileToS3(presign.uploadUrl, file, (progress) => {
-          setUploading((prev) =>
-            prev.map((u) => (u.id === tempId ? { ...u, progress } : u))
-          );
+          setUploading((prev) => prev.map((u) => (u.id === tempId ? { ...u, progress } : u)));
         });
 
         // Step 3: Confirm upload
@@ -173,8 +171,19 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
               {isLoading || !urls[fileId] ? (
                 <div className="w-full h-full flex items-center justify-center text-gray-400">
                   <svg className="w-8 h-8 animate-spin" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
                   </svg>
                 </div>
               ) : (
@@ -201,9 +210,24 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
               )}
               {isRemoving && (
                 <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-                  <svg className="w-6 h-6 animate-spin text-hv-crisis" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  <svg
+                    className="w-6 h-6 animate-spin text-hv-crisis"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
                   </svg>
                   <span className="sr-only">Deleting photo {fileId}</span>
                 </div>
@@ -239,7 +263,12 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({
             className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 hover:border-hv-green hover:text-hv-green transition-colors"
           >
             <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 4v16m8-8H4"
+              />
             </svg>
             <span className="text-xs mt-1">Add Photo</span>
           </button>

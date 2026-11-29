@@ -1,15 +1,16 @@
 // AI-assisted: see AI-ATTRIBUTION.md
+
+import { beforeEach, describe, expect, it } from 'vitest';
 import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
 import programsRoutes from '@/routes/programs';
-import {
-  testDb,
-  createTestUser,
-  createTestChild,
-  createTestProgram,
-  createTestEnrollment,
-} from '../setup';
 import { mountRoutes, tokenFor } from '../http';
+import {
+  createTestChild,
+  createTestEnrollment,
+  createTestProgram,
+  createTestUser,
+  testDb,
+} from '../setup';
 
 const client = mountRoutes('/programs', programsRoutes);
 
@@ -19,8 +20,16 @@ describe('Programs Routes', () => {
   let adminToken: string;
 
   beforeEach(async () => {
-    const caseworker = await createTestUser({ login: 'cw', email: 'cw@example.com', role: 'CASEWORKER' });
-    const supervisor = await createTestUser({ login: 'sv', email: 'sv@example.com', role: 'SUPERVISOR' });
+    const caseworker = await createTestUser({
+      login: 'cw',
+      email: 'cw@example.com',
+      role: 'CASEWORKER',
+    });
+    const supervisor = await createTestUser({
+      login: 'sv',
+      email: 'sv@example.com',
+      role: 'SUPERVISOR',
+    });
     const admin = await createTestUser({ login: 'ad', email: 'ad@example.com', role: 'ADMIN' });
 
     caseworkerToken = tokenFor(caseworker);
@@ -50,7 +59,11 @@ describe('Programs Routes', () => {
       const res = await client.get('/programs', caseworkerToken);
       const body = await res.json();
 
-      expect(body.items.map((p: { name: unknown }) => p.name)).toEqual(['First', 'Second', 'Third']);
+      expect(body.items.map((p: { name: unknown }) => p.name)).toEqual([
+        'First',
+        'Second',
+        'Third',
+      ]);
     });
 
     it('filters to active programs only', async () => {
@@ -80,10 +93,14 @@ describe('Programs Routes', () => {
       const exited = await createTestChild({ name: 'Exited' });
 
       await createTestEnrollment(program.id, { childId: active.id });
-      await createTestEnrollment(program.id, { childId: exited.id }, {
-        exitedAt: new Date('2026-05-01'),
-        exitReason: 'GRADUATED',
-      });
+      await createTestEnrollment(
+        program.id,
+        { childId: exited.id },
+        {
+          exitedAt: new Date('2026-05-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const res = await client.get('/programs', caseworkerToken);
       const body = await res.json();
@@ -137,7 +154,7 @@ describe('Programs Routes', () => {
       const res = await client.post(
         '/programs',
         { name: 'PAF', kind: 'FAMILY_PAF', subjectType: 'FAMILY' },
-        adminToken
+        adminToken,
       );
 
       expect((await res.json()).visitIntervalDays).toBeNull();
@@ -147,7 +164,7 @@ describe('Programs Routes', () => {
       const res = await client.post(
         '/programs',
         { name: 'Wrong', kind: 'NUTRITION', subjectType: 'MOTHER' },
-        adminToken
+        adminToken,
       );
 
       expect(res.status).toBe(400);
@@ -157,8 +174,14 @@ describe('Programs Routes', () => {
     it('rejects an inverted age band', async () => {
       const res = await client.post(
         '/programs',
-        { name: 'Inverted', kind: 'NUTRITION', subjectType: 'CHILD', minAgeMonths: 12, maxAgeMonths: 6 },
-        adminToken
+        {
+          name: 'Inverted',
+          kind: 'NUTRITION',
+          subjectType: 'CHILD',
+          minAgeMonths: 12,
+          maxAgeMonths: 6,
+        },
+        adminToken,
       );
 
       expect(res.status).toBe(400);
@@ -168,7 +191,7 @@ describe('Programs Routes', () => {
       const res = await client.post(
         '/programs',
         { name: 'X', kind: 'FORMULA', subjectType: 'CHILD' },
-        adminToken
+        adminToken,
       );
 
       expect(res.status).toBe(400);
@@ -182,7 +205,7 @@ describe('Programs Routes', () => {
       const res = await client.put(
         `/programs/${program.id}`,
         { name: 'After', visitIntervalDays: 45, active: false },
-        adminToken
+        adminToken,
       );
 
       expect(res.status).toBe(200);
@@ -202,7 +225,7 @@ describe('Programs Routes', () => {
       const res = await client.put(
         `/programs/${program.id}`,
         { kind: 'MIDWIFE', subjectType: 'PERSON', name: 'Renamed' },
-        adminToken
+        adminToken,
       );
 
       expect(res.status).toBe(200);
@@ -232,9 +255,11 @@ describe('Programs Routes', () => {
       const res = await client.delete(`/programs/${program.id}`, adminToken);
       expect(res.status).toBe(200);
 
-      const row = await testDb.program.findFirst(withDeleted({
-        where: { id: program.id },
-      }));
+      const row = await testDb.program.findFirst(
+        withDeleted({
+          where: { id: program.id },
+        }),
+      );
       expect(row!.deletedAt).not.toBeNull();
     });
 
@@ -252,10 +277,14 @@ describe('Programs Routes', () => {
     it('allows deletion once every enrollment has exited', async () => {
       const program = await createTestProgram({ name: 'Finished' });
       const child = await createTestChild({ name: 'Graduated' });
-      await createTestEnrollment(program.id, { childId: child.id }, {
-        exitedAt: new Date('2026-06-01'),
-        exitReason: 'GRADUATED',
-      });
+      await createTestEnrollment(
+        program.id,
+        { childId: child.id },
+        {
+          exitedAt: new Date('2026-06-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const res = await client.delete(`/programs/${program.id}`, adminToken);
       expect(res.status).toBe(200);

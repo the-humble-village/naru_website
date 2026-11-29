@@ -1,6 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { z, ZodError } from 'zod';
+
 import type { TranslationKey } from '@naru/shared';
+import { ZodError, z } from 'zod';
 
 /**
  * parseZodErrors - Converts a ZodError into a flat Record<string, string> of field errors.
@@ -62,7 +63,7 @@ const FIELD_LABELS: Partial<Record<string, TranslationKey>> = {
 export function firstFieldError<T>(
   schema: z.ZodType<T>,
   data: unknown,
-  t: (key: TranslationKey) => string
+  t: (key: TranslationKey) => string,
 ): string | null {
   const issue = schema.safeParse(data).error?.issues[0];
   if (!issue) return null;

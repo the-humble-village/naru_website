@@ -1,16 +1,16 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import reportRoutes from '@/routes/reports';
 import { mountRoutes, tokenFor } from '../http';
 import {
-  testDb,
-  createTestUser,
-  createTestProgram,
-  createTestEnrollment,
-  createTestVisit,
   createTestChild,
-  createTestMother,
   createTestCommunity,
+  createTestEnrollment,
+  createTestMother,
+  createTestProgram,
+  createTestUser,
+  createTestVisit,
+  testDb,
 } from '../setup';
 
 const client = mountRoutes('/reports', reportRoutes);
@@ -93,24 +93,40 @@ beforeEach(async () => {
 
   await testDb.child.update({ where: { id: child2.id }, data: { motherId: mother1.id } });
 
-  enr1 = await createTestEnrollment(nutrition.id, { childId: child1.id }, {
-    enrolledAt: new Date('2026-01-10'),
-    entryWeight: 5.5,
-  });
-  enr2 = await createTestEnrollment(nutrition.id, { childId: child2.id }, {
-    enrolledAt: new Date('2026-02-05'),
-    entryWeight: 6,
-    exitedAt: new Date('2026-05-01'),
-    exitReason: 'GRADUATED',
-    exitWeight: 8.5,
-  });
-  enr3 = await createTestEnrollment(nutrition.id, { childId: child3.id }, {
-    enrolledAt: new Date('2026-03-20'),
-    entryWeight: 4,
-  });
-  enr4 = await createTestEnrollment(pregnancy.id, { motherId: mother1.id }, {
-    enrolledAt: new Date('2026-01-15'),
-  });
+  enr1 = await createTestEnrollment(
+    nutrition.id,
+    { childId: child1.id },
+    {
+      enrolledAt: new Date('2026-01-10'),
+      entryWeight: 5.5,
+    },
+  );
+  enr2 = await createTestEnrollment(
+    nutrition.id,
+    { childId: child2.id },
+    {
+      enrolledAt: new Date('2026-02-05'),
+      entryWeight: 6,
+      exitedAt: new Date('2026-05-01'),
+      exitReason: 'GRADUATED',
+      exitWeight: 8.5,
+    },
+  );
+  enr3 = await createTestEnrollment(
+    nutrition.id,
+    { childId: child3.id },
+    {
+      enrolledAt: new Date('2026-03-20'),
+      entryWeight: 4,
+    },
+  );
+  enr4 = await createTestEnrollment(
+    pregnancy.id,
+    { motherId: mother1.id },
+    {
+      enrolledAt: new Date('2026-01-15'),
+    },
+  );
 
   // enr1: four visits at Alpha, statuses SEVERE → MODERATE → MODERATE → MILD.
   const statuses = ['SEVERE', 'MODERATE', 'MODERATE', 'MILD'] as const;
@@ -223,15 +239,23 @@ describe('census', () => {
 
     expect(body.slug).toBe('census');
     expect(body.total).toBe(3);
-    expect(find(body, { programName: 'Nutrition Program', siteName: 'Alpha Site' })!.enrolled).toBe(2);
-    expect(find(body, { programName: 'Nutrition Program', siteName: 'Beta Site' })!.enrolled).toBe(1);
-    expect(find(body, { programName: 'Pregnancy Program', siteName: 'Alpha Site' })!.enrolled).toBe(1);
+    expect(find(body, { programName: 'Nutrition Program', siteName: 'Alpha Site' })!.enrolled).toBe(
+      2,
+    );
+    expect(find(body, { programName: 'Nutrition Program', siteName: 'Beta Site' })!.enrolled).toBe(
+      1,
+    );
+    expect(find(body, { programName: 'Pregnancy Program', siteName: 'Alpha Site' })!.enrolled).toBe(
+      1,
+    );
   });
 
   it('drops an enrollment that had already exited', async () => {
     const body = await get('/reports/census?asOf=2026-06-01');
 
-    expect(find(body, { programName: 'Nutrition Program', siteName: 'Alpha Site' })!.enrolled).toBe(1);
+    expect(find(body, { programName: 'Nutrition Program', siteName: 'Alpha Site' })!.enrolled).toBe(
+      1,
+    );
   });
 
   it('counts nobody before the first admission', async () => {
@@ -335,10 +359,11 @@ describe('transitions', () => {
     expect(body.total).toBe(2);
 
     expect(
-      find(body, { siteName: 'Alpha Site', fromStatus: 'SEVERE', toStatus: 'MODERATE' })!.transitions
+      find(body, { siteName: 'Alpha Site', fromStatus: 'SEVERE', toStatus: 'MODERATE' })!
+        .transitions,
     ).toBe(1);
     expect(
-      find(body, { siteName: 'Alpha Site', fromStatus: 'MODERATE', toStatus: 'MILD' })!.transitions
+      find(body, { siteName: 'Alpha Site', fromStatus: 'MODERATE', toStatus: 'MILD' })!.transitions,
     ).toBe(1);
 
     // Beta's two visits are both SEVERE — no transition, so no row.
@@ -520,9 +545,13 @@ describe('demographics', () => {
 
   it('counts a subject in two programs once', async () => {
     const second = await createTestProgram({ name: 'Second Nutrition Program' });
-    await createTestEnrollment(second.id, { childId: child1.id }, {
-      enrolledAt: new Date('2026-02-01'),
-    });
+    await createTestEnrollment(
+      second.id,
+      { childId: child1.id },
+      {
+        enrolledAt: new Date('2026-02-01'),
+      },
+    );
 
     const body = await get('/reports/demographics?to=2026-04-01');
     expect(find(body, { communityName: 'Community A' })!.members).toBe(3);
@@ -579,7 +608,7 @@ describe('CSV export', () => {
     expect(csvResponse.status).toBe(200);
     expect(csvResponse.headers.get('content-type')).toContain('text/csv');
     expect(csvResponse.headers.get('content-disposition')).toMatch(
-      /^attachment; filename="census-\d{4}-\d{2}-\d{2}\.csv"$/
+      /^attachment; filename="census-\d{4}-\d{2}-\d{2}\.csv"$/,
     );
 
     const lines = (await csvResponse.text()).split('\r\n');

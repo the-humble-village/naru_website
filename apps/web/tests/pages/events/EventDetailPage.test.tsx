@@ -1,13 +1,13 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+
 import type { EventWithCount, VisitListItem } from '@naru/shared';
-import { EventDetailPage } from '@/pages/events/EventDetailPage';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { eventsApi } from '@/api/events';
 import { visitsApi } from '@/api/visits';
+import { EventDetailPage } from '@/pages/events/EventDetailPage';
 
 vi.mock('@/api/events', () => ({
   eventsApi: {
@@ -34,7 +34,10 @@ vi.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key, lang: 'en' }),
 }));
 
-const mockUser = vi.fn(() => ({ id: 1, role: 'SUPERVISOR' as 'ADMIN' | 'SUPERVISOR' | 'CASEWORKER' }));
+const mockUser = vi.fn(() => ({
+  id: 1,
+  role: 'SUPERVISOR' as 'ADMIN' | 'SUPERVISOR' | 'CASEWORKER',
+}));
 vi.mock('@/store/auth', () => ({
   useAuthStore: () => ({ user: mockUser(), lang: 'en' }),
 }));
@@ -89,7 +92,7 @@ const renderPage = () => {
       <MemoryRouter>
         <EventDetailPage />
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 

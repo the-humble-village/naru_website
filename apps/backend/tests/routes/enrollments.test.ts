@@ -1,21 +1,21 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { Program } from '@prisma/client';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
 import enrollmentsRoutes from '@/routes/enrollments';
+import { mountRoutes, tokenFor } from '../http';
 import {
-  testDb,
-  createTestUser,
+  createTestChild,
+  createTestCommunity,
+  createTestEnrollment,
   createTestFamily,
   createTestMother,
   createTestPerson,
-  createTestChild,
-  createTestCommunity,
   createTestProgram,
-  createTestEnrollment,
+  createTestUser,
   createTestVisit,
+  testDb,
 } from '../setup';
-import { mountRoutes, tokenFor } from '../http';
 
 const client = mountRoutes('/enrollments', enrollmentsRoutes);
 
@@ -30,8 +30,16 @@ describe('Enrollments Routes', () => {
   let paf: Program;
 
   beforeEach(async () => {
-    const caseworker = await createTestUser({ login: 'cw', email: 'cw@example.com', role: 'CASEWORKER' });
-    const supervisor = await createTestUser({ login: 'sv', email: 'sv@example.com', role: 'SUPERVISOR' });
+    const caseworker = await createTestUser({
+      login: 'cw',
+      email: 'cw@example.com',
+      role: 'CASEWORKER',
+    });
+    const supervisor = await createTestUser({
+      login: 'sv',
+      email: 'sv@example.com',
+      role: 'SUPERVISOR',
+    });
 
     caseworkerToken = tokenFor(caseworker);
     supervisorToken = tokenFor(supervisor);
@@ -79,7 +87,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: nutrition.id, childId: child.id, enrolledAt: '2026-05-02' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -92,7 +100,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: nutrition.id, childId: child.id, enrolledAt: '2026-05-02', entryWeight: 3.2 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -109,7 +117,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: nutrition.id, childId: child.id, enrolledAt: '2026-05-02', entryWeight: 3.1 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -122,7 +130,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: nutrition.id, motherId: mother.id, enrolledAt: '2026-05-02' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -133,7 +141,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: nutrition.id, enrolledAt: '2026-05-02' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -145,8 +153,14 @@ describe('Enrollments Routes', () => {
 
       const res = await client.post(
         '/enrollments',
-        { programId: nutrition.id, childId: child.id, motherId: mother.id, enrolledAt: '2026-05-02', entryWeight: 3.2 },
-        caseworkerToken
+        {
+          programId: nutrition.id,
+          childId: child.id,
+          motherId: mother.id,
+          enrolledAt: '2026-05-02',
+          entryWeight: 3.2,
+        },
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -156,7 +170,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: nutrition.id, childId: 999999, enrolledAt: '2026-05-02', entryWeight: 3.2 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(404);
@@ -169,7 +183,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: nutrition.id, childId: child.id, enrolledAt: '2026-05-02', entryWeight: 3.2 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(404);
@@ -181,7 +195,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: 999999, childId: child.id, enrolledAt: '2026-05-02', entryWeight: 3.2 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(404);
@@ -194,7 +208,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: closed.id, childId: child.id, enrolledAt: '2026-05-02', entryWeight: 3.2 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -208,12 +222,12 @@ describe('Enrollments Routes', () => {
       const pafRes = await client.post(
         '/enrollments',
         { programId: paf.id, familyId: family.id, enrolledAt: '2026-05-02' },
-        caseworkerToken
+        caseworkerToken,
       );
       const midwifeRes = await client.post(
         '/enrollments',
         { programId: midwives.id, personId: person.id, enrolledAt: '2026-05-02' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(pafRes.status).toBe(201);
@@ -229,7 +243,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: nutrition.id, childId: child.id, enrolledAt: '2026-06-01', entryWeight: 3.2 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(409);
@@ -238,15 +252,19 @@ describe('Enrollments Routes', () => {
 
     it('allows re-enrollment after an exit', async () => {
       const child = await createTestChild({ name: 'José' });
-      await createTestEnrollment(nutrition.id, { childId: child.id }, {
-        exitedAt: new Date('2026-04-01'),
-        exitReason: 'GRADUATED',
-      });
+      await createTestEnrollment(
+        nutrition.id,
+        { childId: child.id },
+        {
+          exitedAt: new Date('2026-04-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const res = await client.post(
         '/enrollments',
         { programId: nutrition.id, childId: child.id, enrolledAt: '2026-06-01', entryWeight: 3.2 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -259,7 +277,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         '/enrollments',
         { programId: youth.id, personId: person.id, enrolledAt: '2026-06-01' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -283,7 +301,7 @@ describe('Enrollments Routes', () => {
             nutritionalStatus: 'MODERATE',
           },
         },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -304,7 +322,7 @@ describe('Enrollments Routes', () => {
           enrolledAt: '2026-04-02',
           pregnancyDetail: { dueDate: '2026-11-15', pregnancyNumber: 3 },
         },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -324,7 +342,7 @@ describe('Enrollments Routes', () => {
           enrolledAt: '2026-01-15',
           studentDetail: { school: 'Escuela Central', classYear: '5' },
         },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -343,7 +361,7 @@ describe('Enrollments Routes', () => {
           entryWeight: 3.2,
           pregnancyDetail: { pregnancyNumber: 1 },
         },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -361,7 +379,7 @@ describe('Enrollments Routes', () => {
           enrolledAt: '2026-05-02',
           studentDetail: { school: 'X' },
         },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -379,7 +397,7 @@ describe('Enrollments Routes', () => {
           enrolledAt: '2026-04-02',
           pregnancyDetail: { birthingAssistantId: 999999 },
         },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(404);
@@ -392,10 +410,14 @@ describe('Enrollments Routes', () => {
       const exited = await createTestChild({ name: 'Exited' });
 
       await createTestEnrollment(nutrition.id, { childId: active.id });
-      await createTestEnrollment(nutrition.id, { childId: exited.id }, {
-        exitedAt: new Date('2026-04-01'),
-        exitReason: 'GRADUATED',
-      });
+      await createTestEnrollment(
+        nutrition.id,
+        { childId: exited.id },
+        {
+          exitedAt: new Date('2026-04-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const res = await client.get('/enrollments', caseworkerToken);
       const body = await res.json();
@@ -406,10 +428,14 @@ describe('Enrollments Routes', () => {
 
     it('returns exited enrollments on request', async () => {
       const child = await createTestChild({ name: 'Exited' });
-      await createTestEnrollment(nutrition.id, { childId: child.id }, {
-        exitedAt: new Date('2026-04-01'),
-        exitReason: 'GRADUATED',
-      });
+      await createTestEnrollment(
+        nutrition.id,
+        { childId: child.id },
+        {
+          exitedAt: new Date('2026-04-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const res = await client.get('/enrollments?status=exited', caseworkerToken);
       const body = await res.json();
@@ -423,22 +449,36 @@ describe('Enrollments Routes', () => {
       const late = await createTestChild({ name: 'Joined Sep' });
       const left = await createTestChild({ name: 'Left Feb' });
 
-      await createTestEnrollment(nutrition.id, { childId: early.id }, {
-        enrolledAt: new Date('2026-01-10'),
-      });
-      await createTestEnrollment(nutrition.id, { childId: late.id }, {
-        enrolledAt: new Date('2026-09-10'),
-      });
-      await createTestEnrollment(nutrition.id, { childId: left.id }, {
-        enrolledAt: new Date('2026-01-10'),
-        exitedAt: new Date('2026-02-10'),
-        exitReason: 'MOVED_AWAY',
-      });
+      await createTestEnrollment(
+        nutrition.id,
+        { childId: early.id },
+        {
+          enrolledAt: new Date('2026-01-10'),
+        },
+      );
+      await createTestEnrollment(
+        nutrition.id,
+        { childId: late.id },
+        {
+          enrolledAt: new Date('2026-09-10'),
+        },
+      );
+      await createTestEnrollment(
+        nutrition.id,
+        { childId: left.id },
+        {
+          enrolledAt: new Date('2026-01-10'),
+          exitedAt: new Date('2026-02-10'),
+          exitReason: 'MOVED_AWAY',
+        },
+      );
 
       const res = await client.get('/enrollments?status=all&onDate=2026-06-01', caseworkerToken);
       const body = await res.json();
 
-      expect(body.items.map((e: { subjectName: unknown }) => e.subjectName)).toEqual(['Joined Jan']);
+      expect(body.items.map((e: { subjectName: unknown }) => e.subjectName)).toEqual([
+        'Joined Jan',
+      ]);
     });
 
     it('reports visit count and last visit date', async () => {
@@ -556,7 +596,7 @@ describe('Enrollments Routes', () => {
       const res = await client.put(
         `/enrollments/${enrollment.id}`,
         { entryWeight: 3.4, admissionNotes: 'Referred by the clinic' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(200);
@@ -572,7 +612,7 @@ describe('Enrollments Routes', () => {
       const res = await client.put(
         `/enrollments/${enrollment.id}`,
         { nutritionDetail: { caretakerName: 'Juana' } },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(200);
@@ -586,7 +626,7 @@ describe('Enrollments Routes', () => {
       const res = await client.put(
         `/enrollments/${enrollment.id}`,
         { studentDetail: { school: 'X' } },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -599,7 +639,7 @@ describe('Enrollments Routes', () => {
       const res = await client.put(
         `/enrollments/${enrollment.id}`,
         { entryWeight: null },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -613,7 +653,7 @@ describe('Enrollments Routes', () => {
       const res = await client.put(
         `/enrollments/${enrollment.id}`,
         { childId: other.id, entryWeight: 4 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(200);
@@ -622,16 +662,20 @@ describe('Enrollments Routes', () => {
 
     it('refuses to move admission past an existing exit', async () => {
       const child = await createTestChild({ name: 'José' });
-      const enrollment = await createTestEnrollment(nutrition.id, { childId: child.id }, {
-        enrolledAt: new Date('2026-01-10'),
-        exitedAt: new Date('2026-02-10'),
-        exitReason: 'GRADUATED',
-      });
+      const enrollment = await createTestEnrollment(
+        nutrition.id,
+        { childId: child.id },
+        {
+          enrolledAt: new Date('2026-01-10'),
+          exitedAt: new Date('2026-02-10'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const res = await client.put(
         `/enrollments/${enrollment.id}`,
         { enrolledAt: '2026-03-10' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -641,15 +685,19 @@ describe('Enrollments Routes', () => {
   describe('POST /enrollments/:id/exit', () => {
     it('exits with a reason and a weight', async () => {
       const child = await createTestChild({ name: 'José' });
-      const enrollment = await createTestEnrollment(nutrition.id, { childId: child.id }, {
-        enrolledAt: new Date('2026-05-02'),
-        entryWeight: 3.1,
-      });
+      const enrollment = await createTestEnrollment(
+        nutrition.id,
+        { childId: child.id },
+        {
+          enrolledAt: new Date('2026-05-02'),
+          entryWeight: 3.1,
+        },
+      );
 
       const res = await client.post(
         `/enrollments/${enrollment.id}/exit`,
         { exitedAt: '2026-09-20', exitReason: 'GRADUATED', exitWeight: 6.4 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(200);
@@ -667,7 +715,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         `/enrollments/${enrollment.id}/exit`,
         { exitedAt: '2026-09-20' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -675,14 +723,18 @@ describe('Enrollments Routes', () => {
 
     it('rejects an exit before the admission date', async () => {
       const child = await createTestChild({ name: 'José' });
-      const enrollment = await createTestEnrollment(nutrition.id, { childId: child.id }, {
-        enrolledAt: new Date('2026-05-02'),
-      });
+      const enrollment = await createTestEnrollment(
+        nutrition.id,
+        { childId: child.id },
+        {
+          enrolledAt: new Date('2026-05-02'),
+        },
+      );
 
       const res = await client.post(
         `/enrollments/${enrollment.id}/exit`,
         { exitedAt: '2026-01-01', exitReason: 'GRADUATED' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -696,7 +748,7 @@ describe('Enrollments Routes', () => {
       const res = await client.post(
         `/enrollments/${enrollment.id}/exit`,
         { exitedAt: '2026-09-20', exitReason: 'BORED' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(400);
@@ -704,15 +756,19 @@ describe('Enrollments Routes', () => {
 
     it('refuses to exit twice', async () => {
       const child = await createTestChild({ name: 'José' });
-      const enrollment = await createTestEnrollment(nutrition.id, { childId: child.id }, {
-        exitedAt: new Date('2026-06-01'),
-        exitReason: 'GRADUATED',
-      });
+      const enrollment = await createTestEnrollment(
+        nutrition.id,
+        { childId: child.id },
+        {
+          exitedAt: new Date('2026-06-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
 
       const res = await client.post(
         `/enrollments/${enrollment.id}/exit`,
         { exitedAt: '2026-09-20', exitReason: 'WITHDREW' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(409);
@@ -725,13 +781,13 @@ describe('Enrollments Routes', () => {
       await client.post(
         `/enrollments/${enrollment.id}/exit`,
         { exitedAt: '2026-09-20', exitReason: 'GRADUATED' },
-        caseworkerToken
+        caseworkerToken,
       );
 
       const res = await client.post(
         '/enrollments',
         { programId: nutrition.id, childId: child.id, enrolledAt: '2026-10-01', entryWeight: 3.2 },
-        caseworkerToken
+        caseworkerToken,
       );
 
       expect(res.status).toBe(201);
@@ -741,25 +797,41 @@ describe('Enrollments Routes', () => {
   describe('POST /enrollments/:id/reopen', () => {
     it('refuses a caseworker', async () => {
       const child = await createTestChild({ name: 'José' });
-      const enrollment = await createTestEnrollment(nutrition.id, { childId: child.id }, {
-        exitedAt: new Date('2026-06-01'),
-        exitReason: 'DIED',
-      });
+      const enrollment = await createTestEnrollment(
+        nutrition.id,
+        { childId: child.id },
+        {
+          exitedAt: new Date('2026-06-01'),
+          exitReason: 'DIED',
+        },
+      );
 
-      const res = await client.post(`/enrollments/${enrollment.id}/reopen`, undefined, caseworkerToken);
+      const res = await client.post(
+        `/enrollments/${enrollment.id}/reopen`,
+        undefined,
+        caseworkerToken,
+      );
       expect(res.status).toBe(403);
     });
 
     it('clears every exit field for a supervisor', async () => {
       const child = await createTestChild({ name: 'José' });
-      const enrollment = await createTestEnrollment(nutrition.id, { childId: child.id }, {
-        exitedAt: new Date('2026-06-01'),
-        exitReason: 'DIED',
-        exitWeight: 6.4,
-        exitNotes: 'Mis-clicked',
-      });
+      const enrollment = await createTestEnrollment(
+        nutrition.id,
+        { childId: child.id },
+        {
+          exitedAt: new Date('2026-06-01'),
+          exitReason: 'DIED',
+          exitWeight: 6.4,
+          exitNotes: 'Mis-clicked',
+        },
+      );
 
-      const res = await client.post(`/enrollments/${enrollment.id}/reopen`, undefined, supervisorToken);
+      const res = await client.post(
+        `/enrollments/${enrollment.id}/reopen`,
+        undefined,
+        supervisorToken,
+      );
 
       expect(res.status).toBe(200);
       const body = await res.json();
@@ -773,20 +845,32 @@ describe('Enrollments Routes', () => {
       const child = await createTestChild({ name: 'José' });
       const enrollment = await createTestEnrollment(nutrition.id, { childId: child.id });
 
-      const res = await client.post(`/enrollments/${enrollment.id}/reopen`, undefined, supervisorToken);
+      const res = await client.post(
+        `/enrollments/${enrollment.id}/reopen`,
+        undefined,
+        supervisorToken,
+      );
       expect(res.status).toBe(409);
     });
 
     it('409s when the subject has since been re-enrolled', async () => {
       const child = await createTestChild({ name: 'José' });
-      const old = await createTestEnrollment(nutrition.id, { childId: child.id }, {
-        enrolledAt: new Date('2026-01-01'),
-        exitedAt: new Date('2026-06-01'),
-        exitReason: 'GRADUATED',
-      });
-      await createTestEnrollment(nutrition.id, { childId: child.id }, {
-        enrolledAt: new Date('2026-07-01'),
-      });
+      const old = await createTestEnrollment(
+        nutrition.id,
+        { childId: child.id },
+        {
+          enrolledAt: new Date('2026-01-01'),
+          exitedAt: new Date('2026-06-01'),
+          exitReason: 'GRADUATED',
+        },
+      );
+      await createTestEnrollment(
+        nutrition.id,
+        { childId: child.id },
+        {
+          enrolledAt: new Date('2026-07-01'),
+        },
+      );
 
       const res = await client.post(`/enrollments/${old.id}/reopen`, undefined, supervisorToken);
 
@@ -811,15 +895,17 @@ describe('Enrollments Routes', () => {
       const res = await client.delete(`/enrollments/${enrollment.id}`, supervisorToken);
       expect(res.status).toBe(200);
 
-      const row = await testDb.enrollment.findFirst(withDeleted({
-        where: { id: enrollment.id },
-      }));
+      const row = await testDb.enrollment.findFirst(
+        withDeleted({
+          where: { id: enrollment.id },
+        }),
+      );
       expect(row!.deletedAt).not.toBeNull();
 
       const reenrol = await client.post(
         '/enrollments',
         { programId: nutrition.id, childId: child.id, enrolledAt: '2026-10-01', entryWeight: 3.2 },
-        caseworkerToken
+        caseworkerToken,
       );
       expect(reenrol.status).toBe(201);
     });

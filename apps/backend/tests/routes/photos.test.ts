@@ -1,20 +1,20 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import type { Child, Event, Family, File, Mother, Person, Visit } from '@prisma/client';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { withDeleted } from '@/middleware/soft-delete';
-import { describe, it, expect, beforeEach } from 'vitest';
 import photosRoutes from '@/routes/photos';
+import { mountRoutes, tokenFor } from '../http';
 import {
-  testDb,
-  createTestUser,
+  createTestChild,
+  createTestEnrollment,
   createTestFamily,
   createTestMother,
   createTestPerson,
-  createTestChild,
   createTestProgram,
-  createTestEnrollment,
+  createTestUser,
   createTestVisit,
+  testDb,
 } from '../setup';
-import { mountRoutes, tokenFor } from '../http';
 
 const client = mountRoutes('/photos', photosRoutes);
 
@@ -43,15 +43,27 @@ describe('Photo Attachment Routes', () => {
   let event: Event;
 
   beforeEach(async () => {
-    const caseworker = await createTestUser({ login: 'cw', email: 'cw@example.com', role: 'CASEWORKER' });
-    const supervisor = await createTestUser({ login: 'sv', email: 'sv@example.com', role: 'SUPERVISOR' });
+    const caseworker = await createTestUser({
+      login: 'cw',
+      email: 'cw@example.com',
+      role: 'CASEWORKER',
+    });
+    const supervisor = await createTestUser({
+      login: 'sv',
+      email: 'sv@example.com',
+      role: 'SUPERVISOR',
+    });
 
     caseworkerToken = tokenFor(caseworker);
     supervisorToken = tokenFor(supervisor);
 
     file = await createTestFile();
 
-    const program = await createTestProgram({ name: 'Nutrition', kind: 'NUTRITION', subjectType: 'CHILD' });
+    const program = await createTestProgram({
+      name: 'Nutrition',
+      kind: 'NUTRITION',
+      subjectType: 'CHILD',
+    });
     child = await createTestChild({ name: 'Ana' });
     const enrollment = await createTestEnrollment(program.id, { childId: child.id });
     visit = await createTestVisit(enrollment.id);
@@ -114,7 +126,7 @@ describe('Photo Attachment Routes', () => {
       const res = await client.post(
         '/photos',
         newPhoto({ ownerType, ownerId: id() }),
-        caseworkerToken
+        caseworkerToken,
       );
       expect(res.status).toBe(201);
     });
@@ -125,7 +137,11 @@ describe('Photo Attachment Routes', () => {
     });
 
     it('rejects a missing fileId', async () => {
-      const res = await client.post('/photos', { ownerType: 'VISIT', ownerId: visit.id }, caseworkerToken);
+      const res = await client.post(
+        '/photos',
+        { ownerType: 'VISIT', ownerId: visit.id },
+        caseworkerToken,
+      );
       expect(res.status).toBe(400);
     });
 
@@ -151,7 +167,7 @@ describe('Photo Attachment Routes', () => {
       const wrongTable = await client.post(
         '/photos',
         newPhoto({ ownerType: 'VISIT', ownerId: 424242 }),
-        caseworkerToken
+        caseworkerToken,
       );
       expect(wrongTable.status).toBe(404);
       expect((await wrongTable.json()).message).toContain('Visit');
@@ -159,7 +175,7 @@ describe('Photo Attachment Routes', () => {
       const rightTable = await client.post(
         '/photos',
         newPhoto({ ownerType: 'PERSON', ownerId: 424242 }),
-        caseworkerToken
+        caseworkerToken,
       );
       expect(rightTable.status).toBe(201);
     });
@@ -170,7 +186,7 @@ describe('Photo Attachment Routes', () => {
       const res = await client.post(
         '/photos',
         newPhoto({ ownerType: 'CHILD', ownerId: child.id }),
-        caseworkerToken
+        caseworkerToken,
       );
       expect(res.status).toBe(404);
     });
@@ -184,7 +200,7 @@ describe('Photo Attachment Routes', () => {
       await client.post(
         '/photos',
         newPhoto({ ownerType: 'CHILD', ownerId: child.id, caption: 'other owner' }),
-        caseworkerToken
+        caseworkerToken,
       );
     });
 
@@ -196,7 +212,11 @@ describe('Photo Attachment Routes', () => {
       expect(body.total).toBe(3);
       expect(body.skip).toBe(0);
       expect(body.limit).toBe(50);
-      expect(body.items.map((p: { caption: unknown }) => p.caption)).toEqual(['first', 'second', 'third']);
+      expect(body.items.map((p: { caption: unknown }) => p.caption)).toEqual([
+        'first',
+        'second',
+        'third',
+      ]);
       expect(body.items[0]).not.toHaveProperty('deletedAt');
     });
 
@@ -208,7 +228,7 @@ describe('Photo Attachment Routes', () => {
     it('paginates', async () => {
       const res = await client.get(
         `/photos?ownerType=VISIT&ownerId=${visit.id}&skip=1&limit=1`,
-        caseworkerToken
+        caseworkerToken,
       );
       const body = await res.json();
       expect(body.total).toBe(3);
@@ -238,7 +258,7 @@ describe('Photo Attachment Routes', () => {
       const res = await client.put(
         `/photos/${created.id}`,
         { caption: 'Updated', sortOrder: 7 },
-        caseworkerToken
+        caseworkerToken,
       );
       expect(res.status).toBe(200);
 
@@ -255,7 +275,7 @@ describe('Photo Attachment Routes', () => {
       const res = await client.put(
         `/photos/${created.id}`,
         { fileId: otherFile.id, ownerType: 'CHILD', ownerId: child.id, caption: 'moved?' },
-        caseworkerToken
+        caseworkerToken,
       );
       expect(res.status).toBe(200);
 
@@ -285,9 +305,11 @@ describe('Photo Attachment Routes', () => {
       const res = await client.delete(`/photos/${created.id}`, supervisorToken);
       expect(res.status).toBe(200);
 
-      const row = await testDb.photoAttachment.findFirst(withDeleted({
-        where: { id: created.id },
-      }));
+      const row = await testDb.photoAttachment.findFirst(
+        withDeleted({
+          where: { id: created.id },
+        }),
+      );
       expect(row?.deletedAt).not.toBeNull();
 
       const list = await (
@@ -307,14 +329,20 @@ describe('Photo Attachment Routes', () => {
 
   describe('POST /photos/reorder', () => {
     it('rewrites sortOrder to the given order', async () => {
-      const a = await (await client.post('/photos', newPhoto({ caption: 'a' }), caseworkerToken)).json();
-      const b = await (await client.post('/photos', newPhoto({ caption: 'b' }), caseworkerToken)).json();
-      const c = await (await client.post('/photos', newPhoto({ caption: 'c' }), caseworkerToken)).json();
+      const a = await (
+        await client.post('/photos', newPhoto({ caption: 'a' }), caseworkerToken)
+      ).json();
+      const b = await (
+        await client.post('/photos', newPhoto({ caption: 'b' }), caseworkerToken)
+      ).json();
+      const c = await (
+        await client.post('/photos', newPhoto({ caption: 'c' }), caseworkerToken)
+      ).json();
 
       const res = await client.post(
         '/photos/reorder',
         { ownerType: 'VISIT', ownerId: visit.id, photoIds: [c.id, a.id, b.id] },
-        caseworkerToken
+        caseworkerToken,
       );
       expect(res.status).toBe(200);
 
@@ -325,13 +353,17 @@ describe('Photo Attachment Routes', () => {
     it('404s when a photo belongs to another owner', async () => {
       const mine = await (await client.post('/photos', newPhoto(), caseworkerToken)).json();
       const theirs = await (
-        await client.post('/photos', newPhoto({ ownerType: 'CHILD', ownerId: child.id }), caseworkerToken)
+        await client.post(
+          '/photos',
+          newPhoto({ ownerType: 'CHILD', ownerId: child.id }),
+          caseworkerToken,
+        )
       ).json();
 
       const res = await client.post(
         '/photos/reorder',
         { ownerType: 'VISIT', ownerId: visit.id, photoIds: [mine.id, theirs.id] },
-        caseworkerToken
+        caseworkerToken,
       );
       expect(res.status).toBe(404);
     });
@@ -340,7 +372,7 @@ describe('Photo Attachment Routes', () => {
       const res = await client.post(
         '/photos/reorder',
         { ownerType: 'VISIT', ownerId: 999999, photoIds: [1] },
-        caseworkerToken
+        caseworkerToken,
       );
       expect(res.status).toBe(404);
     });
@@ -349,7 +381,7 @@ describe('Photo Attachment Routes', () => {
       const res = await client.post(
         '/photos/reorder',
         { ownerType: 'VISIT', ownerId: visit.id, photoIds: [] },
-        caseworkerToken
+        caseworkerToken,
       );
       expect(res.status).toBe(400);
     });

@@ -1,14 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+
+import { BirthingAssistantRead, LookupRead } from '@naru/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
-import { AdminBirthingAssistantsPage } from '@/pages/admin/AdminBirthingAssistantsPage';
-import { birthingAssistantsApi } from '@/api/birthing-assistants';
 import { adminApi } from '@/api/admin';
-import { BirthingAssistantRead, LookupRead } from '@naru/shared';
+import { birthingAssistantsApi } from '@/api/birthing-assistants';
+import { AdminBirthingAssistantsPage } from '@/pages/admin/AdminBirthingAssistantsPage';
 
 // Mock the APIs
 vi.mock('@/api/birthing-assistants', () => ({
@@ -55,13 +56,33 @@ const apiError = (message: string) =>
   });
 
 const mockCommunities: LookupRead[] = [
-  { id: 1, title: 'Community A', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
-  { id: 2, title: 'Community B', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
+  {
+    id: 1,
+    title: 'Community A',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+  },
+  {
+    id: 2,
+    title: 'Community B',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+  },
 ];
 
 const mockTrainings: LookupRead[] = [
-  { id: 1, title: 'Basic Training', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
-  { id: 2, title: 'Advanced Training', createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-01T00:00:00Z' },
+  {
+    id: 1,
+    title: 'Basic Training',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+  },
+  {
+    id: 2,
+    title: 'Advanced Training',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+  },
 ];
 
 // The API flattens each junction row to the lookup's own { id, title }
@@ -110,10 +131,8 @@ const renderWithProviders = (component: React.ReactElement) => {
   const queryClient = createTestQueryClient();
   return render(
     <MemoryRouter>
-      <QueryClientProvider client={queryClient}>
-        {component}
-      </QueryClientProvider>
-    </MemoryRouter>
+      <QueryClientProvider client={queryClient}>{component}</QueryClientProvider>
+    </MemoryRouter>,
   );
 };
 
@@ -131,7 +150,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should render page title and back link', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -141,7 +162,7 @@ describe('AdminBirthingAssistantsPage', () => {
 
   it('should show loading state', () => {
     vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockImplementation(
-      () => new Promise(() => {}) // Never resolves
+      () => new Promise(() => {}), // Never resolves
     );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
@@ -150,7 +171,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should show error state', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockRejectedValue(new Error('API Error'));
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockRejectedValue(
+      new Error('API Error'),
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -160,7 +183,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should display birthing assistants table with correct data', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -190,7 +215,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should show create form when add button clicked', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -210,7 +237,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should display communities and trainings as checkboxes', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -238,8 +267,12 @@ describe('AdminBirthingAssistantsPage', () => {
 
   it('should create new birthing assistant successfully', async () => {
     const user = userEvent.setup();
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
-    vi.mocked(birthingAssistantsApi.createBirthingAssistant).mockResolvedValue(mockBirthingAssistants[0]!);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
+    vi.mocked(birthingAssistantsApi.createBirthingAssistant).mockResolvedValue(
+      mockBirthingAssistants[0]!,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -280,7 +313,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should show edit form when edit button clicked', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -308,15 +343,25 @@ describe('AdminBirthingAssistantsPage', () => {
     });
 
     // Selected associations are also listed as removable chips
-    expect(screen.getByRole('button', { name: 'Remove community Community A' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Remove training Basic Training' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Remove training Advanced Training' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove community Community A' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove training Basic Training' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove training Advanced Training' }),
+    ).toBeInTheDocument();
   });
 
   it('should update birthing assistant, sending only changed fields', async () => {
     const user = userEvent.setup();
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
-    vi.mocked(birthingAssistantsApi.updateBirthingAssistant).mockResolvedValue(mockBirthingAssistants[0]!);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
+    vi.mocked(birthingAssistantsApi.updateBirthingAssistant).mockResolvedValue(
+      mockBirthingAssistants[0]!,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -355,8 +400,12 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should remove an individual association from the chip list', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
-    vi.mocked(birthingAssistantsApi.updateBirthingAssistant).mockResolvedValue(mockBirthingAssistants[0]!);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
+    vi.mocked(birthingAssistantsApi.updateBirthingAssistant).mockResolvedValue(
+      mockBirthingAssistants[0]!,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -394,9 +443,13 @@ describe('AdminBirthingAssistantsPage', () => {
   it('should still allow removing an association whose lookup row was deleted', async () => {
     // Community 2 no longer exists in the lookup list (soft-deleted), but the
     // record still references it — it must remain visible and removable.
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
     vi.mocked(adminApi.fetchCommunities).mockResolvedValue([mockCommunities[0]!]);
-    vi.mocked(birthingAssistantsApi.updateBirthingAssistant).mockResolvedValue(mockBirthingAssistants[1]!);
+    vi.mocked(birthingAssistantsApi.updateBirthingAssistant).mockResolvedValue(
+      mockBirthingAssistants[1]!,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -425,7 +478,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should delete birthing assistant through the confirm dialog', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
     vi.mocked(birthingAssistantsApi.deleteBirthingAssistant).mockResolvedValue(undefined);
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
@@ -454,7 +509,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should not delete when the confirm dialog is cancelled', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
     vi.mocked(birthingAssistantsApi.deleteBirthingAssistant).mockResolvedValue(undefined);
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
@@ -480,7 +537,9 @@ describe('AdminBirthingAssistantsPage', () => {
       configurable: true,
     });
 
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
     vi.mocked(birthingAssistantsApi.deleteBirthingAssistant).mockResolvedValue(undefined);
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
@@ -496,9 +555,11 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should surface the server message when a delete is rejected', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
     vi.mocked(birthingAssistantsApi.deleteBirthingAssistant).mockRejectedValue(
-      apiError('Birthing assistant not found')
+      apiError('Birthing assistant not found'),
     );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
@@ -519,9 +580,11 @@ describe('AdminBirthingAssistantsPage', () => {
 
   it('should surface the server message when an update is rejected', async () => {
     const user = userEvent.setup();
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
     vi.mocked(birthingAssistantsApi.updateBirthingAssistant).mockRejectedValue(
-      apiError('One or more communities not found')
+      apiError('One or more communities not found'),
     );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
@@ -538,9 +601,7 @@ describe('AdminBirthingAssistantsPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          'Failed to update birthing assistant: One or more communities not found'
-        )
+        screen.getByText('Failed to update birthing assistant: One or more communities not found'),
       ).toBeInTheDocument();
     });
     // The form stays open so the edit is not lost
@@ -548,7 +609,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should cancel form when cancel button clicked', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -572,7 +635,11 @@ describe('AdminBirthingAssistantsPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Birthing Assistants (0)')).toBeInTheDocument();
-      expect(screen.getByText('No birthing assistants found. Create your first birthing assistant to get started.')).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'No birthing assistants found. Create your first birthing assistant to get started.',
+        ),
+      ).toBeInTheDocument();
     });
   });
 
@@ -596,7 +663,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should disable create button when name is empty', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 
@@ -611,7 +680,9 @@ describe('AdminBirthingAssistantsPage', () => {
   });
 
   it('should update selection counters when checkboxes are toggled', async () => {
-    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(mockBirthingAssistants);
+    vi.mocked(birthingAssistantsApi.fetchBirthingAssistants).mockResolvedValue(
+      mockBirthingAssistants,
+    );
 
     renderWithProviders(<AdminBirthingAssistantsPage />);
 

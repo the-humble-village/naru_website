@@ -9,9 +9,12 @@
     "dev:web": "pnpm --filter @naru/web dev",
     "studio": "pnpm --filter @naru/backend exec prisma studio",
     "lint": "turbo run lint",
+    "format": "biome check --write",
+    "format:check": "biome ci",
     "prepare": "husky"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "husky": "^9.1.7",
     "turbo": "2.11.13",
     "typescript": "^7.0.2"

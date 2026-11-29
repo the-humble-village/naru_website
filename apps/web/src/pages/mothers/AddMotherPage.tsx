@@ -1,13 +1,13 @@
-import React, { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { type MotherCreate, MotherCreateSchema, type MotherRead } from '@naru/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
-import { MotherCreateSchema, type MotherCreate, type MotherRead } from '@naru/shared';
+import React, { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { adminApi } from '../../api/admin';
+import { familiesApi } from '../../api/families';
 import { mothersApi } from '../../api/mothers';
 import { peopleApi } from '../../api/people';
-import { familiesApi } from '../../api/families';
 import { programsApi } from '../../api/programs';
-import { adminApi } from '../../api/admin';
 import { FormField, FormSelect, NameInput, PageHeader } from '../../components';
 import { parseZodErrors, useTranslation } from '../../hooks';
 
@@ -49,8 +49,7 @@ export const motherToFormValues = (mother: MotherRead): MotherFormValues => ({
   pregnancies: mother.pregnancies === null ? '' : String(mother.pregnancies),
   childrenCount: mother.childrenCount === null ? '' : String(mother.childrenCount),
   breastfedCount: mother.breastfedCount === null ? '' : String(mother.breastfedCount),
-  malnutritionDeaths:
-    mother.malnutritionDeaths === null ? '' : String(mother.malnutritionDeaths),
+  malnutritionDeaths: mother.malnutritionDeaths === null ? '' : String(mother.malnutritionDeaths),
   notes: mother.notes ?? '',
 });
 
@@ -116,7 +115,7 @@ export const MotherForm: React.FC<MotherFormProps> = ({
 
   const midwifeProgramIds = useMemo(
     () => (programs?.items ?? []).filter((p) => p.kind === 'MIDWIFE').map((p) => p.id),
-    [programs]
+    [programs],
   );
 
   // mother.midwifeId names a Person enrolled in a Midwives program - never a
@@ -127,11 +126,13 @@ export const MotherForm: React.FC<MotherFormProps> = ({
     enabled: midwifeProgramIds.length > 0,
     queryFn: async () => {
       const responses = await Promise.all(
-        midwifeProgramIds.map((programId) => peopleApi.listPeople({ programId, limit: 100 }))
+        midwifeProgramIds.map((programId) => peopleApi.listPeople({ programId, limit: 100 })),
       );
       const byId = new Map<number, { id: number; name: string }>();
       responses.forEach((response) =>
-        response.items.forEach((person) => byId.set(person.id, { id: person.id, name: person.name }))
+        response.items.forEach((person) =>
+          byId.set(person.id, { id: person.id, name: person.name }),
+        ),
       );
       return Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name));
     },
@@ -142,13 +143,13 @@ export const MotherForm: React.FC<MotherFormProps> = ({
     : undefined;
   const derivedSite =
     selectedCommunity && selectedCommunity.siteId
-      ? sites.find((site) => site.id === selectedCommunity.siteId)?.title ?? t('common.unknown')
+      ? (sites.find((site) => site.id === selectedCommunity.siteId)?.title ?? t('common.unknown'))
       : '—';
 
   const set = (patch: Partial<MotherFormValues>) => onChange({ ...values, ...patch });
 
   const handleInput = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => set({ [event.target.name]: event.target.value } as Partial<MotherFormValues>);
 
   return (
@@ -314,7 +315,10 @@ export const MotherForm: React.FC<MotherFormProps> = ({
       )}
 
       <div className="flex justify-end gap-3 pt-4 border-t border-hv-border">
-        <Link to={backTo} className="px-4 py-2 text-hv-sage hover:text-hv-charcoal transition-colors">
+        <Link
+          to={backTo}
+          className="px-4 py-2 text-hv-sage hover:text-hv-charcoal transition-colors"
+        >
           {t('common.cancel')}
         </Link>
         <button

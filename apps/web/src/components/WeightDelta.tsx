@@ -10,12 +10,7 @@ export interface WeightDeltaProps {
 
 const format = (value: number): string => value.toFixed(1);
 
-export const WeightDelta: React.FC<WeightDeltaProps> = ({
-  from,
-  to,
-  unit = 'kg',
-  className,
-}) => {
+export const WeightDelta: React.FC<WeightDeltaProps> = ({ from, to, unit = 'kg', className }) => {
   const { t } = useTranslation();
 
   const start = from ?? null;
@@ -26,8 +21,7 @@ export const WeightDelta: React.FC<WeightDeltaProps> = ({
 
   if (start !== null && end !== null) {
     const delta = end - start;
-    const tone =
-      delta > 0 ? 'text-hv-green' : delta < 0 ? 'text-hv-crisis' : 'text-hv-gray';
+    const tone = delta > 0 ? 'text-hv-green' : delta < 0 ? 'text-hv-crisis' : 'text-hv-gray';
     const direction =
       delta > 0 ? 'weight.increased' : delta < 0 ? 'weight.decreased' : 'weight.unchanged';
 

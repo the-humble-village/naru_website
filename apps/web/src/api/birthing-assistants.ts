@@ -1,5 +1,9 @@
+import {
+  BirthingAssistantCreate,
+  BirthingAssistantRead,
+  BirthingAssistantUpdate,
+} from '@naru/shared';
 import { apiClient } from './client';
-import { BirthingAssistantRead, BirthingAssistantCreate, BirthingAssistantUpdate } from '@naru/shared';
 
 /**
  * Fetch all birthing assistants
@@ -20,7 +24,9 @@ export const fetchBirthingAssistant = async (id: number): Promise<BirthingAssist
 /**
  * Create a new birthing assistant
  */
-export const createBirthingAssistant = async (data: BirthingAssistantCreate): Promise<BirthingAssistantRead> => {
+export const createBirthingAssistant = async (
+  data: BirthingAssistantCreate,
+): Promise<BirthingAssistantRead> => {
   const response = await apiClient.post<BirthingAssistantRead>('/birthing-assistants', data);
   return response.data;
 };
@@ -28,7 +34,10 @@ export const createBirthingAssistant = async (data: BirthingAssistantCreate): Pr
 /**
  * Update an existing birthing assistant
  */
-export const updateBirthingAssistant = async (id: number, data: BirthingAssistantUpdate): Promise<BirthingAssistantRead> => {
+export const updateBirthingAssistant = async (
+  id: number,
+  data: BirthingAssistantUpdate,
+): Promise<BirthingAssistantRead> => {
   const response = await apiClient.put<BirthingAssistantRead>(`/birthing-assistants/${id}`, data);
   return response.data;
 };

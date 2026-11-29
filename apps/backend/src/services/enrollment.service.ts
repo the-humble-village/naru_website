@@ -1,18 +1,19 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import type { Prisma } from '@prisma/client';
-import { HTTPException } from 'hono/http-exception';
+
 import {
-  SUBJECT_FK,
-  KIND_ENROLLMENT_DETAIL,
   type EnrollmentCreate,
-  type EnrollmentUpdate,
   type EnrollmentExit,
-  type EnrollmentRead,
   type EnrollmentListItem,
+  type EnrollmentRead,
+  type EnrollmentUpdate,
+  KIND_ENROLLMENT_DETAIL,
   type ProgramKind,
+  SUBJECT_FK,
   type SubjectType,
   type UserRead,
 } from '@naru/shared';
+import type { Prisma } from '@prisma/client';
+import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 import { toDateOnly, toDecimal } from '../utils/date.js';
 
@@ -166,8 +167,7 @@ export async function listEnrollments(options: {
     return {
       ...toEnrollmentRead(rest),
       program,
-      subjectName:
-        mother?.name ?? child?.name ?? person?.name ?? family?.familyName ?? null,
+      subjectName: mother?.name ?? child?.name ?? person?.name ?? family?.familyName ?? null,
       visitCount: _count.visits,
       lastVisitDate: toDateOnly(visits[0]?.visitDate),
     };
@@ -181,7 +181,7 @@ export async function listEnrollments(options: {
  */
 export async function getEnrollmentById(
   enrollmentId: number,
-  user: UserRead
+  user: UserRead,
 ): Promise<EnrollmentRead> {
   const enrollment = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
@@ -219,7 +219,7 @@ export async function createEnrollment(data: EnrollmentCreate): Promise<Enrollme
 
   const expectedFk = SUBJECT_FK[program.subjectType as SubjectType];
   const populatedFk = (['motherId', 'childId', 'personId', 'familyId'] as const).find(
-    (key) => data[key] !== undefined && data[key] !== null
+    (key) => data[key] !== undefined && data[key] !== null,
   ) as SubjectFk;
 
   if (populatedFk !== expectedFk) {
@@ -228,7 +228,10 @@ export async function createEnrollment(data: EnrollmentCreate): Promise<Enrollme
     });
   }
 
-  if (program.subjectType === 'CHILD' && (data.entryWeight === undefined || data.entryWeight === null)) {
+  if (
+    program.subjectType === 'CHILD' &&
+    (data.entryWeight === undefined || data.entryWeight === null)
+  ) {
     throw new HTTPException(400, { message: 'Entry weight is required for child programs' });
   }
 
@@ -304,7 +307,7 @@ export async function createEnrollment(data: EnrollmentCreate): Promise<Enrollme
 export async function updateEnrollment(
   enrollmentId: number,
   data: EnrollmentUpdate,
-  user: UserRead
+  user: UserRead,
 ): Promise<EnrollmentRead> {
   const existing = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
@@ -379,7 +382,7 @@ export async function updateEnrollment(
 export async function exitEnrollment(
   enrollmentId: number,
   data: EnrollmentExit,
-  user: UserRead
+  user: UserRead,
 ): Promise<EnrollmentRead> {
   const existing = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
@@ -429,7 +432,7 @@ export async function exitEnrollment(
  */
 export async function reopenEnrollment(
   enrollmentId: number,
-  user: UserRead
+  user: UserRead,
 ): Promise<EnrollmentRead> {
   const existing = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
@@ -467,7 +470,7 @@ export async function reopenEnrollment(
     throw translateActiveEnrollmentConflict(
       error,
       existing.program.subjectType as SubjectType,
-      'This subject already has a different active enrollment in this program'
+      'This subject already has a different active enrollment in this program',
     );
   }
 }
@@ -506,14 +509,11 @@ type DetailBlock =
  * A PREGNANCY enrollment may only carry a PregnancyEnrollmentDetail, and
  * MIDWIFE / FAMILY_PAF carry none at all (SCHEMA_V2.md §7.5).
  */
-function assertDetailMatchesKind(
-  kind: ProgramKind,
-  data: EnrollmentDetails
-): DetailBlock {
+function assertDetailMatchesKind(kind: ProgramKind, data: EnrollmentDetails): DetailBlock {
   const allowed = KIND_ENROLLMENT_DETAIL[kind];
 
   const supplied = (['pregnancy', 'nutrition', 'student'] as const).filter(
-    (name) => data[`${name}Detail` as const] !== undefined
+    (name) => data[`${name}Detail` as const] !== undefined,
   );
 
   const disallowed = supplied.filter((name) => name !== allowed);
@@ -561,7 +561,7 @@ async function assertPhotoExists(fileId: number | null | undefined): Promise<voi
 
 function buildSubjectLocationFilter(
   communityId: number | undefined,
-  siteId: number | undefined
+  siteId: number | undefined,
 ): Prisma.EnrollmentWhereInput | null {
   if (communityId === undefined && siteId === undefined) return null;
 
@@ -570,12 +570,7 @@ function buildSubjectLocationFilter(
   if (siteId !== undefined) match.community = { siteId };
 
   return {
-    OR: [
-      { mother: match },
-      { child: match },
-      { person: match },
-      { family: match },
-    ],
+    OR: [{ mother: match }, { child: match }, { person: match }, { family: match }],
   };
 }
 
@@ -586,7 +581,7 @@ function buildSubjectLocationFilter(
 function translateActiveEnrollmentConflict(
   error: unknown,
   subjectType: SubjectType,
-  message?: string
+  message?: string,
 ): unknown {
   if (error instanceof Error && 'code' in error && error.code === 'P2002') {
     return new HTTPException(409, {

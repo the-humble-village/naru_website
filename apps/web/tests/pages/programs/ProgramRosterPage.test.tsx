@@ -1,18 +1,18 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import React from 'react';
+
+import type { ChildRead, EnrollmentListItem, ProgramRead, VisitListItem } from '@naru/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { ProgramRosterPage } from '@/pages/programs/ProgramRosterPage';
-import { programsApi } from '@/api/programs';
-import { enrollmentsApi } from '@/api/enrollments';
-import { visitsApi } from '@/api/visits';
-import { childrenApi } from '@/api/children';
-import { familiesApi } from '@/api/families';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
-import type { ChildRead, EnrollmentListItem, ProgramRead, VisitListItem } from '@naru/shared';
+import { childrenApi } from '@/api/children';
+import { enrollmentsApi } from '@/api/enrollments';
+import { familiesApi } from '@/api/families';
+import { programsApi } from '@/api/programs';
+import { visitsApi } from '@/api/visits';
+import { ProgramRosterPage } from '@/pages/programs/ProgramRosterPage';
 
 vi.mock('@/api/programs', () => ({
   programsApi: {
@@ -277,10 +277,18 @@ const renderPage = (initialPath = '/programs/7') => {
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[initialPath]}>
         <Routes>
-          <Route path="/programs/:id" element={<><ProgramRosterPage /><LocationProbe /></>} />
+          <Route
+            path="/programs/:id"
+            element={
+              <>
+                <ProgramRosterPage />
+                <LocationProbe />
+              </>
+            }
+          />
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 };
 
@@ -312,10 +320,21 @@ describe('ProgramRosterPage', () => {
       limit: 100,
     });
     vi.mocked(adminApi.fetchCommunities).mockResolvedValue([
-      { id: 1, title: 'Xela', siteId: 1, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
+      {
+        id: 1,
+        title: 'Xela',
+        siteId: 1,
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      },
     ]);
     vi.mocked(adminApi.fetchSites).mockResolvedValue([
-      { id: 1, title: 'Highlands', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
+      {
+        id: 1,
+        title: 'Highlands',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      },
     ]);
   });
 
@@ -328,7 +347,7 @@ describe('ProgramRosterPage', () => {
 
     expect(screen.getByText('Enroll someone').closest('a')).toHaveAttribute(
       'href',
-      '/programs/7/enroll'
+      '/programs/7/enroll',
     );
 
     await waitFor(() => {
@@ -419,12 +438,26 @@ describe('ProgramRosterPage', () => {
   });
 
   it('uses family wording and ignores nutrition status on family rosters', async () => {
-    vi.mocked(programsApi.fetchProgram).mockResolvedValue({ ...nutritionProgram, name: 'PAF', kind: 'FAMILY_PAF', subjectType: 'FAMILY', visitIntervalDays: null });
-    vi.mocked(enrollmentsApi.listEnrollments).mockResolvedValue({ items: [{ ...enrollments[0]!, childId: null, familyId: 1, subjectName: 'Familia Morales' }], total: 1, skip: 0, limit: 100 });
+    vi.mocked(programsApi.fetchProgram).mockResolvedValue({
+      ...nutritionProgram,
+      name: 'PAF',
+      kind: 'FAMILY_PAF',
+      subjectType: 'FAMILY',
+      visitIntervalDays: null,
+    });
+    vi.mocked(enrollmentsApi.listEnrollments).mockResolvedValue({
+      items: [{ ...enrollments[0]!, childId: null, familyId: 1, subjectName: 'Familia Morales' }],
+      total: 1,
+      skip: 0,
+      limit: 100,
+    });
     vi.mocked(familiesApi.listFamilies).mockResolvedValue({ families: [], total: 0 });
     renderPage('/programs/7?status=SEVERE');
     await screen.findAllByText('Familia Morales');
-    expect(screen.getByRole('link', { name: 'Enroll a family' })).toHaveAttribute('href', '/programs/7/enroll');
+    expect(screen.getByRole('link', { name: 'Enroll a family' })).toHaveAttribute(
+      'href',
+      '/programs/7/enroll',
+    );
     expect(screen.getByRole('heading', { name: 'Filter families' })).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Search by family name...')).toBeInTheDocument();
     expect(screen.queryByLabelText('Nutrition status')).not.toBeInTheDocument();
@@ -446,9 +479,12 @@ describe('ProgramRosterPage', () => {
     await screen.findAllByText('Pedro Vasquez');
     await user.selectOptions(screen.getByLabelText('Site'), '2');
     expect(screen.getByLabelText('Community')).toHaveValue('');
-    expect(within(screen.getByLabelText('Community')).queryByRole('option', { name: 'Xela' })).not.toBeInTheDocument();
-    expect(within(screen.getByLabelText('Community')).getByRole('option', { name: 'Nebaj' })).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText('Community')).queryByRole('option', { name: 'Xela' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText('Community')).getByRole('option', { name: 'Nebaj' }),
+    ).toBeInTheDocument();
     expect(screen.getByTestId('route-query')).toHaveTextContent(/^\?siteId=2$/);
   });
-
 });

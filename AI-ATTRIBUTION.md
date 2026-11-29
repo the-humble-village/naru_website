@@ -151,6 +151,11 @@ Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Upgraded @vitejs/plugin-react from 4 to 6, because version 4 only supports Vite up to 7 and caused deprecation and "Invalid input options" warnings under Vite 8.
 
+## 2026-11-29: apps/backend/package.json, pnpm-lock.yaml, pnpm-workspace.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded bcrypt from 5 to 6 and removed the `tar` override, because bcrypt 6 ships prebuilt binaries instead of pulling in node-pre-gyp, which was the only thing that depended on tar. Left over from the abandoned PR #104.
+
 ## 2026-11-29: apps/web/package.json, pnpm-lock.yaml, apps/web/postcss.config.js, apps/web/tailwind.config.ts (deleted), apps/web/src/index.css, AGENTS.md, .claude/skills/naru-design/SKILL.md, AI-ATTRIBUTION.md, plus 46 .tsx files under apps/web/src/components and apps/web/src/pages whose class names the Tailwind upgrade tool renamed: EnrollmentCard, FilterBar, ProgramRosterTable, ResourceRow, SearchBar, SubjectPicker, Tabs, TrainingPicker, VisitForm, VisitQuestionsPanel, people/PeopleDirectory, ui/ConfirmDialog, ui/FormField, ui/FormSelect, UnenrolledPage, admin/AdminBirthingAssistantsPage, admin/AdminLookupsPage, admin/AdminPage, admin/AdminProgramsPage, admin/AdminQuestionSetsPage, admin/AdminSitesPage, admin/AdminUsersPage, auth/LoginPage, children/AddChildPage, children/ChildDetailPage, children/ChildrenPage, enrollments/EnrollPage, enrollments/EnrollmentDetailPage, enrollments/ExitEnrollmentPage, events/EventsPage, families/AddFamilyPage, families/FamiliesPage, families/FamiliesTable, families/FamilyDetailPage, mothers/AddMotherPage, mothers/MotherDetailPage, mothers/MothersPage, people/AddPersonPage, people/PeoplePage, people/PersonDetailPage, programs/ProgramRosterPage, programs/ProgramsPage, reports/ReportDetailPage, reports/ReportsPage, visits/VisitDetailPage, visits/VisitsPage
 Tool: Claude Code
 Model: Claude Opus 5.5

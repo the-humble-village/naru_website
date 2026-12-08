@@ -2,10 +2,10 @@
 import type { User } from '@prisma/client';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { appConfig } from '@/config';
 import birthingAssistantRoutes from '@/routes/birthing-assistants';
+import { signTestToken } from '../jwt';
 import { createTestCommunity, createTestTraining, createTestUser, testDb } from '../setup';
 
 // Create test app with birthing assistants routes and error handler
@@ -23,7 +23,7 @@ app.route('/birthing-assistants', birthingAssistantRoutes);
 
 // Helper to create JWT tokens
 const createTokens = (userId: number, role: string, lang: string = 'en') => {
-  const accessToken = jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
+  const accessToken = signTestToken({ userId, role, lang }, appConfig.JWT_SECRET, 15 * 60);
   return accessToken;
 };
 

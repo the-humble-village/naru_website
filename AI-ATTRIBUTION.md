@@ -225,3 +225,8 @@ Task: Added a TODO for automatic security updates on the EC2 host: `dnf-automati
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Split the 950-line AdminUsersPage into model-view-presenter: a plain-function model, a presenter hook that owns state, queries and handlers, and a props-only view. It is the first page of a one-page-per-PR MVP migration. Behaviour is unchanged. Added unit tests for the model and presenter, and documented the pattern in AGENTS.md.
+
+## 2026-12-08: apps/backend/src/utils/jwt.ts (new file), apps/backend/src/middleware/auth.ts, apps/backend/src/services/auth.service.ts, apps/backend/tests/jwt.ts (new file), apps/backend/tests/http.ts, apps/backend/tests/setup.ts, apps/backend/tests/middleware/auth.test.ts, apps/backend/tests/routes/admin.test.ts, apps/backend/tests/routes/auth.test.ts, apps/backend/tests/routes/birthing-assistants.test.ts, apps/backend/tests/routes/children.test.ts, apps/backend/tests/routes/dashboard.test.ts, apps/backend/tests/routes/families.test.ts, apps/backend/tests/routes/health.test.ts, apps/backend/tests/routes/search.test.ts, apps/backend/tests/routes/users.test.ts, apps/backend/package.json, pnpm-lock.yaml, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Replaced `jsonwebtoken` with Hono's built-in `hono/jwt` to drop two dependencies, behind a small wrapper that pins HS256 and logs only the error name, because Hono's error messages contain the whole token. Tests sign tokens with a new synchronous HS256 helper instead, and a test checks that a rejected token is never logged.

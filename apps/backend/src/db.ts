@@ -1,27 +1,23 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 
 import { Signer } from '@aws-sdk/rds-signer';
-import { Prisma, PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 import { appConfig } from './config.js';
 import { softDeleteExtension } from './middleware/soft-delete.js';
 
-// Create base client with explicit datasource for tests
+// Prisma 7 connects through a driver adapter and no longer reads DATABASE_URL
+// itself, so the URL is always resolved here. The test fallback is kept for
+// parity with Prisma 6; vitest.config.ts always sets DATABASE_URL anyway.
 function createBasePrismaClient(databaseUrl?: string) {
-  const options: Prisma.PrismaClientOptions = {};
+  const connectionString =
+    databaseUrl ??
+    process.env.DATABASE_URL ??
+    (process.env.NODE_ENV === 'test'
+      ? 'postgresql://postgres:postgres@127.0.0.1:5432/naru_test'
+      : undefined);
 
-  if (databaseUrl) {
-    options.datasources = {
-      db: { url: databaseUrl },
-    };
-  } else if (process.env.NODE_ENV === 'test') {
-    options.datasources = {
-      db: {
-        url: process.env.DATABASE_URL || 'postgresql://postgres:postgres@127.0.0.1:5432/naru_test',
-      },
-    };
-  }
-
-  return new PrismaClient(options);
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 }
 
 // The client type once the soft-delete extension is applied
@@ -96,7 +92,7 @@ async function initializePrisma() {
     if (!url) {
       try {
         url = appConfig.DATABASE_URL;
-      } catch (e) {
+      } catch {
         // ignore
       }
     }

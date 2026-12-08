@@ -170,3 +170,23 @@ Task: Removed the stray vertical scrollbar beside the tab row by drawing its bas
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Added a Branches section to AGENTS.md that names branches `<type>/<description>` with feat, fix, hotfix, chore, docs, refactor and test types, and a `Verify branch name` job in branch-policy.yml that fails PRs into dev or main from any other name, so branch names stay consistent. Also let branch-policy.yml accept PRs into main from `hotfix/*` branches, so urgent production fixes have a path that skips dev.
+
+## 2026-12-07: apps/backend/prisma.config.ts (new file), apps/backend/package.json, apps/backend/tsconfig.json, apps/backend/prisma/schema.prisma, apps/backend/prisma/seed.ts, apps/backend/scripts/seed-dev-data.ts, apps/backend/src/db.ts, pnpm-lock.yaml, pnpm-workspace.yaml, .github/workflows/pipeline.yml, docs/GETTING_STARTED.md, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded Prisma from 6.19 to 7.10.1. All three Prisma packages are pinned and bumped together, because Dependabot's separate client and CLI PRs each failed CI on the mismatch. Moved the database URL and seed command into prisma.config.ts and connected the client through @prisma/adapter-pg, as Prisma 7 requires. Shipped the config in the production bundle, dropped the `--schema` flag Prisma 7 removed from the deploy's `db execute`, removed a now-unneeded security override, and documented that `migrate dev` no longer generates or seeds.
+
+## 2026-12-07: .github/dependabot.yml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Added a Dependabot group that bumps `prisma` and every `@prisma/*` package together in one PR, majors included, because the client, CLI and adapter only work at the same version and separate PRs each failed CI. Also added major-only groups for react, vite/vitest and tailwind, whose packages break when bumped one major at a time.
+
+## 2026-12-08: apps/backend/tests/routes/question-sets.test.ts (new file), apps/backend/tests/routes/questions.test.ts, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Moved the question-set route tests out of `questions.test.ts` into their own `question-sets.test.ts`, so each route's tests live in the file named after it as AGENTS.md specifies. No test was changed.
+
+## 2026-12-08: apps/backend/src/db.ts, apps/backend/src/services/auth.service.ts, apps/backend/tests/routes/admin.test.ts, apps/backend/tests/routes/birthing-assistants.test.ts, apps/backend/tests/routes/dashboard.test.ts, infra/scripts/check-prisma-client-drift.cjs, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Removed the six unused variables Biome's lint flagged: an unused `BCRYPT_ROUNDS` constant (only `user.service.ts` hashes passwords), two unused `catch` bindings, and unused names in three backend tests. Fixtures whose rows a test depends on are still created; only their unused names are gone.

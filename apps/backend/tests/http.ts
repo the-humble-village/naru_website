@@ -1,8 +1,8 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { type Env, Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import jwt from 'jsonwebtoken';
 import { appConfig } from '../src/config';
+import { signTestToken } from './jwt';
 
 /**
  * Mounts a route module on a bare Hono app with the same error handler shape the
@@ -52,6 +52,8 @@ export function mountRoutes<E extends Env>(basePath: string, routes: Hono<E>) {
 }
 
 export const tokenFor = (user: { id: number; role: string; lang?: string }): string =>
-  jwt.sign({ userId: user.id, role: user.role, lang: user.lang || 'en' }, appConfig.JWT_SECRET, {
-    expiresIn: '15m',
-  });
+  signTestToken(
+    { userId: user.id, role: user.role, lang: user.lang || 'en' },
+    appConfig.JWT_SECRET,
+    15 * 60,
+  );

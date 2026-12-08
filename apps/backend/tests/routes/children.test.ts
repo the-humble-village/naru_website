@@ -2,11 +2,11 @@
 import type { Child, Family, User } from '@prisma/client';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { appConfig } from '@/config';
 import { withDeleted } from '@/middleware/soft-delete';
 import childrenRoutes from '@/routes/children';
+import { signTestToken } from '../jwt';
 import {
   createTestChild,
   createTestEnrollment,
@@ -32,7 +32,7 @@ app.route('/children', childrenRoutes);
 
 // Helper to create JWT tokens
 const createTokens = (userId: number, role: string, lang: string = 'en') => {
-  const accessToken = jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
+  const accessToken = signTestToken({ userId, role, lang }, appConfig.JWT_SECRET, 15 * 60);
   return accessToken;
 };
 

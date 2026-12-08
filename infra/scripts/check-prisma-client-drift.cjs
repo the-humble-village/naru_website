@@ -26,7 +26,7 @@ if (!fs.existsSync(schemaPath)) {
 let Prisma;
 try {
   ({ Prisma } = require('@prisma/client'));
-} catch (e) {
+} catch {
   console.error('FATAL: cannot resolve @prisma/client from ' + __dirname);
   console.error('       Run this from inside the deployed app tree.');
   process.exit(1);

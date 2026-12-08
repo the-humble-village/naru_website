@@ -86,10 +86,8 @@ const testClient = {
 describe('Birthing Assistant Routes', () => {
   let caseworkerUser: User;
   let supervisorUser: User;
-  let adminUser: User;
   let caseworkerToken: string;
   let supervisorToken: string;
-  let adminToken: string;
 
   beforeEach(async () => {
     // Create test users
@@ -101,15 +99,10 @@ describe('Birthing Assistant Routes', () => {
       login: 'supervisor',
       role: 'SUPERVISOR',
     });
-    adminUser = await createTestUser({
-      login: 'admin',
-      role: 'ADMIN',
-    });
 
     // Create tokens
     caseworkerToken = createTokens(caseworkerUser.id, caseworkerUser.role);
     supervisorToken = createTokens(supervisorUser.id, supervisorUser.role);
-    adminToken = createTokens(adminUser.id, adminUser.role);
   });
 
   describe('GET /birthing-assistants', () => {

@@ -6,16 +6,36 @@ import { PrismaClient } from '@prisma/client';
 import { appConfig } from './config.js';
 import { softDeleteExtension } from './middleware/soft-delete.js';
 
+/**
+ * Makes node-postgres read `sslmode` the way libpq, and so Prisma 6, did.
+ *
+ * Prisma 6's engine followed libpq: no `sslmode` meant `prefer`, and `require`
+ * meant TLS without checking the certificate. node-postgres differs on both
+ * counts. With no `sslmode` it does not use TLS at all, which Aurora's
+ * `rds.force_ssl` rejects. With `require` it checks the certificate against
+ * Node's trust store, which lacks the Amazon RDS CA. Either way every query
+ * fails. In production we opt into pg's libpq mode and default to `require`;
+ * anything the URL sets explicitly is left alone.
+ */
+export function withLibpqSslSemantics(connectionString: string): string {
+  const url = new URL(connectionString);
+  if (!url.searchParams.has('uselibpqcompat')) url.searchParams.set('uselibpqcompat', 'true');
+  if (!url.searchParams.has('sslmode')) url.searchParams.set('sslmode', 'require');
+  return url.toString();
+}
+
 // Prisma 7 connects through a driver adapter and no longer reads DATABASE_URL
 // itself, so the URL is always resolved here. The test fallback is kept for
 // parity with Prisma 6; vitest.config.ts always sets DATABASE_URL anyway.
 function createBasePrismaClient(databaseUrl?: string) {
-  const connectionString =
+  const resolved =
     databaseUrl ??
     process.env.DATABASE_URL ??
     (process.env.NODE_ENV === 'test'
       ? 'postgresql://postgres:postgres@127.0.0.1:5432/naru_test'
       : undefined);
+  const connectionString =
+    resolved && process.env.NODE_ENV === 'production' ? withLibpqSslSemantics(resolved) : resolved;
 
   return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 }

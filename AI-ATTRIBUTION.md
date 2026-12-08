@@ -191,6 +191,11 @@ Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Removed the six unused variables Biome's lint flagged: an unused `BCRYPT_ROUNDS` constant (only `user.service.ts` hashes passwords), two unused `catch` bindings, and unused names in three backend tests. Fixtures whose rows a test depends on are still created; only their unused names are gone.
 
+## 2026-12-08: apps/backend/src/db.ts, apps/backend/tests/db.test.ts (new file), AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Fixed every production database query failing with a 500 after the Prisma 7 upgrade. node-postgres reads `sslmode` differently from Prisma 6's libpq-style engine, so in production the connection string now opts into pg's libpq mode and defaults to `sslmode=require`, restoring Prisma 6's TLS behaviour.
+
 ## 2026-12-08: infra/nginx/naru.conf, apps/web/public/.well-known/security.txt, AI-ATTRIBUTION.md
 Tool: Claude Code
 Model: Claude Opus 5.5

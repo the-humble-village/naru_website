@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 /**
  * Guards against the test suite destroying a real database.
  *
@@ -5,7 +6,7 @@
  * safe against a throwaway database, so both the resolver and the assertion below insist
  * on a database whose name ends in "_test".
  *
- * This exists because .env (loaded by src/config.ts via dotenv, on import) points at the
+ * This exists because .env (loaded by src/config.ts via loadEnvFile, on import) points at the
  * DEVELOPMENT database — without an explicit override it silently became the TRUNCATE target.
  */
 
@@ -58,7 +59,7 @@ export const assertTestDatabaseUrl = (url: string | undefined, source: string): 
 
 /**
  * Picks the URL the suite runs against. Called from vitest.config.ts so the value lands in
- * process.env before any module — including dotenv — gets a chance to set DATABASE_URL.
+ * process.env before any module — including src/config.ts — gets a chance to set DATABASE_URL.
  *
  * An inherited DATABASE_URL is honoured only when it already names a *_test database (this
  * is how CI passes its service-container URL); otherwise it is ignored rather than obeyed,

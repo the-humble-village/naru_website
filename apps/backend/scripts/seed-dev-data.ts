@@ -21,12 +21,12 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient, Sex } from '@prisma/client';
 import { createHash, randomUUID } from 'crypto';
-import { config as loadDotenv } from 'dotenv';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { deflateSync } from 'zlib';
+import { loadEnvFile } from '../src/utils/env.js';
 
-loadDotenv();
+loadEnvFile();
 
 // ── CLI ─────────────────────────────────────────────────────────────────────
 

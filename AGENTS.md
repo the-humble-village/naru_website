@@ -40,6 +40,9 @@ apps/                      # Deployables — each one runs or ships on its own
   backend/
     prisma/schema.prisma   # Single source of truth for DB schema
     prisma/seed.ts         # The six program rows (npx prisma db seed)
+    prisma.config.ts       # Prisma CLI config: DATABASE_URL (loads .env), migrations path, seed command.
+                           # prisma, @prisma/client and @prisma/adapter-pg are pinned to one exact
+                           # version — bump all three together, never one alone
     src/
       index.ts             # Server entrypoint
       app.ts               # Hono app setup, route mounting
@@ -101,8 +104,8 @@ cd apps/web && npx vitest run tests/pages/SomePage.test.tsx
 
 # Prisma
 cd apps/backend
-npx prisma migrate dev           # create/apply migration
-npx prisma generate              # regenerate client after schema change
+npx prisma migrate dev           # create/apply migration (Prisma 7: does NOT generate or seed)
+npx prisma generate              # regenerate client after schema change — always run after migrate dev
 npx prisma db seed               # (re)create the six program rows
 ```
 
@@ -119,7 +122,7 @@ DATABASE_URL="postgresql://$(whoami)@127.0.0.1:5432/naru_test" npx prisma migrat
 | Layer | Tech |
 |-------|------|
 | Language | TypeScript (strict mode, no `any`; lint type-checks tests too) |
-| Backend | Hono, Prisma, PostgreSQL 16 |
+| Backend | Hono, Prisma 7 (`@prisma/adapter-pg`), PostgreSQL 16 |
 | Validation | Zod (shared schemas are the single source of truth) |
 | Frontend | React 19, Vite, React Router v7, Tailwind CSS |
 | Server state | TanStack Query |

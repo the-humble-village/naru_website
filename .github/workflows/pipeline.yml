@@ -116,22 +116,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Cache Prisma Client
-        id: cache-prisma
-        uses: actions/cache@v6
-        with:
-          path: apps/backend/node_modules/.prisma
-          key: prisma-${{ runner.os }}-${{ hashFiles('apps/backend/prisma/schema.prisma') }}
-
+      # No cache gate, same reasoning as the build job: the cached path never
+      # held pnpm's real client output, and its key ignored the Prisma version.
       - name: Set up database and generate Prisma client
         env:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/naru_test
         run: |
           cd apps/backend
           npx prisma migrate deploy
-          if [ "${{ steps.cache-prisma.outputs.cache-hit }}" != "true" ]; then
-            npx prisma generate
-          fi
+          npx prisma generate
 
       - name: Run all tests
         env:
@@ -439,7 +432,7 @@ jobs:
             echo "🔍 Waking database and checking connectivity..."
             CONNECTED=0
             for attempt in $(seq 1 12); do
-              if echo 'SELECT 1;' | npx prisma db execute --stdin --schema prisma/schema.prisma > /tmp/naru-dbcheck.log 2>&1; then
+              if echo 'SELECT 1;' | npx prisma db execute --stdin > /tmp/naru-dbcheck.log 2>&1; then
                 echo "✅ Database reachable (attempt $attempt)"
                 CONNECTED=1
                 break

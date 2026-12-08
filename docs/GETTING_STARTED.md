@@ -65,13 +65,20 @@ cd apps/backend
 
 # Development database (uses DATABASE_URL from .env)
 npx prisma migrate dev
+npx prisma generate              # Prisma 7: migrate dev no longer does this for you
+npx prisma db seed               # the six program rows; also no longer automatic
 
 # Test database — the suite defaults to your OS username, not "postgres"
 DATABASE_URL="postgresql://$(whoami)@127.0.0.1:5432/naru_test" npx prisma migrate deploy
 ```
 
-Re-run both whenever you pull a branch that adds a migration. If the test suite
-reports that a table or column is missing, this is the fix.
+Re-run the migrate commands whenever you pull a branch that adds a migration, and
+`npx prisma generate` whenever `schema.prisma` changes. If the test suite reports
+that a table or column is missing, this is the fix.
+
+The Prisma CLI reads its settings, including `DATABASE_URL`, from
+`apps/backend/prisma.config.ts`, which loads `.env`. A `DATABASE_URL` already set in
+your shell takes precedence, which is what the test-database command above relies on.
 
 ### 5. Build and verify
 

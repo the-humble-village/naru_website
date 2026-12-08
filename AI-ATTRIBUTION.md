@@ -180,3 +180,8 @@ Task: Upgraded Prisma from 6.19 to 7.10.1. All three Prisma packages are pinned 
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Added a Dependabot group that bumps `prisma` and every `@prisma/*` package together in one PR, majors included, because the client, CLI and adapter only work at the same version and separate PRs each failed CI. Also added major-only groups for react, vite/vitest and tailwind, whose packages break when bumped one major at a time.
+
+## 2026-12-08: apps/backend/tests/routes/question-sets.test.ts (new file), apps/backend/tests/routes/questions.test.ts, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Moved the question-set route tests out of `questions.test.ts` into their own `question-sets.test.ts`, so each route's tests live in the file named after it as AGENTS.md specifies. No test was changed.

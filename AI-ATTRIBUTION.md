@@ -205,3 +205,8 @@ Task: Replaced the instance's auto-assigned public IP with `naru.page` in both n
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Pointed nginx's HTTPS block at the Let's Encrypt certificate for naru.page instead of the self-signed certificate, which was removed from the server and made `nginx -t` fail the deploy. The paths live in the repo because each deploy overwrites the server's copy of this file.
+
+## 2026-12-08: .github/workflows/pipeline.yml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Made the deploy back up the live nginx config before installing the new one, and restore it when `nginx -t` fails or the release is rolled back. Before, a failed check left the invalid config on the server, so the next nginx restart failed.

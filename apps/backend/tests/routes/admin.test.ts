@@ -402,7 +402,7 @@ describe('Admin Routes', () => {
     });
 
     it('should reject duplicate titles (excluding current entry)', async () => {
-      const community1 = await createTestCommunity('Community 1');
+      await createTestCommunity('Community 1');
       const community2 = await createTestCommunity('Community 2');
 
       // Try to update community2 to have same title as community1

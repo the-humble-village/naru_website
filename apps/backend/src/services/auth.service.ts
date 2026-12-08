@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import {
   type AuthResponse,
   type Login,
@@ -12,7 +13,6 @@ import { ZodError } from 'zod';
 import { appConfig } from '../config.js';
 import { prisma } from '../db.js';
 
-const BCRYPT_ROUNDS = 12;
 const ACCESS_TOKEN_EXPIRY = '1h';
 const REFRESH_TOKEN_EXPIRY = '30d';
 

@@ -92,7 +92,7 @@ async function initializePrisma() {
     if (!url) {
       try {
         url = appConfig.DATABASE_URL;
-      } catch (e) {
+      } catch {
         // ignore
       }
     }

@@ -305,7 +305,7 @@ describe('Dashboard Routes', () => {
     });
 
     it('should properly format all datetime fields as ISO strings', async () => {
-      const family = await createTestFamily({ inCrisis: true });
+      await createTestFamily({ inCrisis: true });
 
       const response = await testClient.get('/', accessToken);
       const data = await response.json();

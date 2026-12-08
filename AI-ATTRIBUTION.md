@@ -191,6 +191,36 @@ Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Removed the six unused variables Biome's lint flagged: an unused `BCRYPT_ROUNDS` constant (only `user.service.ts` hashes passwords), two unused `catch` bindings, and unused names in three backend tests. Fixtures whose rows a test depends on are still created; only their unused names are gone.
 
+## 2026-12-08: apps/backend/src/db.ts, apps/backend/tests/db.test.ts (new file), AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Fixed every production database query failing with a 500 after the Prisma 7 upgrade. node-postgres reads `sslmode` differently from Prisma 6's libpq-style engine, so in production the connection string now opts into pg's libpq mode and defaults to `sslmode=require`, restoring Prisma 6's TLS behaviour.
+
+## 2026-12-08: infra/nginx/naru.conf, apps/web/public/.well-known/security.txt, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Replaced the instance's auto-assigned public IP with `naru.page` in both nginx `server_name` directives and in security.txt's `Canonical` URL, so both name the site's real hostname instead of an IP that changes on a stop/start.
+
+## 2026-12-08: infra/nginx/naru.conf, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Pointed nginx's HTTPS block at the Let's Encrypt certificate for naru.page instead of the self-signed certificate, which was removed from the server and made `nginx -t` fail the deploy. The paths live in the repo because each deploy overwrites the server's copy of this file.
+
+## 2026-12-08: .github/workflows/pipeline.yml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Made the deploy back up the live nginx config before installing the new one, and restore it when `nginx -t` fails or the release is rolled back. Before, a failed check left the invalid config on the server, so the next nginx restart failed.
+
+## 2026-12-08: TODO.md (new file), AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Started a TODO list with the steps to make the production database connection verify Aurora's certificate, which it currently encrypts but doesn't check.
+
+## 2026-12-08: TODO.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Added a TODO for automatic security updates on the EC2 host: `dnf-automatic` limited to security patches, email alerts through an SNS topic, and the restart and reboot checks automation leaves to a person.
+
 ## 2026-12-08: apps/web/src/pages/admin/AdminUsersPage.tsx, apps/web/src/pages/admin/users/userModel.ts (new file), apps/web/src/pages/admin/users/useAdminUsersPresenter.ts (new file), apps/web/src/pages/admin/users/AdminUsersView.tsx (new file), apps/web/tests/pages/admin/users/userModel.test.ts (new file), apps/web/tests/pages/admin/users/useAdminUsersPresenter.test.tsx (new file), AGENTS.md, AI-ATTRIBUTION.md
 Tool: Claude Code
 Model: Claude Opus 5.5

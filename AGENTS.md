@@ -16,7 +16,6 @@ The data model is **program-centric**: people are *enrolled* in *programs*, and 
 
 **Known gaps, by design or deferred:**
 - **Event attendance** is deferred (`SCHEMA_V2.md` §11), so the mobile-clinics report is served as `available: false` and rendered disabled rather than hidden (§12.8).
-- **The program roster derives its stats client-side.** `EnrollmentListItem` carries no `birthDate`, `communityName` or latest visit weight/status, and `GET /enrollments` has no `search` or `orderBy`, so `ProgramRosterPage` fetches the program's enrollments and subjects and joins them in the browser, capped at 20 pages. Adding those fields plus `search`/`orderBy` to the enrollments endpoint would collapse it to one request and remove the cap — worth doing before any program passes ~2000 enrollments.
 - `mothersAssigned` (Midwife roster) and `memberCount` (PAF roster) render as `—`; the only sources are per-row endpoints and an N+1 was not worth it.
 - **Enum *data* values from reports** (`NutritionalStatus`, `ProgramKind`, chart legends) render as server English, deliberately: translating them would desync the screen from the CSV export.
 
@@ -244,6 +243,7 @@ After editing shared code, rebuild before using in other packages: `pnpm --filte
 - Validation: `zValidator('json', SomeCreateSchema)` then `c.req.valid('json')`
 - Response: `c.json(result)` or `c.json(result, 201)`
 - Paginated list endpoints return `{ items, total, skip, limit }`; services return `{ <plural>, total }` and the route reshapes it. `limit` defaults to 50 and caps at 100
+- **Filter and page on the server, never in the browser.** `GET /enrollments` takes `search`, `nutritionalStatus` and `orderBy`, and each row carries the subject's birth date and community plus the latest visit's weight, gestation and status, so `ProgramRosterPage` fetches one page at a time. Its header counts come from `GET /enrollments/summary?programId=&asOf=`, which returns a plain counts object
 - Exceptions: `/families` returns `{ families, total }` and `/users` returns `{ users, total }`, both defaulting to 20; `/programs` and `/reports` return `{ items, total }` unpaginated; `/search` returns `{ results, total, query }`
 - Lookups (`/admin/:table`), `/birthing-assistants`, `/questions`, `/question-sets` and `/sites` return a plain array
 - **Resources are top-level, not nested.** `/api/children?familyId=1`, not `/api/families/1/children` — a child can exist with no family, and a nested route cannot address one.

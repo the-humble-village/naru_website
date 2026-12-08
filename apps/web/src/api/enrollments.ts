@@ -1,9 +1,13 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import {
   EnrollmentCreate,
   EnrollmentExit,
   EnrollmentListItem,
+  EnrollmentOrderBy,
   EnrollmentRead,
+  EnrollmentSummary,
   EnrollmentUpdate,
+  NutritionalStatus,
 } from '@naru/shared';
 import { apiClient } from './client';
 
@@ -19,6 +23,9 @@ export interface ListEnrollmentsParams {
   onDate?: string;
   communityId?: number;
   siteId?: number;
+  search?: string;
+  nutritionalStatus?: NutritionalStatus;
+  orderBy?: EnrollmentOrderBy;
   skip?: number;
   limit?: number;
 }
@@ -45,11 +52,24 @@ export const listEnrollments = async (
   if (params.communityId !== undefined)
     searchParams.set('communityId', params.communityId.toString());
   if (params.siteId !== undefined) searchParams.set('siteId', params.siteId.toString());
+  if (params.search) searchParams.set('search', params.search);
+  if (params.nutritionalStatus) searchParams.set('nutritionalStatus', params.nutritionalStatus);
+  if (params.orderBy) searchParams.set('orderBy', params.orderBy);
   if (params.skip !== undefined) searchParams.set('skip', params.skip.toString());
   if (params.limit !== undefined) searchParams.set('limit', params.limit.toString());
 
   const url = `/enrollments${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
   const response = await apiClient.get<ListEnrollmentsResponse>(url);
+  return response.data;
+};
+
+/** Whole-program roster counts. `asOf` is the caller's local today. */
+export const fetchEnrollmentSummary = async (
+  programId: number,
+  asOf: string,
+): Promise<EnrollmentSummary> => {
+  const searchParams = new URLSearchParams({ programId: programId.toString(), asOf });
+  const response = await apiClient.get<EnrollmentSummary>(`/enrollments/summary?${searchParams}`);
   return response.data;
 };
 
@@ -87,6 +107,7 @@ export const deleteEnrollment = async (id: number): Promise<void> => {
 
 export const enrollmentsApi = {
   listEnrollments,
+  fetchEnrollmentSummary,
   fetchEnrollment,
   createEnrollment,
   updateEnrollment,

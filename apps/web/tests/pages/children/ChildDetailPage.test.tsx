@@ -96,6 +96,11 @@ const nutritionEnrollment: EnrollmentListItem = {
   subjectName: 'José Ramírez',
   visitCount: 3,
   lastVisitDate: '2026-08-01',
+  subjectBirthDate: null,
+  communityName: null,
+  latestWeight: null,
+  latestGestationMonths: null,
+  currentNutritionalStatus: null,
 };
 
 const visit = (id: number, date: string, weight: number, z: number): VisitListItem => ({

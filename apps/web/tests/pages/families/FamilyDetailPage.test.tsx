@@ -87,6 +87,11 @@ const pafEnrollment: EnrollmentListItem = {
   subjectName: 'Familia López',
   visitCount: 4,
   lastVisitDate: '2026-02-01',
+  subjectBirthDate: null,
+  communityName: null,
+  latestWeight: null,
+  latestGestationMonths: null,
+  currentNutritionalStatus: null,
 };
 
 const renderPage = () => {

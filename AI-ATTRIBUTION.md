@@ -180,3 +180,8 @@ Task: Upgraded Prisma from 6.19 to 7.10.1. All three Prisma packages are pinned 
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Added a Dependabot group that bumps `prisma` and every `@prisma/*` package together in one PR, majors included, because the client, CLI and adapter only work at the same version and separate PRs each failed CI. Also added major-only groups for react, vite/vitest and tailwind, whose packages break when bumped one major at a time.
+
+## 2026-12-08: apps/backend/src/db.ts, apps/backend/src/services/auth.service.ts, apps/backend/tests/routes/admin.test.ts, apps/backend/tests/routes/birthing-assistants.test.ts, apps/backend/tests/routes/dashboard.test.ts, infra/scripts/check-prisma-client-drift.cjs, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Removed the six unused variables Biome's lint flagged: an unused `BCRYPT_ROUNDS` constant (only `user.service.ts` hashes passwords), two unused `catch` bindings, and unused names in three backend tests. Fixtures whose rows a test depends on are still created; only their unused names are gone.

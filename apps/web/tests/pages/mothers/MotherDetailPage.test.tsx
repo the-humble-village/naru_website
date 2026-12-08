@@ -99,6 +99,11 @@ const enrollment: EnrollmentListItem = {
   subjectName: 'María López',
   visitCount: 6,
   lastVisitDate: '2026-09-04',
+  subjectBirthDate: null,
+  communityName: null,
+  latestWeight: null,
+  latestGestationMonths: null,
+  currentNutritionalStatus: null,
 };
 
 const renderPage = () => {

@@ -230,3 +230,8 @@ Task: Split the 950-line AdminUsersPage into model-view-presenter: a plain-funct
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Removed `@hono/zod-openapi` and `@hono/swagger-ui`. No route was registered with OpenAPI, so the dev-only `/api/doc` and `/api/ui` endpoints only ever served an empty spec. The app is now a plain `Hono` instance.
+
+## 2026-12-08: packages/shared/src/schemas/enrollment.ts, apps/backend/src/services/enrollment.service.ts, apps/backend/src/routes/enrollments.ts, apps/backend/tests/routes/enrollments.test.ts, apps/web/src/api/enrollments.ts, apps/web/src/pages/programs/ProgramRosterPage.tsx, apps/web/tests/pages/programs/ProgramRosterPage.test.tsx, apps/web/tests/pages/DashboardPage.test.tsx, apps/web/tests/pages/children/ChildDetailPage.test.tsx, apps/web/tests/pages/families/FamilyDetailPage.test.tsx, apps/web/tests/pages/mothers/MotherDetailPage.test.tsx, apps/web/tests/pages/people/PersonDetailPage.test.tsx, apps/web/tests/components/EnrollmentCard.test.tsx, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Moved the program roster's filtering, search, paging and header counts from the browser to the server. `GET /enrollments` gained `search`, `nutritionalStatus` and `orderBy` and now returns each subject's birth date and community plus the latest visit's weight, gestation and status, and a new `GET /enrollments/summary` returns the counts. The roster now loads one page per request instead of downloading the whole program, which removes the 2,000-enrollment cap.

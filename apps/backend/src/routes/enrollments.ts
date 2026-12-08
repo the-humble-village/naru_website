@@ -1,9 +1,12 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { zValidator } from '@hono/zod-validator';
 import {
   DateOnlySchema,
   EnrollmentCreateSchema,
   EnrollmentExitSchema,
+  EnrollmentOrderByEnum,
   EnrollmentUpdateSchema,
+  NutritionalStatusEnum,
   type TokenPayload,
   type UserRead,
 } from '@naru/shared';
@@ -30,8 +33,16 @@ const ListQuerySchema = z.object({
   onDate: DateOnlySchema.optional(),
   communityId: z.string().optional(),
   siteId: z.string().optional(),
+  search: z.string().optional(),
+  nutritionalStatus: NutritionalStatusEnum.optional(),
+  orderBy: EnrollmentOrderByEnum.optional(),
   skip: z.string().optional(),
   limit: z.string().optional(),
+});
+
+const SummaryQuerySchema = z.object({
+  programId: z.string().regex(/^\d+$/, 'programId is required'),
+  asOf: DateOnlySchema.optional(),
 });
 
 const IdParamSchema = z.object({
@@ -62,6 +73,9 @@ app.get('/', auth, zValidator('query', ListQuerySchema), async (c) => {
     onDate: query.onDate,
     communityId: toInt(query.communityId),
     siteId: toInt(query.siteId),
+    search: query.search,
+    nutritionalStatus: query.nutritionalStatus,
+    orderBy: query.orderBy,
     skip: toInt(query.skip),
     limit: toInt(query.limit),
     user,
@@ -73,6 +87,19 @@ app.get('/', auth, zValidator('query', ListQuerySchema), async (c) => {
     skip: toInt(query.skip) ?? 0,
     limit: toInt(query.limit) ?? 50,
   });
+});
+
+/**
+ * GET /enrollments/summary?programId=N&asOf=YYYY-MM-DD
+ * Whole-program counts for the roster header. Registered before /:id.
+ */
+app.get('/summary', auth, zValidator('query', SummaryQuerySchema), async (c) => {
+  const query = c.req.valid('query');
+  const summary = await enrollmentService.getEnrollmentSummary(
+    parseInt(query.programId, 10),
+    query.asOf,
+  );
+  return c.json(summary);
 });
 
 /**

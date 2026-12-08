@@ -210,3 +210,8 @@ Task: Pointed nginx's HTTPS block at the Let's Encrypt certificate for naru.page
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Made the deploy back up the live nginx config before installing the new one, and restore it when `nginx -t` fails or the release is rolled back. Before, a failed check left the invalid config on the server, so the next nginx restart failed.
+
+## 2026-12-08: TODO.md (new file), AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Started a TODO list with the steps to make the production database connection verify Aurora's certificate, which it currently encrypts but doesn't check.

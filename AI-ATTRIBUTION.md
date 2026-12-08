@@ -215,3 +215,8 @@ Task: Made the deploy back up the live nginx config before installing the new on
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Started a TODO list with the steps to make the production database connection verify Aurora's certificate, which it currently encrypts but doesn't check.
+
+## 2026-12-08: TODO.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Added a TODO for automatic security updates on the EC2 host: `dnf-automatic` limited to security patches, email alerts through an SNS topic, and the restart and reboot checks automation leaves to a person.

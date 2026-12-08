@@ -1,10 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, ProgramKind, SubjectType } from '@prisma/client';
-import 'dotenv/config';
 
 // Run by `npx prisma db seed`. Prisma 7 needs an explicit adapter and URL, and the
-// seed is a separate process, so it loads .env itself.
+// seed is a separate process, so it loads .env itself. Inlined rather than imported
+// from src/utils/env.ts because the deployed release ships prisma/ without src/.
+try {
+  process.loadEnvFile();
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+}
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });

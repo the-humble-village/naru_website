@@ -436,7 +436,7 @@ jobs:
             ## serving is touched, so any failure below exits with the old
             ## release still live and intact.
 
-            # Release-independent secrets: dotenv (src/config.ts) and the prisma
+            # Release-independent secrets: src/config.ts (loadEnvFile) and the prisma
             # CLI both read ./.env relative to the cwd, which is the release dir.
             ln -sfn ../../shared/.env "$NEW/.env"
 

@@ -5,7 +5,7 @@ import { assertTestDatabaseUrl } from './assert-test-database';
 // NODE_ENV and DATABASE_URL are set in vitest.config.ts (`test.env`), which is applied
 // before any module in this graph loads. Setting them here would be too late: ESM hoists
 // the `../src/db` import below above all top-level statements, and src/config.ts calls
-// dotenv on import — so .env (which points at the DEVELOPMENT database) would win.
+// loadEnvFile() on import — so .env (which points at the DEVELOPMENT database) would win.
 //
 // cleanupDatabase() TRUNCATEs every table before each test, so re-check here rather than
 // trusting that config: a wrong value destroys real data.

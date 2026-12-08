@@ -264,6 +264,7 @@ After editing shared code, rebuild before using in other packages: `pnpm --filte
 - `cleanupDatabase()` TRUNCATEs every table before each test, **including `programs`** — so each test creates the programs it needs via `createTestProgram()` rather than relying on the seed
 - Helpers in `tests/setup.ts`: `createTestUser`, `createTestFamily`, `createTestMother`, `createTestPerson`, `createTestChild`, `createTestProgram`, `createTestEnrollment`, `createTestVisit`, `createTestCommunity`, `createTestTraining`
 - `tests/http.ts` provides `mountRoutes(basePath, routes)` and `tokenFor(user)` — use these in new suites instead of copying the per-file request boilerplate the older suites carry
+- `tests/jwt.ts` provides `signTestToken(claims, secret, ttlSeconds)` and `decodeTestToken(token, secret)`, synchronous HS256 helpers. The app signs and verifies through `hono/jwt` (`src/utils/jwt.ts`), which is async; don't import it into test helpers or every token needs an `await`
 
 ## Frontend Conventions
 

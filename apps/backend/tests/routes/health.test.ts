@@ -3,10 +3,10 @@
 import type { ZScoreResponse } from '@naru/shared';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { appConfig } from '@/config';
 import healthRoutes from '@/routes/health';
+import { signTestToken } from '../jwt';
 import { createTestUser } from '../setup';
 
 // Create test app with health routes and error handler
@@ -24,7 +24,7 @@ app.route('/health', healthRoutes);
 
 // Helper to create JWT tokens
 const createTokens = (userId: number, role: string, lang: string = 'en') => {
-  const accessToken = jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
+  const accessToken = signTestToken({ userId, role, lang }, appConfig.JWT_SECRET, 15 * 60);
   return accessToken;
 };
 

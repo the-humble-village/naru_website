@@ -231,6 +231,16 @@ Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Replaced `dotenv` with Node 24's built-in `process.loadEnvFile()`, which keeps the same rule that a variable already set is never overwritten, and treats a missing `.env` as fine. `prisma.config.ts` and the seed inline the call because the deployed release ships them without `src/`. Updated the comments that named dotenv.
 
+## 2026-12-08: apps/backend/src/utils/jwt.ts (new file), apps/backend/src/middleware/auth.ts, apps/backend/src/services/auth.service.ts, apps/backend/tests/jwt.ts (new file), apps/backend/tests/http.ts, apps/backend/tests/setup.ts, apps/backend/tests/middleware/auth.test.ts, apps/backend/tests/routes/admin.test.ts, apps/backend/tests/routes/auth.test.ts, apps/backend/tests/routes/birthing-assistants.test.ts, apps/backend/tests/routes/children.test.ts, apps/backend/tests/routes/dashboard.test.ts, apps/backend/tests/routes/families.test.ts, apps/backend/tests/routes/health.test.ts, apps/backend/tests/routes/search.test.ts, apps/backend/tests/routes/users.test.ts, apps/backend/package.json, pnpm-lock.yaml, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Replaced `jsonwebtoken` with Hono's built-in `hono/jwt` to drop two dependencies, behind a small wrapper that pins HS256 and logs only the error name, because Hono's error messages contain the whole token. Tests sign tokens with a new synchronous HS256 helper instead, and a test checks that a rejected token is never logged.
+
+## 2026-12-08: apps/backend/src/app.ts, apps/backend/package.json, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Removed `@hono/zod-openapi` and `@hono/swagger-ui`. No route was registered with OpenAPI, so the dev-only `/api/doc` and `/api/ui` endpoints only ever served an empty spec. The app is now a plain `Hono` instance.
+
 ## 2026-12-08: packages/shared/src/schemas/enrollment.ts, apps/backend/src/services/enrollment.service.ts, apps/backend/src/routes/enrollments.ts, apps/backend/tests/routes/enrollments.test.ts, apps/web/src/api/enrollments.ts, apps/web/src/pages/programs/ProgramRosterPage.tsx, apps/web/tests/pages/programs/ProgramRosterPage.test.tsx, apps/web/tests/pages/DashboardPage.test.tsx, apps/web/tests/pages/children/ChildDetailPage.test.tsx, apps/web/tests/pages/families/FamilyDetailPage.test.tsx, apps/web/tests/pages/mothers/MotherDetailPage.test.tsx, apps/web/tests/pages/people/PersonDetailPage.test.tsx, apps/web/tests/components/EnrollmentCard.test.tsx, AGENTS.md, AI-ATTRIBUTION.md
 Tool: Claude Code
 Model: Claude Opus 5.5

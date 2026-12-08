@@ -3,11 +3,13 @@
 import bcrypt from 'bcrypt';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { appConfig } from '@/config';
 import authRoutes from '@/routes/auth';
+import { decodeTestToken, signTestToken } from '../jwt';
 import { testDb } from '../setup';
+
+const THIRTY_DAYS = 30 * 24 * 60 * 60;
 
 // Create test app with auth routes and error handler
 const app = new Hono();
@@ -88,17 +90,17 @@ describe('Auth Routes', () => {
       expect(result.refreshToken).toBeDefined();
 
       // Verify JWT tokens are valid
-      const accessPayload = jwt.verify(result.accessToken, appConfig.JWT_SECRET) as jwt.JwtPayload;
+      const accessPayload = decodeTestToken(result.accessToken, appConfig.JWT_SECRET);
       expect(accessPayload.userId).toBeDefined();
       expect(accessPayload.role).toBe('SUPERVISOR');
       expect(accessPayload.lang).toBe('es');
+      // Lifetimes: access 1h, refresh 30d.
+      expect(Number(accessPayload.exp) - Number(accessPayload.iat)).toBe(60 * 60);
 
-      const refreshPayload = jwt.verify(
-        result.refreshToken,
-        appConfig.JWT_REFRESH_SECRET,
-      ) as jwt.JwtPayload;
+      const refreshPayload = decodeTestToken(result.refreshToken, appConfig.JWT_REFRESH_SECRET);
       expect(refreshPayload.userId).toBeDefined();
       expect(refreshPayload.role).toBe('SUPERVISOR');
+      expect(Number(refreshPayload.exp) - Number(refreshPayload.iat)).toBe(THIRTY_DAYS);
     });
 
     it('should return 401 for invalid login', async () => {
@@ -173,10 +175,10 @@ describe('Auth Routes', () => {
       userId = user.id;
 
       // Generate a valid refresh token
-      refreshToken = jwt.sign(
+      refreshToken = signTestToken(
         { userId: user.id, role: user.role, lang: user.lang },
         appConfig.JWT_REFRESH_SECRET,
-        { expiresIn: '30d' },
+        THIRTY_DAYS,
       );
     });
 
@@ -192,14 +194,11 @@ describe('Auth Routes', () => {
       expect(result.refreshToken).toBeDefined();
 
       // Verify the new tokens are valid
-      const accessPayload = jwt.verify(result.accessToken, appConfig.JWT_SECRET) as jwt.JwtPayload;
+      const accessPayload = decodeTestToken(result.accessToken, appConfig.JWT_SECRET);
       expect(accessPayload.userId).toBe(userId);
       expect(accessPayload.role).toBe('ADMIN');
 
-      const newRefreshPayload = jwt.verify(
-        result.refreshToken,
-        appConfig.JWT_REFRESH_SECRET,
-      ) as jwt.JwtPayload;
+      const newRefreshPayload = decodeTestToken(result.refreshToken, appConfig.JWT_REFRESH_SECRET);
       expect(newRefreshPayload.userId).toBe(userId);
     });
 
@@ -217,10 +216,10 @@ describe('Auth Routes', () => {
     });
 
     it('should return 401 for expired refresh token', async () => {
-      const expiredToken = jwt.sign(
+      const expiredToken = signTestToken(
         { userId, role: 'ADMIN', lang: 'en' },
         appConfig.JWT_REFRESH_SECRET,
-        { expiresIn: '-1d' }, // Expired
+        -24 * 60 * 60, // Expired
       );
 
       const response = await testClient.post('/auth/refresh', {
@@ -291,13 +290,10 @@ describe('Auth Routes', () => {
       const result = await response.json();
 
       expect(response.status).toBe(200);
-      expect(
-        (jwt.verify(result.accessToken, appConfig.JWT_SECRET) as jwt.JwtPayload).tokenVersion,
-      ).toBe(2);
-      expect(
-        (jwt.verify(result.refreshToken, appConfig.JWT_REFRESH_SECRET) as jwt.JwtPayload)
-          .tokenVersion,
-      ).toBe(2);
+      expect(decodeTestToken(result.accessToken, appConfig.JWT_SECRET).tokenVersion).toBe(2);
+      expect(decodeTestToken(result.refreshToken, appConfig.JWT_REFRESH_SECRET).tokenVersion).toBe(
+        2,
+      );
       // Internal counter — must never reach the client on the user object.
       expect(result.user.tokenVersion).toBeUndefined();
     });
@@ -305,10 +301,10 @@ describe('Auth Routes', () => {
     // The half that matters: without this a refresh token stolen before a password
     // reset stays usable for its full 30 days and keeps minting access tokens.
     it('rejects a refresh token minted before the counter was bumped', async () => {
-      const staleToken = jwt.sign(
+      const staleToken = signTestToken(
         { userId, role: 'CASEWORKER', lang: 'en', tokenVersion: 2 },
         appConfig.JWT_REFRESH_SECRET,
-        { expiresIn: '30d' },
+        THIRTY_DAYS,
       );
 
       await testDb.user.update({
@@ -323,10 +319,10 @@ describe('Auth Routes', () => {
     });
 
     it('accepts a refresh token whose version still matches', async () => {
-      const token = jwt.sign(
+      const token = signTestToken(
         { userId, role: 'CASEWORKER', lang: 'en', tokenVersion: 2 },
         appConfig.JWT_REFRESH_SECRET,
-        { expiresIn: '30d' },
+        THIRTY_DAYS,
       );
 
       const response = await testClient.post('/auth/refresh', { refreshToken: token });
@@ -334,9 +330,7 @@ describe('Auth Routes', () => {
 
       expect(response.status).toBe(200);
       expect(result.user.tokenVersion).toBeUndefined();
-      expect(
-        (jwt.verify(result.accessToken, appConfig.JWT_SECRET) as jwt.JwtPayload).tokenVersion,
-      ).toBe(2);
+      expect(decodeTestToken(result.accessToken, appConfig.JWT_SECRET).tokenVersion).toBe(2);
     });
   });
 });

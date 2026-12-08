@@ -3,13 +3,13 @@ import type { User } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { appConfig } from '@/config';
 import { withDeleted } from '@/middleware/soft-delete';
 import userRoutes from '@/routes/users';
 import * as authService from '@/services/auth.service';
 import * as userService from '@/services/user.service';
+import { signTestToken } from '../jwt';
 import { testDb } from '../setup';
 
 // Create test app with user routes and error handler
@@ -27,7 +27,7 @@ app.route('/users', userRoutes);
 
 // Helper to create JWT token
 const createToken = (userId: number, role: string, lang = 'en') => {
-  return jwt.sign({ userId, role, lang }, appConfig.JWT_SECRET, { expiresIn: '15m' });
+  return signTestToken({ userId, role, lang }, appConfig.JWT_SECRET, 15 * 60);
 };
 
 // Helper to make authenticated requests

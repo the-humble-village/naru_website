@@ -20,6 +20,21 @@ updates:
     groups:
       prisma:
         patterns: ["prisma", "@prisma/*"]
+      # Majors only: these must move together, but their minors and patches
+      # already travel together in minor-and-patch, so a group of their own
+      # would just mean more weekly PRs.
+      # react and react-dom must be the exact same version.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+        update-types: ["major"]
+      # Each vitest major targets a vite major; the React plugin peers on vite.
+      vite:
+        patterns: ["vite", "@vitejs/*", "vitest"]
+        update-types: ["major"]
+      # @tailwindcss/postcss must match tailwindcss exactly.
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+        update-types: ["major"]
       minor-and-patch:
         update-types: ["minor", "patch"]
 

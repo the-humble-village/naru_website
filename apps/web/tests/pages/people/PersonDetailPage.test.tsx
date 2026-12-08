@@ -85,6 +85,11 @@ const midwifeEnrollment: EnrollmentListItem = {
   subjectName: 'Juana Ramírez',
   visitCount: 2,
   lastVisitDate: '2026-05-01',
+  subjectBirthDate: null,
+  communityName: null,
+  latestWeight: null,
+  latestGestationMonths: null,
+  currentNutritionalStatus: null,
 };
 
 const studentEnrollment: EnrollmentListItem = {

@@ -163,6 +163,11 @@ const enrollmentBase = {
   pregnancyDetail: null,
   nutritionDetail: null,
   studentDetail: null,
+  subjectBirthDate: null,
+  communityName: null,
+  latestWeight: null,
+  latestGestationMonths: null,
+  currentNutritionalStatus: null,
 };
 
 const activeEnrollments: EnrollmentListItem[] = [

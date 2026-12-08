@@ -586,6 +586,242 @@ describe('Enrollments Routes', () => {
       const res = await client.get('/enrollments', caseworkerToken);
       expect((await res.json()).total).toBe(0);
     });
+
+    it('carries the roster fields: birth date, community and the latest visit', async () => {
+      const xela = await createTestCommunity({ title: 'Xela' });
+      const child = await createTestChild({
+        name: 'Rosa',
+        birthDate: new Date('2025-03-10'),
+        communityId: xela.id,
+      });
+      const enrollment = await createTestEnrollment(nutrition.id, { childId: child.id });
+      const older = await createTestVisit(enrollment.id, { visitDate: new Date('2026-02-01') });
+      const latest = await createTestVisit(enrollment.id, { visitDate: new Date('2026-03-01') });
+      await testDb.nutritionVisitDetail.create({
+        data: { visitId: older.id, weight: 6.1, nutritionalStatus: 'SEVERE' },
+      });
+      await testDb.nutritionVisitDetail.create({
+        data: { visitId: latest.id, weight: 6.8, nutritionalStatus: 'MODERATE' },
+      });
+
+      const res = await client.get('/enrollments', caseworkerToken);
+      const [item] = (await res.json()).items;
+
+      expect(item.subjectBirthDate).toBe('2025-03-10');
+      expect(item.communityName).toBe('Xela');
+      expect(item.latestWeight).toBe(6.8);
+      expect(item.currentNutritionalStatus).toBe('MODERATE');
+    });
+
+    it('carries gestation from the latest pregnancy visit', async () => {
+      const mother = await createTestMother({ name: 'Ana' });
+      const enrollment = await createTestEnrollment(pregnancy.id, { motherId: mother.id });
+      const visit = await createTestVisit(enrollment.id);
+      await testDb.pregnancyVisitDetail.create({
+        data: { visitId: visit.id, weight: 61.5, gestationMonths: 6 },
+      });
+
+      const res = await client.get('/enrollments', caseworkerToken);
+      const [item] = (await res.json()).items;
+
+      expect(item.latestWeight).toBe(61.5);
+      expect(item.latestGestationMonths).toBe(6);
+      expect(item.currentNutritionalStatus).toBeNull();
+    });
+
+    it('falls back to the admission status when no visit recorded one', async () => {
+      const child = await createTestChild({ name: 'Unvisited' });
+      const enrollment = await createTestEnrollment(nutrition.id, { childId: child.id });
+      await testDb.nutritionEnrollmentDetail.create({
+        data: { enrollmentId: enrollment.id, nutritionalStatus: 'SEVERE' },
+      });
+
+      const res = await client.get('/enrollments', caseworkerToken);
+      expect((await res.json()).items[0].currentNutritionalStatus).toBe('SEVERE');
+    });
+
+    it('reads a retired community as no community', async () => {
+      const retired = await createTestCommunity({ title: 'Old', deletedAt: new Date() });
+      const child = await createTestChild({ name: 'Moved', communityId: retired.id });
+      await createTestEnrollment(nutrition.id, { childId: child.id });
+
+      const res = await client.get('/enrollments', caseworkerToken);
+      expect((await res.json()).items[0].communityName).toBeNull();
+    });
+
+    it('searches the subject name, ignoring case', async () => {
+      const ana = await createTestChild({ name: 'Ana Morales' });
+      const pedro = await createTestChild({ name: 'Pedro Vasquez' });
+      await createTestEnrollment(nutrition.id, { childId: ana.id });
+      await createTestEnrollment(nutrition.id, { childId: pedro.id });
+
+      const res = await client.get('/enrollments?search=morAL', caseworkerToken);
+      const body = await res.json();
+
+      expect(body.total).toBe(1);
+      expect(body.items[0].subjectName).toBe('Ana Morales');
+    });
+
+    it('searches family names too', async () => {
+      const family = await createTestFamily({ familyName: 'Familia López' });
+      await createTestEnrollment(paf.id, { familyId: family.id });
+
+      const res = await client.get('/enrollments?search=lópez', caseworkerToken);
+      expect((await res.json()).total).toBe(1);
+    });
+
+    it('filters by current nutritional status, not by an older visit', async () => {
+      const improved = await createTestChild({ name: 'Improved' });
+      const stillSevere = await createTestChild({ name: 'Still severe' });
+      const admittedSevere = await createTestChild({ name: 'Admitted severe' });
+
+      const a = await createTestEnrollment(nutrition.id, { childId: improved.id });
+      const aOld = await createTestVisit(a.id, { visitDate: new Date('2026-02-01') });
+      const aNew = await createTestVisit(a.id, { visitDate: new Date('2026-03-01') });
+      await testDb.nutritionVisitDetail.create({
+        data: { visitId: aOld.id, nutritionalStatus: 'SEVERE' },
+      });
+      await testDb.nutritionVisitDetail.create({
+        data: { visitId: aNew.id, nutritionalStatus: 'MILD' },
+      });
+
+      const b = await createTestEnrollment(nutrition.id, { childId: stillSevere.id });
+      const bVisit = await createTestVisit(b.id);
+      await testDb.nutritionVisitDetail.create({
+        data: { visitId: bVisit.id, nutritionalStatus: 'SEVERE' },
+      });
+
+      const c = await createTestEnrollment(nutrition.id, { childId: admittedSevere.id });
+      await testDb.nutritionEnrollmentDetail.create({
+        data: { enrollmentId: c.id, nutritionalStatus: 'SEVERE' },
+      });
+
+      const res = await client.get(
+        `/enrollments?programId=${nutrition.id}&nutritionalStatus=SEVERE&orderBy=name`,
+        caseworkerToken,
+      );
+      const body = await res.json();
+
+      expect(body.items.map((e: { subjectName: unknown }) => e.subjectName)).toEqual([
+        'Admitted severe',
+        'Still severe',
+      ]);
+    });
+
+    it('ignores a soft-deleted latest visit when resolving the status', async () => {
+      const child = await createTestChild({ name: 'Child' });
+      const enrollment = await createTestEnrollment(nutrition.id, { childId: child.id });
+      const kept = await createTestVisit(enrollment.id, { visitDate: new Date('2026-02-01') });
+      const deleted = await createTestVisit(enrollment.id, {
+        visitDate: new Date('2026-03-01'),
+        deletedAt: new Date(),
+      });
+      await testDb.nutritionVisitDetail.create({
+        data: { visitId: kept.id, nutritionalStatus: 'SEVERE' },
+      });
+      await testDb.nutritionVisitDetail.create({
+        data: { visitId: deleted.id, nutritionalStatus: 'NORMAL' },
+      });
+
+      const res = await client.get('/enrollments?nutritionalStatus=SEVERE', caseworkerToken);
+      const body = await res.json();
+
+      expect(body.total).toBe(1);
+      expect(body.items[0].currentNutritionalStatus).toBe('SEVERE');
+    });
+
+    it('rejects an unknown nutritional status', async () => {
+      const res = await client.get('/enrollments?nutritionalStatus=BAD', caseworkerToken);
+      expect(res.status).toBe(400);
+    });
+
+    it('orders by name on request and by newest admission by default', async () => {
+      const zoe = await createTestChild({ name: 'Zoe' });
+      const ana = await createTestChild({ name: 'Ana' });
+      await createTestEnrollment(
+        nutrition.id,
+        { childId: zoe.id },
+        { enrolledAt: new Date('2026-03-01') },
+      );
+      await createTestEnrollment(
+        nutrition.id,
+        { childId: ana.id },
+        { enrolledAt: new Date('2026-01-01') },
+      );
+
+      const names = async (query: string) =>
+        (await (await client.get(`/enrollments${query}`, caseworkerToken)).json()).items.map(
+          (e: { subjectName: unknown }) => e.subjectName,
+        );
+
+      expect(await names('')).toEqual(['Zoe', 'Ana']);
+      expect(await names('?orderBy=name')).toEqual(['Ana', 'Zoe']);
+    });
+  });
+
+  describe('GET /enrollments/summary', () => {
+    const ASOF = '2026-06-20';
+
+    it('requires a programId', async () => {
+      const res = await client.get('/enrollments/summary', caseworkerToken);
+      expect(res.status).toBe(400);
+    });
+
+    it('404s on a missing program', async () => {
+      const res = await client.get('/enrollments/summary?programId=999999', caseworkerToken);
+      expect(res.status).toBe(404);
+    });
+
+    it('counts active, exited, this month and overdue across the whole program', async () => {
+      const enrol = async (name: string, overrides: Record<string, Date | string> = {}) => {
+        const child = await createTestChild({ name });
+        return createTestEnrollment(nutrition.id, { childId: child.id }, overrides);
+      };
+
+      // Last visited 50 days before ASOF: overdue on a 30-day interval.
+      const overdue = await enrol('Overdue');
+      await createTestVisit(overdue.id, { visitDate: new Date('2026-05-01') });
+      // Visited 10 days before ASOF: on schedule.
+      const onTime = await enrol('On time');
+      await createTestVisit(onTime.id, { visitDate: new Date('2026-06-10') });
+      // Its only recent visit is soft-deleted, so it is overdue too.
+      const deletedVisit = await enrol('Deleted visit');
+      await createTestVisit(deletedVisit.id, { visitDate: new Date('2026-04-01') });
+      await createTestVisit(deletedVisit.id, {
+        visitDate: new Date('2026-06-15'),
+        deletedAt: new Date(),
+      });
+      // Never visited: not counted as overdue. Admitted this month.
+      await enrol('Never visited', { enrolledAt: new Date('2026-06-02') });
+      // Exited this month, and exited last month.
+      await enrol('Left', { exitedAt: new Date('2026-06-05'), exitReason: 'GRADUATED' });
+      await enrol('Left earlier', { exitedAt: new Date('2026-05-05'), exitReason: 'MOVED_AWAY' });
+      // Another program: must not be counted.
+      const mother = await createTestMother({ name: 'Elsewhere' });
+      await createTestEnrollment(pregnancy.id, { motherId: mother.id });
+
+      const res = await client.get(
+        `/enrollments/summary?programId=${nutrition.id}&asOf=${ASOF}`,
+        caseworkerToken,
+      );
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({
+        active: 4,
+        exited: 2,
+        newThisMonth: 1,
+        exitedThisMonth: 1,
+        overdue: 2,
+      });
+    });
+
+    it('reports overdue as null for a program with no visit interval', async () => {
+      const res = await client.get(
+        `/enrollments/summary?programId=${midwives.id}&asOf=${ASOF}`,
+        caseworkerToken,
+      );
+      expect((await res.json()).overdue).toBeNull();
+    });
   });
 
   describe('PUT /enrollments/:id', () => {

@@ -60,6 +60,11 @@ const enrollment = (overrides: Partial<EnrollmentListItem> = {}): EnrollmentList
     subjectName: 'María López',
     visitCount: 6,
     lastVisitDate: '2026-09-04',
+    subjectBirthDate: null,
+    communityName: null,
+    latestWeight: null,
+    latestGestationMonths: null,
+    currentNutritionalStatus: null,
     pregnancyDetail: { dueDate: '2026-11-15', pregnancyNumber: 3, birthingAssistantId: 9 },
     ...overrides,
   }) as EnrollmentListItem;

@@ -190,3 +190,8 @@ Task: Moved the question-set route tests out of `questions.test.ts` into their o
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Removed the six unused variables Biome's lint flagged: an unused `BCRYPT_ROUNDS` constant (only `user.service.ts` hashes passwords), two unused `catch` bindings, and unused names in three backend tests. Fixtures whose rows a test depends on are still created; only their unused names are gone.
+
+## 2026-12-08: infra/nginx/naru.conf, apps/web/public/.well-known/security.txt, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Replaced the instance's auto-assigned public IP with `naru.page` in both nginx `server_name` directives and in security.txt's `Canonical` URL, so both name the site's real hostname instead of an IP that changes on a stop/start.

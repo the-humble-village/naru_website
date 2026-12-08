@@ -215,12 +215,6 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
-      '@hono/swagger-ui':
-        specifier: ^0.6.3
-        version: 0.6.3(hono@4.13.23)
-      '@hono/zod-openapi':
-        specifier: ^1.6.4
-        version: 1.6.4(hono@4.13.23)(zod@4.6.7)
       '@hono/zod-validator':
         specifier: ^0.9.1
         version: 0.9.1(hono@4.13.23)(zod@4.6.7)
@@ -365,11 +359,6 @@ packages:
   '@alloc/quick-lru@5.2.0':
     resolution: {integrity: sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw==}
     engines: {node: '>=10'}
-
-  '@asteasolutions/zod-to-openapi@9.1.0':
-    resolution: {integrity: sha512-pLMeRgRYS7/vZIgAAkOe2P6+XGTifR1MT9pqDoxZ11EmcJJ+DPmdPqLN8ZZF4U8R9KHCCQCS9c2wtuE8wSrfkw==}
-    peerDependencies:
-      zod: ^4.0.0
 
   '@aws-sdk/checksums@3.1002.8':
     resolution: {integrity: sha512-ZyhZXsDqSDjJaOeg5w22mjeJK0bb9W2zWURxyDBCBxO1IoaAmKfZtbldEsjZn4TdCYojcfTP2Ei/4gBmma9RzA==}
@@ -724,18 +713,6 @@ packages:
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
-
-  '@hono/swagger-ui@0.6.3':
-    resolution: {integrity: sha512-shRXUV9E71kIdjF8+1xK/ocPrHNngy+mLA7ZlKmZ0wJxPeA2Lv60z1iIlV8fjJgz4qVtZty/Dzh5DolhmG//JA==}
-    peerDependencies:
-      hono: '>=4.0.0'
-
-  '@hono/zod-openapi@1.6.4':
-    resolution: {integrity: sha512-lovYu5WjAAKLZA+wuTfEqQUpdLJK5TSlBQoQmNscoUd+Z0W1jf9cBBtS839oA/KXhLrUKQ/DN+70U5t20slzmw==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      hono: '>=4.10.0'
-      zod: ^4.0.0
 
   '@hono/zod-validator@0.9.1':
     resolution: {integrity: sha512-iiv6w0qrIc0arfvCtUqBWsvl4fXjzaTcQcCJTTtCnkawF9HHGE+KjEl0ox3gQJ6rKZEgE3mLExlQCF72M+mNuw==}
@@ -2149,9 +2126,6 @@ packages:
   ohash@2.0.11:
     resolution: {integrity: sha512-RdR9FQrFwNBNXAr4GixM8YaRZRJ5PUWbKYbE5eOsrwAjJW0q2REGcf79oYPsLyskQCZG1PLN+S/K1V00joZAoQ==}
 
-  openapi3-ts@4.6.2:
-    resolution: {integrity: sha512-gyyil3DweqhXiEhTqtAs9wwRLfWHmetwhI4kmM5Rn0d6gtmK863Ki7qqbQnp9+Wwlqoe3B1LFWj7kMp5ctE4rQ==}
-
   parse5-parser-stream@8.1.1:
     resolution: {integrity: sha512-hMcVbbUJcQmP8rURWUdYrT1flRiBiBVjq/RYGguJpDUgIXSqdYKlE0CxthmdMWoSlBAuL5bUBa73g0pttSy7Hw==}
 
@@ -2666,11 +2640,6 @@ snapshots:
 
   '@alloc/quick-lru@5.2.0': {}
 
-  '@asteasolutions/zod-to-openapi@9.1.0(zod@4.6.7)':
-    dependencies:
-      openapi3-ts: 4.6.2
-      zod: 4.6.7
-
   '@aws-sdk/checksums@3.1002.8':
     dependencies:
       '@aws-sdk/core': 3.981.3
@@ -3027,18 +2996,6 @@ snapshots:
   '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:
       hono: 4.13.23
-
-  '@hono/swagger-ui@0.6.3(hono@4.13.23)':
-    dependencies:
-      hono: 4.13.23
-
-  '@hono/zod-openapi@1.6.4(hono@4.13.23)(zod@4.6.7)':
-    dependencies:
-      '@asteasolutions/zod-to-openapi': 9.1.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.1(hono@4.13.23)(zod@4.6.7)
-      hono: 4.13.23
-      openapi3-ts: 4.6.2
-      zod: 4.6.7
 
   '@hono/zod-validator@0.9.1(hono@4.13.23)(zod@4.6.7)':
     dependencies:
@@ -4310,10 +4267,6 @@ snapshots:
 
   ohash@2.0.11: {}
 
-  openapi3-ts@4.6.2:
-    dependencies:
-      yaml: 2.9.1
-
   parse5-parser-stream@8.1.1:
     dependencies:
       parse5: 8.1.1
@@ -4742,7 +4695,8 @@ snapshots:
 
   xtend@4.0.2: {}
 
-  yaml@2.9.1: {}
+  yaml@2.9.1:
+    optional: true
 
   zeptomatch@2.1.0:
     dependencies:

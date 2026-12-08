@@ -1,6 +1,13 @@
+// AI-assisted: see AI-ATTRIBUTION.md
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, ProgramKind, SubjectType } from '@prisma/client';
+import 'dotenv/config';
 
-const prisma = new PrismaClient();
+// Run by `npx prisma db seed`. Prisma 7 needs an explicit adapter and URL, and the
+// seed is a separate process, so it loads .env itself.
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
 
 // The six program rows from SCHEMA_V2.md §3. Each kind may have many rows; a new
 // nutrition variant or a "Formula" program is a new row here, not a migration.

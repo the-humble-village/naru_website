@@ -18,6 +18,7 @@
  * which are generated as offsets from "now" so the data never goes stale.
  */
 
+import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient, Sex } from '@prisma/client';
 import { createHash, randomUUID } from 'crypto';
 import { config as loadDotenv } from 'dotenv';
@@ -818,7 +819,9 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const dbName = assertSafeTarget(opts);
 
-  const prisma = new PrismaClient({ datasources: { db: { url: opts.databaseUrl } } });
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: opts.databaseUrl }),
+  });
 
   try {
     const userCount = await prisma.user.count();

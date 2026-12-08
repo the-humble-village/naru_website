@@ -26,6 +26,6 @@ onlyBuiltDependencies:
   - esbuild
 
 overrides:
-  # Prisma 6 pins vulnerable versions of these exactly. Drop both when Prisma is upgraded.
-  '@prisma/config>deepmerge-ts': ^8.0.2
+  # @prisma/config pins effect exactly (3.20.0 as of Prisma 7.10). Drop this once
+  # its pin reaches 3.22.1 or later.
   '@prisma/config>effect': ^3.22.1

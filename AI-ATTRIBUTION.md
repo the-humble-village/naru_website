@@ -170,3 +170,8 @@ Task: Removed the stray vertical scrollbar beside the tab row by drawing its bas
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Added a Branches section to AGENTS.md that names branches `<type>/<description>` with feat, fix, hotfix, chore, docs, refactor and test types, and a `Verify branch name` job in branch-policy.yml that fails PRs into dev or main from any other name, so branch names stay consistent. Also let branch-policy.yml accept PRs into main from `hotfix/*` branches, so urgent production fixes have a path that skips dev.
+
+## 2026-12-07: apps/backend/prisma.config.ts (new file), apps/backend/package.json, apps/backend/tsconfig.json, apps/backend/prisma/schema.prisma, apps/backend/prisma/seed.ts, apps/backend/scripts/seed-dev-data.ts, apps/backend/src/db.ts, pnpm-lock.yaml, pnpm-workspace.yaml, .github/workflows/pipeline.yml, docs/GETTING_STARTED.md, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Upgraded Prisma from 6.19 to 7.10.1. All three Prisma packages are pinned and bumped together, because Dependabot's separate client and CLI PRs each failed CI on the mismatch. Moved the database URL and seed command into prisma.config.ts and connected the client through @prisma/adapter-pg, as Prisma 7 requires. Shipped the config in the production bundle, dropped the `--schema` flag Prisma 7 removed from the deploy's `db execute`, removed a now-unneeded security override, and documented that `migrate dev` no longer generates or seeds.

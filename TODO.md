@@ -18,3 +18,51 @@ Background: Prisma 7 connects through `node-postgres`, which reads `sslmode` dif
 5. Prove verification is on: point `sslrootcert` at the wrong bundle (e.g. `/etc/ssl/certs/ca-bundle.crt`), restart, and confirm the connection fails. Then put the right path back.
 
 To revert: `sudo cp /var/www/backend/shared/.env.bak /var/www/backend/shared/.env && sudo systemctl restart naru-backend`
+
+## Automatic security updates on the server, with email alerts
+
+The EC2 host only gets OS patches when someone runs `dnf upgrade` by hand. Have `dnf-automatic` install security updates daily, and email a summary through SNS. EC2 blocks outbound port 25 by default, so the built-in email emitter won't work without a mail relay. Keep this out of the deploy pipeline: it would mix package failures with code failures, and deploys are too irregular to patch on.
+
+### 1. Install and configure `dnf-automatic` (on the host)
+
+1. `sudo dnf install -y dnf-automatic`
+2. `sudo dnf updateinfo list security` shows what is pending.
+3. Back up and edit `/etc/dnf/automatic.conf`:
+   ```ini
+   [commands]
+   upgrade_type = security
+   download_updates = yes
+   apply_updates = yes
+
+   [emitters]
+   emit_via = stdio,command
+
+   [command]
+   command_format = "aws sns publish --region us-east-1 --topic-arn arn:aws:sns:us-east-1:<account-id>:naru-server-alerts --subject 'Security updates installed on naru' --message file:///dev/stdin"
+   stdin_format = "{body}"
+   ```
+4. Optional, to change the run time: `sudo systemctl edit dnf-automatic.timer` and add `[Timer]`, then `OnCalendar=` (empty, clears the default), then `OnCalendar=*-*-* 09:00`.
+5. `sudo systemctl enable --now dnf-automatic.timer`, then `systemctl list-timers 'dnf-automatic*'` to see the next run.
+
+Amazon Linux 2023 locks the release version, so this only patches within it. Moving to a newer release stays manual (`sudo dnf check-release-update`).
+
+### 2. Email through SNS (AWS console)
+
+1. SNS, us-east-1: create a Standard topic `naru-server-alerts`. Add an Email subscription for whoever should get alerts, and click the confirmation link in the email.
+2. IAM → Roles → `NaruServerRole` → add an inline policy `naru-sns-alerts` allowing only `sns:Publish` on that topic's ARN.
+3. Test from the host:
+   ```bash
+   aws sns publish --region us-east-1 \
+     --topic-arn arn:aws:sns:us-east-1:<account-id>:naru-server-alerts \
+     --subject "Test from naru" --message "Alerts work."
+   ```
+4. `sudo systemctl start dnf-automatic.service`, then `journalctl -u dnf-automatic -n 30 --no-pager`. The command emitter should only fire when there are updates, so no email can just mean nothing was pending.
+
+### 3. Restarts, which automation does not do
+
+- Updated libraries only take effect when a service restarts. `sudo dnf needs-restarting -s` lists services still running old code; restart `nginx` or `naru-backend` if listed.
+- Kernel and glibc updates need a reboot. `sudo dnf needs-restarting -r` says whether one is needed. Reboot at a quiet time.
+- Before the first reboot, check that `systemctl is-enabled nginx naru-backend` says `enabled` for both. nginx was stopped by hand during the Let's Encrypt setup on 2026-12-08.
+- Follow-up: a daily systemd timer that runs `dnf needs-restarting -r` and publishes to the same SNS topic when a reboot is pending.
+
+To undo: `sudo systemctl disable --now dnf-automatic.timer`. Installed updates stay.

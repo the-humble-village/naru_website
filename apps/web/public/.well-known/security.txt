@@ -7,4 +7,4 @@
 Contact: https://github.com/the-humble-village/naru_website/security/advisories/new
 Expires: 2027-08-01T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://54.146.102.220/.well-known/security.txt
+Canonical: https://naru.page/.well-known/security.txt

@@ -14,7 +14,7 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "husky": "^9.1.7",
     "turbo": "2.11.13",
     "typescript": "^7.0.2"

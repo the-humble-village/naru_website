@@ -195,3 +195,13 @@ Task: Removed the six unused variables Biome's lint flagged: an unused `BCRYPT_R
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Fixed every production database query failing with a 500 after the Prisma 7 upgrade. node-postgres reads `sslmode` differently from Prisma 6's libpq-style engine, so in production the connection string now opts into pg's libpq mode and defaults to `sslmode=require`, restoring Prisma 6's TLS behaviour.
+
+## 2026-12-08: infra/nginx/naru.conf, apps/web/public/.well-known/security.txt, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Replaced the instance's auto-assigned public IP with `naru.page` in both nginx `server_name` directives and in security.txt's `Canonical` URL, so both name the site's real hostname instead of an IP that changes on a stop/start.
+
+## 2026-12-08: infra/nginx/naru.conf, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Pointed nginx's HTTPS block at the Let's Encrypt certificate for naru.page instead of the self-signed certificate, which was removed from the server and made `nginx -t` fail the deploy. The paths live in the repo because each deploy overwrites the server's copy of this file.

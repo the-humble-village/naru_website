@@ -3,11 +3,9 @@ import type {
   EnrollmentListItem,
   NutritionalStatus,
   ProgramRead,
-  SubjectType,
   TranslationKey,
-  VisitListItem,
 } from '@naru/shared';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
   Clock3,
@@ -20,16 +18,11 @@ import {
   UsersRound,
   X,
 } from 'lucide-react';
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { adminApi } from '../../api/admin';
-import { childrenApi } from '../../api/children';
 import { enrollmentsApi } from '../../api/enrollments';
-import { familiesApi } from '../../api/families';
-import { mothersApi } from '../../api/mothers';
-import { peopleApi } from '../../api/people';
 import { programsApi } from '../../api/programs';
-import { visitsApi } from '../../api/visits';
 import type { RosterRow } from '../../components';
 import { LoadingState, ProgramRosterTable, Tabs } from '../../components';
 import { useTranslation } from '../../hooks';
@@ -38,9 +31,7 @@ type TabKey = 'active' | 'exited' | 'all';
 
 const TAB_KEYS: TabKey[] = ['active', 'exited', 'all'];
 const ROWS_PER_PAGE = 25;
-const FETCH_PAGE_SIZE = 100;
-const MAX_FETCH_PAGES = 20;
-const MS_PER_DAY = 86_400_000;
+const SEARCH_DEBOUNCE_MS = 300;
 const FOCUS =
   'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-hv-green focus-visible:ring-offset-2';
 const FIELD =
@@ -56,76 +47,6 @@ const STATUS_LABEL: Record<NutritionalStatus, TranslationKey> = {
   NORMAL: 'nutritional_status.normal',
 };
 
-interface SubjectInfo {
-  birthDate: string | null;
-  communityId: number | null;
-}
-
-interface LatestVisit {
-  weight: number | null;
-  gestationMonths: number | null;
-  nutritionalStatus: NutritionalStatus | null;
-}
-
-/**
- * The list endpoints cap a page at 100 rows and the roster needs the whole
- * program in hand: search, the four stats and the site filter are all computed
- * across every enrollment, not just the visible page. MAX_FETCH_PAGES is the
- * stop so a runaway dataset cannot hang the field tool.
- */
-async function fetchAllPages<T>(
-  page: (skip: number, limit: number) => Promise<{ items: T[]; total: number }>,
-): Promise<T[]> {
-  const collected: T[] = [];
-
-  for (let index = 0; index < MAX_FETCH_PAGES; index += 1) {
-    const result = await page(collected.length, FETCH_PAGE_SIZE);
-    collected.push(...result.items);
-    if (result.items.length === 0 || collected.length >= result.total) {
-      break;
-    }
-  }
-
-  return collected;
-}
-
-const fetchSubjects = async (
-  subjectType: SubjectType,
-  programId: number,
-): Promise<Map<number, SubjectInfo>> => {
-  const map = new Map<number, SubjectInfo>();
-
-  if (subjectType === 'MOTHER') {
-    const rows = await fetchAllPages((skip, limit) => mothersApi.listMothers({ skip, limit }));
-    rows.forEach((row) =>
-      map.set(row.id, { birthDate: row.birthDate, communityId: row.communityId }),
-    );
-  } else if (subjectType === 'CHILD') {
-    const rows = await fetchAllPages((skip, limit) => childrenApi.listChildren({ skip, limit }));
-    rows.forEach((row) =>
-      map.set(row.id, { birthDate: row.birthDate, communityId: row.communityId }),
-    );
-  } else if (subjectType === 'PERSON') {
-    const rows = await fetchAllPages((skip, limit) =>
-      peopleApi.listPeople({ programId, skip, limit }),
-    );
-    rows.forEach((row) =>
-      map.set(row.id, { birthDate: row.birthDate, communityId: row.communityId }),
-    );
-  } else {
-    const rows = await fetchAllPages(async (skip, limit) => {
-      const response = await familiesApi.listFamilies({ skip, limit });
-      return { items: response.families, total: response.total };
-    });
-    rows.forEach((row) => map.set(row.id, { birthDate: null, communityId: row.communityId }));
-  }
-
-  return map;
-};
-
-const subjectIdOf = (enrollment: EnrollmentListItem): number | null =>
-  enrollment.motherId ?? enrollment.childId ?? enrollment.personId ?? enrollment.familyId ?? null;
-
 const subjectHrefOf = (enrollment: EnrollmentListItem): string | undefined => {
   if (enrollment.motherId) return `/mothers/${enrollment.motherId}`;
   if (enrollment.childId) return `/children/${enrollment.childId}`;
@@ -134,19 +55,40 @@ const subjectHrefOf = (enrollment: EnrollmentListItem): string | undefined => {
   return undefined;
 };
 
-const daysSince = (value: string): number | null => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-  if (!match) return null;
-  const then = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+// The field worker's local date, so the server's "this month" and "overdue"
+// counts follow their calendar rather than UTC.
+const localToday = (): string => {
   const now = new Date();
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.max(0, Math.round((today - then) / MS_PER_DAY));
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 };
 
-const startOfMonth = (): string => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-};
+const toRosterRow = (enrollment: EnrollmentListItem): RosterRow => ({
+  enrollmentId: enrollment.id,
+  subjectName: enrollment.subjectName,
+  subjectHref: subjectHrefOf(enrollment),
+  birthDate: enrollment.subjectBirthDate,
+  communityName: enrollment.communityName,
+  entryWeight: enrollment.entryWeight,
+  latestWeight: enrollment.latestWeight ?? enrollment.exitWeight ?? null,
+  gestationMonths: enrollment.latestGestationMonths,
+  dueDate: enrollment.pregnancyDetail?.dueDate ?? null,
+  nutritionalStatus: enrollment.currentNutritionalStatus,
+  school: enrollment.studentDetail?.school ?? null,
+  classYear: enrollment.studentDetail?.classYear ?? null,
+  lastVisitDate: enrollment.lastVisitDate,
+  exitedAt: enrollment.exitedAt,
+  exitReason: enrollment.exitReason,
+});
+
+// Holds back the search box so the roster doesn't send a request per keystroke.
+function useDebouncedValue<T>(value: T, delayMs: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
+  return debounced;
+}
 
 const toId = (value: string | null): number | null => {
   if (!value) return null;
@@ -198,44 +140,40 @@ export const ProgramRosterPage: React.FC = () => {
   const program: ProgramRead | undefined = programQuery.data;
   const status = program?.kind === 'NUTRITION' ? requestedStatus : null;
 
-  const enrollmentsQuery = useQuery({
-    queryKey: ['program-roster', programId],
+  // Typing is debounced; clearing the box applies at once, so "Clear filters"
+  // never shows a half-cleared roster.
+  const typedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
+  const debouncedSearch = search.trim() === '' ? '' : typedSearch;
+
+  // Filtering, search and paging all happen in one server query, so only the
+  // visible page crosses the network however large the program grows.
+  const rosterQuery = useQuery({
+    queryKey: [
+      'program-roster',
+      programId,
+      { tab, search: debouncedSearch, siteId, communityId, status, page },
+    ],
     queryFn: () =>
-      fetchAllPages<EnrollmentListItem>((skip, limit) =>
-        enrollmentsApi.listEnrollments({ programId, status: 'all', skip, limit }),
-      ),
-    enabled: Number.isFinite(programId) && programId > 0,
-  });
-
-  const subjectsQuery = useQuery({
-    queryKey: ['roster-subjects', programId, program?.subjectType],
-    queryFn: () => fetchSubjects(program!.subjectType, programId),
+      enrollmentsApi.listEnrollments({
+        programId,
+        status: tab,
+        search: debouncedSearch || undefined,
+        siteId: siteId ?? undefined,
+        communityId: communityId ?? undefined,
+        nutritionalStatus: status ?? undefined,
+        skip: page * ROWS_PER_PAGE,
+        limit: ROWS_PER_PAGE,
+      }),
+    // Waits for the program: whether the status filter applies depends on its kind.
     enabled: !!program,
+    // Keep the last page on screen while the next filter or page loads.
+    placeholderData: keepPreviousData,
   });
 
-  const needsVisitDetail = program?.kind === 'PREGNANCY' || program?.kind === 'NUTRITION';
-
-  const visitsQuery = useQuery({
-    queryKey: ['roster-visits', programId],
-    queryFn: async () => {
-      const visits = await fetchAllPages<VisitListItem>((skip, limit) =>
-        visitsApi.listVisits({ programId, skip, limit }),
-      );
-
-      // Visits arrive newest first, so the first row seen for an enrollment is
-      // its latest visit.
-      const latest = new Map<number, LatestVisit>();
-      visits.forEach((visit) => {
-        if (latest.has(visit.enrollmentId)) return;
-        latest.set(visit.enrollmentId, {
-          weight: visit.nutritionDetail?.weight ?? visit.pregnancyDetail?.weight ?? null,
-          gestationMonths: visit.pregnancyDetail?.gestationMonths ?? null,
-          nutritionalStatus: visit.nutritionDetail?.nutritionalStatus ?? null,
-        });
-      });
-      return latest;
-    },
-    enabled: !!program && needsVisitDetail,
+  const summaryQuery = useQuery({
+    queryKey: ['program-roster-summary', programId],
+    queryFn: () => enrollmentsApi.fetchEnrollmentSummary(programId, localToday()),
+    enabled: Number.isFinite(programId) && programId > 0,
   });
 
   const { data: communities = [] } = useQuery({
@@ -245,106 +183,28 @@ export const ProgramRosterPage: React.FC = () => {
 
   const { data: sites = [] } = useQuery({ queryKey: ['sites'], queryFn: adminApi.fetchSites });
 
-  const communityById = useMemo(() => {
-    const map = new Map<number, { title: string; siteId: number | null }>();
-    communities.forEach((community) =>
-      map.set(community.id, { title: community.title, siteId: community.siteId ?? null }),
+  const summary = summaryQuery.data;
+  const visibleRows = (rosterQuery.data?.items ?? []).map(toRosterRow);
+  const total = rosterQuery.data?.total ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / ROWS_PER_PAGE));
+  const currentPage = page;
+
+  const isLoading = programQuery.isLoading || rosterQuery.isLoading;
+
+  // A bookmarked page can outlive the rows on it; land on the last real page.
+  const isPastEnd =
+    !rosterQuery.isPlaceholderData && total > 0 && visibleRows.length === 0 && page > 0;
+  useEffect(() => {
+    if (!isPastEnd) return;
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.set('page', String(pageCount - 1));
+        return next;
+      },
+      { replace: true },
     );
-    return map;
-  }, [communities]);
-
-  const enrollments = useMemo(() => enrollmentsQuery.data ?? [], [enrollmentsQuery.data]);
-  const subjects = subjectsQuery.data;
-  const latestVisits = visitsQuery.data;
-
-  const stats = useMemo(() => {
-    const monthStart = startOfMonth();
-    const interval = program?.visitIntervalDays ?? null;
-
-    let active = 0;
-    let newThisMonth = 0;
-    let exitedThisMonth = 0;
-    let overdue = 0;
-
-    enrollments.forEach((enrollment) => {
-      const isActive = enrollment.exitedAt === null;
-      if (isActive) active += 1;
-      if (enrollment.enrolledAt >= monthStart) newThisMonth += 1;
-      if (enrollment.exitedAt !== null && enrollment.exitedAt >= monthStart) exitedThisMonth += 1;
-
-      if (isActive && interval !== null && enrollment.lastVisitDate) {
-        const days = daysSince(enrollment.lastVisitDate);
-        if (days !== null && days > interval) overdue += 1;
-      }
-    });
-
-    return { active, newThisMonth, exitedThisMonth, overdue };
-  }, [enrollments, program?.visitIntervalDays]);
-
-  const allRows = useMemo(() => {
-    return enrollments.map((enrollment) => {
-      const subjectId = subjectIdOf(enrollment);
-      const subject = subjectId !== null ? subjects?.get(subjectId) : undefined;
-      const latest = latestVisits?.get(enrollment.id);
-      const community =
-        subject?.communityId != null ? communityById.get(subject.communityId) : undefined;
-
-      const row: RosterRow = {
-        enrollmentId: enrollment.id,
-        subjectName: enrollment.subjectName,
-        subjectHref: subjectHrefOf(enrollment),
-        birthDate: subject?.birthDate ?? null,
-        communityName: community?.title ?? null,
-        entryWeight: enrollment.entryWeight,
-        latestWeight: latest?.weight ?? enrollment.exitWeight ?? null,
-        gestationMonths: latest?.gestationMonths ?? null,
-        dueDate: enrollment.pregnancyDetail?.dueDate ?? null,
-        nutritionalStatus:
-          latest?.nutritionalStatus ?? enrollment.nutritionDetail?.nutritionalStatus ?? null,
-        school: enrollment.studentDetail?.school ?? null,
-        classYear: enrollment.studentDetail?.classYear ?? null,
-        lastVisitDate: enrollment.lastVisitDate,
-        exitedAt: enrollment.exitedAt,
-        exitReason: enrollment.exitReason,
-      };
-
-      return {
-        row,
-        exited: enrollment.exitedAt !== null,
-        communityId: subject?.communityId ?? null,
-        siteId: community?.siteId ?? null,
-      };
-    });
-  }, [enrollments, subjects, latestVisits, communityById]);
-
-  const filteredRows = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-
-    return allRows
-      .filter((entry) => {
-        if (tab === 'active' && entry.exited) return false;
-        if (tab === 'exited' && !entry.exited) return false;
-        if (needle && !(entry.row.subjectName ?? '').toLowerCase().includes(needle)) return false;
-        if (communityId !== null && entry.communityId !== communityId) return false;
-        if (siteId !== null && entry.siteId !== siteId) return false;
-        if (status !== null && entry.row.nutritionalStatus !== status) return false;
-        return true;
-      })
-      .map((entry) => entry.row);
-  }, [allRows, tab, search, communityId, siteId, status]);
-
-  const pageCount = Math.max(1, Math.ceil(filteredRows.length / ROWS_PER_PAGE));
-  const currentPage = Math.min(page, pageCount - 1);
-  const visibleRows = filteredRows.slice(
-    currentPage * ROWS_PER_PAGE,
-    currentPage * ROWS_PER_PAGE + ROWS_PER_PAGE,
-  );
-
-  const isLoading =
-    programQuery.isLoading ||
-    enrollmentsQuery.isLoading ||
-    subjectsQuery.isLoading ||
-    (needsVisitDetail && visitsQuery.isLoading);
+  }, [isPastEnd, pageCount, setSearchParams]);
 
   if (programQuery.isLoading) {
     return <LoadingState message={t('common.loading')} />;
@@ -358,31 +218,31 @@ export const ProgramRosterPage: React.FC = () => {
     );
   }
 
-  const hasRosterError =
-    enrollmentsQuery.isError || subjectsQuery.isError || (needsVisitDetail && visitsQuery.isError);
+  const hasRosterError = rosterQuery.isError;
   const isFamily = program.kind === 'FAMILY_PAF';
   const statItems = [
-    { label: t('roster.stat_active'), value: stats.active, icon: UsersRound, alert: false },
+    { label: t('roster.stat_active'), value: summary?.active, icon: UsersRound, alert: false },
     {
       label: t('roster.stat_new_this_month'),
-      value: stats.newThisMonth,
+      value: summary?.newThisMonth,
       icon: FilePlus2,
       alert: false,
     },
     {
       label: t('roster.stat_exited_this_month'),
-      value: stats.exitedThisMonth,
+      value: summary?.exitedThisMonth,
       icon: LogOut,
       alert: false,
     },
   ];
   // Programs without a visit schedule have no overdue metric.
   if (program.visitIntervalDays !== null) {
+    const overdue = summary?.overdue ?? undefined;
     statItems.push({
       label: t('roster.stat_overdue'),
-      value: stats.overdue,
+      value: overdue,
       icon: Clock3,
-      alert: stats.overdue > 0,
+      alert: (overdue ?? 0) > 0,
     });
   }
   const filtersActive =
@@ -393,12 +253,12 @@ export const ProgramRosterPage: React.FC = () => {
   const clearFilters = () =>
     updateParams({ q: null, siteId: null, communityId: null, status: null });
   const countLabel =
-    filteredRows.length > ROWS_PER_PAGE
+    total > ROWS_PER_PAGE
       ? t('roster.showing')
           .replace('{from}', String(currentPage * ROWS_PER_PAGE + 1))
           .replace('{to}', String(currentPage * ROWS_PER_PAGE + visibleRows.length))
-          .replace('{total}', String(filteredRows.length))
-      : t('roster.result_count').replace('{count}', String(filteredRows.length));
+          .replace('{total}', String(total))
+      : t('roster.result_count').replace('{count}', String(total));
 
   return (
     <div className="mx-auto max-w-(--breakpoint-2xl) py-1">
@@ -445,7 +305,7 @@ export const ProgramRosterPage: React.FC = () => {
               <dd
                 className={`order-1 pr-10 text-3xl font-semibold leading-none tabular-nums ${stat.alert ? 'text-hv-crisis' : 'text-hv-green'}`}
               >
-                {enrollmentsQuery.isLoading || enrollmentsQuery.isError ? '—' : stat.value}
+                {stat.value ?? '—'}
               </dd>
               <span
                 aria-hidden="true"
@@ -564,13 +424,13 @@ export const ProgramRosterPage: React.FC = () => {
             value={tab}
             onChange={(key) => updateParams({ tab: key === 'active' ? null : key })}
             tabs={[
-              { key: 'active', label: t('enrollment.active'), count: stats.active },
+              { key: 'active', label: t('enrollment.active'), count: summary?.active },
+              { key: 'exited', label: t('enrollment.exited'), count: summary?.exited },
               {
-                key: 'exited',
-                label: t('enrollment.exited'),
-                count: enrollments.length - stats.active,
+                key: 'all',
+                label: t('common.all'),
+                count: summary ? summary.active + summary.exited : undefined,
               },
-              { key: 'all', label: t('common.all'), count: enrollments.length },
             ]}
             className="mb-3"
           />
@@ -619,9 +479,8 @@ export const ProgramRosterPage: React.FC = () => {
                   type="button"
                   className={`mt-2 min-h-11 rounded-sm px-2 underline ${FOCUS}`}
                   onClick={() => {
-                    void enrollmentsQuery.refetch();
-                    void subjectsQuery.refetch();
-                    if (needsVisitDetail) void visitsQuery.refetch();
+                    void rosterQuery.refetch();
+                    void summaryQuery.refetch();
                   }}
                 >
                   {t('roster.retry')}
@@ -642,7 +501,7 @@ export const ProgramRosterPage: React.FC = () => {
                 <p role="status" className="text-xs text-hv-gray">
                   {countLabel}
                 </p>
-                {filteredRows.length > ROWS_PER_PAGE && (
+                {total > ROWS_PER_PAGE && (
                   <div className="flex gap-2">
                     <button
                       type="button"

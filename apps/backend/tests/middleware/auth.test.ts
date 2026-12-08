@@ -1,9 +1,9 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 
-import jwt from 'jsonwebtoken';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '@/app';
 import { appConfig } from '@/config';
+import { signTestToken } from '../jwt';
 import { createTestUser, testDb } from '../setup';
 
 // Exercises the real app so the global onError, the security headers and the auth
@@ -25,9 +25,11 @@ describe('auth middleware', () => {
   });
 
   it('accepts a valid token', async () => {
-    const token = jwt.sign({ userId, role: 'CASEWORKER', lang: 'en' }, appConfig.JWT_SECRET, {
-      expiresIn: '15m',
-    });
+    const token = signTestToken(
+      { userId, role: 'CASEWORKER', lang: 'en' },
+      appConfig.JWT_SECRET,
+      15 * 60,
+    );
 
     const response = await get('/api/users/me', token);
 
@@ -46,9 +48,7 @@ describe('auth middleware', () => {
   // Regression: TokenPayloadSchema.parse used to throw ZodError past the catch,
   // surfacing as a 500 — a validly signed token should never produce a server error.
   it('rejects a validly signed token with a malformed payload with 401, not 500', async () => {
-    const token = jwt.sign({ userId: 'not-a-number' }, appConfig.JWT_SECRET, {
-      expiresIn: '15m',
-    });
+    const token = signTestToken({ userId: 'not-a-number' }, appConfig.JWT_SECRET, 15 * 60);
 
     const response = await get('/api/users/me', token);
 
@@ -56,12 +56,13 @@ describe('auth middleware', () => {
     expect((await response.json()).error).toBe('Invalid token');
   });
 
-  // Regression: TokenExpiredError extends JsonWebTokenError, so ordering the checks
-  // the other way round made this branch unreachable and reported "Invalid token".
+  // Regression: expiry was once misreported as "Invalid token".
   it('reports an expired token as expired', async () => {
-    const token = jwt.sign({ userId, role: 'CASEWORKER', lang: 'en' }, appConfig.JWT_SECRET, {
-      expiresIn: '-1s',
-    });
+    const token = signTestToken(
+      { userId, role: 'CASEWORKER', lang: 'en' },
+      appConfig.JWT_SECRET,
+      -1,
+    );
 
     const response = await get('/api/users/me', token);
 
@@ -70,13 +71,34 @@ describe('auth middleware', () => {
   });
 
   it('rejects a token signed with the refresh secret', async () => {
-    const token = jwt.sign(
+    const token = signTestToken(
       { userId, role: 'CASEWORKER', lang: 'en' },
       appConfig.JWT_REFRESH_SECRET,
-      { expiresIn: '15m' },
+      15 * 60,
     );
 
     expect((await get('/api/users/me', token)).status).toBe(401);
+  });
+
+  // hono/jwt puts the whole token in its error messages; the log line must carry
+  // only the error name, or every rejected credential lands in the journal.
+  it('does not log the rejected token', async () => {
+    const token = signTestToken(
+      { userId, role: 'CASEWORKER', lang: 'en' },
+      appConfig.JWT_REFRESH_SECRET,
+      15 * 60,
+    );
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    try {
+      await get('/api/users/me', token);
+      expect(warn).toHaveBeenCalled();
+      for (const args of warn.mock.calls) {
+        expect(args.join(' ')).not.toContain(token);
+      }
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('rejects an unsigned (alg: none) token', async () => {
@@ -94,9 +116,11 @@ describe('token revocation (tokenVersion)', () => {
   let userId: number;
 
   const sign = (claims: Record<string, unknown>) =>
-    jwt.sign({ userId, role: 'CASEWORKER', lang: 'en', ...claims }, appConfig.JWT_SECRET, {
-      expiresIn: '15m',
-    });
+    signTestToken(
+      { userId, role: 'CASEWORKER', lang: 'en', ...claims },
+      appConfig.JWT_SECRET,
+      15 * 60,
+    );
 
   beforeEach(async () => {
     const user = await createTestUser({ login: 'revoke', email: 'revoke@example.com' });

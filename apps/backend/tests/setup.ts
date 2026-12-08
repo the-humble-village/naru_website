@@ -5,7 +5,7 @@ import { assertTestDatabaseUrl } from './assert-test-database';
 // NODE_ENV and DATABASE_URL are set in vitest.config.ts (`test.env`), which is applied
 // before any module in this graph loads. Setting them here would be too late: ESM hoists
 // the `../src/db` import below above all top-level statements, and src/config.ts calls
-// dotenv on import — so .env (which points at the DEVELOPMENT database) would win.
+// loadEnvFile() on import — so .env (which points at the DEVELOPMENT database) would win.
 //
 // cleanupDatabase() TRUNCATEs every table before each test, so re-check here rather than
 // trusting that config: a wrong value destroys real data.
@@ -24,9 +24,9 @@ process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only';
 process.env.JWT_REFRESH_SECRET = 'test-jwt-refresh-secret-for-testing-only';
 
 import type { Prisma } from '@prisma/client';
-import jwt from 'jsonwebtoken';
 import { prisma as testDb } from '../src/db';
 import { resetAllRateLimits } from '../src/middleware/rate-limit';
+import { signTestToken } from './jwt';
 
 // Export it so tests can use it
 export { testDb };
@@ -231,16 +231,9 @@ export const setupTestUser = async (
 
 // Generate JWT tokens for testing
 export const generateTokens = (user: { id: number; role: string; lang?: string }) => {
-  const accessToken = jwt.sign(
-    { userId: user.id, role: user.role, lang: user.lang || 'en' },
-    process.env.JWT_SECRET!,
-    { expiresIn: '15m' },
-  );
-  const refreshToken = jwt.sign(
-    { userId: user.id, role: user.role, lang: user.lang || 'en' },
-    process.env.JWT_REFRESH_SECRET!,
-    { expiresIn: '30d' },
-  );
+  const claims = { userId: user.id, role: user.role, lang: user.lang || 'en' };
+  const accessToken = signTestToken(claims, process.env.JWT_SECRET!, 15 * 60);
+  const refreshToken = signTestToken(claims, process.env.JWT_REFRESH_SECRET!, 30 * 24 * 60 * 60);
   return { accessToken, refreshToken };
 };
 

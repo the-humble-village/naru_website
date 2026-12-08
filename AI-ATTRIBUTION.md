@@ -175,3 +175,8 @@ Task: Added a Branches section to AGENTS.md that names branches `<type>/<descrip
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Upgraded Prisma from 6.19 to 7.10.1. All three Prisma packages are pinned and bumped together, because Dependabot's separate client and CLI PRs each failed CI on the mismatch. Moved the database URL and seed command into prisma.config.ts and connected the client through @prisma/adapter-pg, as Prisma 7 requires. Shipped the config in the production bundle, dropped the `--schema` flag Prisma 7 removed from the deploy's `db execute`, removed a now-unneeded security override, and documented that `migrate dev` no longer generates or seeds.
+
+## 2026-12-07: .github/dependabot.yml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Added a Dependabot group that bumps `prisma` and every `@prisma/*` package together in one PR, majors included, because the client, CLI and adapter only work at the same version and separate PRs each failed CI.

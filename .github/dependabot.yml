@@ -12,7 +12,14 @@ updates:
     target-branch: "dev"
     # One PR for all minor and patch updates. Majors stay separate, because one
     # that breaks the build would block every other update in its group.
+    #
+    # A package joins the FIRST group it matches, so `prisma` must stay above
+    # `minor-and-patch`. The CLI, client and adapter only work at the same
+    # version: bumped in separate PRs, each one fails CI (as #175 and #176 did).
+    # Every update type, majors included, so a Prisma major arrives as one PR.
     groups:
+      prisma:
+        patterns: ["prisma", "@prisma/*"]
       minor-and-patch:
         update-types: ["minor", "patch"]
 

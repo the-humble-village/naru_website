@@ -14,11 +14,11 @@
     "@naru/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "axios": "^1.21.1",
-    "lucide-react": "^1.80.0",
+    "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
-    "recharts": "^3.11.1",
+    "recharts": "^3.11.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
@@ -34,7 +34,7 @@
     "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vitest": "^5.1.2"
   }
 }

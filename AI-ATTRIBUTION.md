@@ -190,3 +190,8 @@ Task: Moved the question-set route tests out of `questions.test.ts` into their o
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Removed the six unused variables Biome's lint flagged: an unused `BCRYPT_ROUNDS` constant (only `user.service.ts` hashes passwords), two unused `catch` bindings, and unused names in three backend tests. Fixtures whose rows a test depends on are still created; only their unused names are gone.
+
+## 2026-12-08: apps/web/src/pages/admin/AdminUsersPage.tsx, apps/web/src/pages/admin/users/userModel.ts (new file), apps/web/src/pages/admin/users/useAdminUsersPresenter.ts (new file), apps/web/src/pages/admin/users/AdminUsersView.tsx (new file), apps/web/tests/pages/admin/users/userModel.test.ts (new file), apps/web/tests/pages/admin/users/useAdminUsersPresenter.test.tsx (new file), AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Split the 950-line AdminUsersPage into model-view-presenter: a plain-function model, a presenter hook that owns state, queries and handlers, and a props-only view. It is the first page of a one-page-per-PR MVP migration. Behaviour is unchanged. Added unit tests for the model and presenter, and documented the pattern in AGENTS.md.

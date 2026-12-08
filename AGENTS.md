@@ -274,6 +274,22 @@ After editing shared code, rebuild before using in other packages: `pnpm --filte
 - Data fetching via TanStack Query hooks (`useQuery`, `useMutation`)
 - Every page should have a basic render test in `tests/pages/`, at the same path as the page
 
+### Model-view-presenter (pages being migrated one at a time)
+
+Pages are moving to MVP one per PR. A migrated page keeps its path and exports, so `App.tsx`, `pages/index.ts` and its existing test don't change, and gets a folder beside it. `AdminUsersPage` is the reference:
+
+```
+pages/admin/AdminUsersPage.tsx              # Glue only: const vm = useAdminUsersPresenter(); return <AdminUsersView {...vm} />
+pages/admin/users/userModel.ts              # Model: types, constants, validation, sorting. Plain functions, no React, no network
+pages/admin/users/useAdminUsersPresenter.ts # Presenter: all state, queries, mutations, handlers. Returns an explicit *ViewModel interface
+pages/admin/users/AdminUsersView.tsx        # View: renders the view model's props. No useState, useQuery, stores or API imports
+```
+
+- The API client in `src/api/` stays the data source; the model file is the screen's domain logic, not a second API layer.
+- The view may call `useTranslation()`, because wording is a display concern. The presenter translates the messages it produces, such as field errors.
+- Group the view model by concern (`form`, `remove`, `sort`) rather than returning dozens of flat props.
+- Test the model with plain unit tests and the presenter with `renderHook`, under `tests/pages/<area>/<folder>/`. Keep the page's existing render test as the integration check.
+
 ### Components (`src/components/`)
 
 - Barrel file at `components/index.ts` — keep it in sync when adding components

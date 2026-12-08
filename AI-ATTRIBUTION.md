@@ -226,6 +226,11 @@ Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Split the 950-line AdminUsersPage into model-view-presenter: a plain-function model, a presenter hook that owns state, queries and handlers, and a props-only view. It is the first page of a one-page-per-PR MVP migration. Behaviour is unchanged. Added unit tests for the model and presenter, and documented the pattern in AGENTS.md.
 
+## 2026-12-08: apps/web/vite.config.ts, apps/web/postcss.config.js (deleted), apps/web/package.json, .github/dependabot.yml, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Switched Tailwind from the PostCSS plugin to `@tailwindcss/vite`, the integration Tailwind 4 recommends for Vite, which removes `postcss` and `@tailwindcss/postcss`. The built CSS is byte-identical to before.
+
 ## 2026-12-08: apps/backend/src/utils/env.ts (new file), apps/backend/src/config.ts, apps/backend/prisma.config.ts, apps/backend/prisma/seed.ts, apps/backend/scripts/seed-dev-data.ts, apps/backend/tests/setup.ts, apps/backend/tests/assert-test-database.ts, apps/backend/vitest.config.ts, .github/workflows/pipeline.yml, apps/backend/package.json, pnpm-lock.yaml, AI-ATTRIBUTION.md
 Tool: Claude Code
 Model: Claude Opus 5.5

@@ -1,10 +1,11 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   resolve: {
     // Keep in step with tsconfig.json paths and vitest.config.ts.
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

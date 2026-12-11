@@ -377,6 +377,23 @@ jobs:
               ln -sfn "$2" "$1/current.tmp" && mv -Tf "$1/current.tmp" "$1/current"
             }
 
+            # The live nginx config is backed up before the new one is installed,
+            # so a config that fails `nginx -t`, or a release that is rolled back,
+            # never leaves the new file in place for the next restart to trip on.
+            # The backup sits outside conf.d so nginx's `*.conf` include ignores it.
+            NGINX_CONF=/etc/nginx/conf.d/naru.conf
+            NGINX_BACKUP=/etc/nginx/naru.conf.prev
+            restore_nginx_conf() {
+              if [ -f "$NGINX_BACKUP" ]; then
+                sudo cp -p "$NGINX_BACKUP" "$NGINX_CONF"
+                echo "↩️  Restored the previous nginx config."
+              else
+                # First deploy: there was no config before this one.
+                sudo rm -f "$NGINX_CONF"
+                echo "↩️  Removed the new nginx config (no previous one existed)."
+              fi
+            }
+
             wait_healthy() {
               for attempt in $(seq 1 "$1"); do
                 if curl -sf -m 5 http://127.0.0.1:3000/api/health > /dev/null 2>&1 \
@@ -397,6 +414,7 @@ jobs:
               fi
               swap "$BACKEND" "$PREV_BACKEND"
               if [ -n "$PREV_WEB" ]; then swap "$WEB" "$PREV_WEB"; fi
+              restore_nginx_conf
               sudo systemctl restart naru-backend
               sudo systemctl reload nginx || sudo systemctl restart nginx
               if wait_healthy 10; then
@@ -418,7 +436,7 @@ jobs:
             ## serving is touched, so any failure below exits with the old
             ## release still live and intact.
 
-            # Release-independent secrets: dotenv (src/config.ts) and the prisma
+            # Release-independent secrets: src/config.ts (loadEnvFile) and the prisma
             # CLI both read ./.env relative to the cwd, which is the release dir.
             ln -sfn ../../shared/.env "$NEW/.env"
 
@@ -484,10 +502,22 @@ jobs:
             # here and not earlier: on a first deploy `current` does not exist
             # until the swap below, and an nginx reload before that point would
             # start serving 404s from a root that is not there yet.
-            sudo cp /tmp/infra/nginx/naru.conf /etc/nginx/conf.d/naru.conf
-            sudo chown root:root /etc/nginx/conf.d/naru.conf
+            sudo rm -f "$NGINX_BACKUP"
+            if [ -f "$NGINX_CONF" ]; then
+              sudo cp -p "$NGINX_CONF" "$NGINX_BACKUP"
+            fi
+            sudo cp /tmp/infra/nginx/naru.conf "$NGINX_CONF"
+            sudo chown root:root "$NGINX_CONF"
             if ! sudo nginx -t; then
               echo "❌ ERROR: nginx config is invalid. Aborting before cutover."
+              restore_nginx_conf
+              # Report whether what is now on disk would start, so a config
+              # that was already broken before this deploy is not a surprise.
+              if sudo nginx -t > /dev/null 2>&1; then
+                echo "   The restored config passes nginx -t; the running site is unaffected."
+              else
+                echo "⚠️  The restored config ALSO fails nginx -t, so it was broken before this deploy."
+              fi
               exit 1
             fi
 

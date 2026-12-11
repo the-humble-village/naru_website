@@ -1,9 +1,10 @@
-import { config } from 'dotenv';
+// AI-assisted: see AI-ATTRIBUTION.md
+import { loadEnvFile } from './utils/env.js';
 
 // Load environment variables from .env file if not in test environment
 // Test files set environment variables directly
 if (process.env.NODE_ENV !== 'test') {
-  config();
+  loadEnvFile();
 }
 
 type StorageDriver = 's3' | 'local';

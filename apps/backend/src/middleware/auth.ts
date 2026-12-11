@@ -1,10 +1,11 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { type TokenPayload, TokenPayloadSchema, type UserRead } from '@naru/shared';
 import { Context, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import jwt from 'jsonwebtoken';
 import { ZodError } from 'zod';
 import { appConfig } from '../config.js';
 import { prisma } from '../db.js';
+import { TokenRejectedError, verifyToken } from '../utils/jwt.js';
 
 /**
  * Auth middleware that verifies JWT from Authorization header
@@ -26,19 +27,14 @@ export async function auth(c: Context, next: Next): Promise<void> {
   // validation), and catching that here would turn a 400 into a 401.
   let payload: TokenPayload;
   try {
-    // algorithms is pinned so a token can never be presented under a different alg.
-    const decoded = jwt.verify(token, appConfig.JWT_SECRET, { algorithms: ['HS256'] });
-    payload = TokenPayloadSchema.parse(decoded);
+    payload = TokenPayloadSchema.parse(await verifyToken(token, appConfig.JWT_SECRET));
   } catch (error) {
-    // TokenExpiredError extends JsonWebTokenError, so it has to be tested first —
-    // reversed, the expiry branch is unreachable and expired tokens report
-    // "Invalid token".
-    if (error instanceof jwt.TokenExpiredError) {
-      throw new HTTPException(401, { message: 'Token expired' });
-    }
-    if (error instanceof jwt.JsonWebTokenError) {
+    if (error instanceof TokenRejectedError) {
+      if (error.expired) {
+        throw new HTTPException(401, { message: 'Token expired' });
+      }
       // Rejected tokens are routine, not exceptional — warn, and no stack trace.
-      console.warn(`Auth rejected: ${error.message}`);
+      console.warn(`Auth rejected: ${error.reason}`);
       throw new HTTPException(401, { message: 'Invalid token' });
     }
     if (error instanceof ZodError) {

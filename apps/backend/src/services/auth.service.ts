@@ -8,13 +8,16 @@ import {
 } from '@naru/shared';
 import bcrypt from 'bcrypt';
 import { HTTPException } from 'hono/http-exception';
-import jwt from 'jsonwebtoken';
 import { ZodError } from 'zod';
 import { appConfig } from '../config.js';
 import { prisma } from '../db.js';
-
-const ACCESS_TOKEN_EXPIRY = '1h';
-const REFRESH_TOKEN_EXPIRY = '30d';
+import {
+  ACCESS_TOKEN_TTL_SECONDS,
+  REFRESH_TOKEN_TTL_SECONDS,
+  signToken,
+  TokenRejectedError,
+  verifyToken,
+} from '../utils/jwt.js';
 
 // Account creation lives in user.service.ts createUser(), behind admin auth.
 // There is no self-service registration: it could only ever mint CASEWORKERs,
@@ -66,7 +69,7 @@ export async function login(data: Login): Promise<AuthResponse> {
   };
 
   // Generate tokens
-  const tokens = generateTokens(userRead, tokenVersion);
+  const tokens = await generateTokens(userRead, tokenVersion);
 
   return {
     user: userRead,
@@ -82,7 +85,7 @@ export async function refreshToken(refreshToken: string): Promise<AuthResponse> 
     // Verify refresh token. Parsed rather than cast so a validly signed but
     // malformed payload is a 401 here, not an unhandled 500 downstream.
     const decoded = TokenPayloadSchema.parse(
-      jwt.verify(refreshToken, appConfig.JWT_REFRESH_SECRET, { algorithms: ['HS256'] }),
+      await verifyToken(refreshToken, appConfig.JWT_REFRESH_SECRET),
     );
 
     // Fetch current user data
@@ -125,7 +128,7 @@ export async function refreshToken(refreshToken: string): Promise<AuthResponse> 
     };
 
     // Generate new tokens
-    const tokens = generateTokens(userRead, tokenVersion);
+    const tokens = await generateTokens(userRead, tokenVersion);
 
     return {
       user: userRead,
@@ -136,9 +139,9 @@ export async function refreshToken(refreshToken: string): Promise<AuthResponse> 
     if (error instanceof HTTPException) {
       throw error;
     }
-    // TokenExpiredError extends JsonWebTokenError, so one check covers both.
-    if (error instanceof jwt.JsonWebTokenError) {
-      console.warn(`Refresh rejected: ${error.message}`);
+    // Covers expiry too: an expired refresh token is just an invalid one here.
+    if (error instanceof TokenRejectedError) {
+      console.warn(`Refresh rejected: ${error.reason}`);
       throw new HTTPException(401, { message: 'Invalid refresh token' });
     }
     if (error instanceof ZodError) {
@@ -156,10 +159,10 @@ export async function refreshToken(refreshToken: string): Promise<AuthResponse> 
  * UserRead is the API response contract, and the revocation counter must never
  * appear in a payload sent to a client.
  */
-function generateTokens(
+async function generateTokens(
   user: UserRead,
   tokenVersion: number,
-): { accessToken: string; refreshToken: string } {
+): Promise<{ accessToken: string; refreshToken: string }> {
   const payload: TokenPayload = {
     userId: user.id,
     role: user.role,
@@ -167,15 +170,10 @@ function generateTokens(
     tokenVersion,
   };
 
-  const accessToken = jwt.sign(payload, appConfig.JWT_SECRET, {
-    algorithm: 'HS256',
-    expiresIn: ACCESS_TOKEN_EXPIRY,
-  });
-
-  const refreshToken = jwt.sign(payload, appConfig.JWT_REFRESH_SECRET, {
-    algorithm: 'HS256',
-    expiresIn: REFRESH_TOKEN_EXPIRY,
-  });
+  const [accessToken, refreshToken] = await Promise.all([
+    signToken(payload, appConfig.JWT_SECRET, ACCESS_TOKEN_TTL_SECONDS),
+    signToken(payload, appConfig.JWT_REFRESH_SECRET, REFRESH_TOKEN_TTL_SECONDS),
+  ]);
 
   return {
     accessToken,

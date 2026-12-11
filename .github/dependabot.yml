@@ -31,7 +31,7 @@ updates:
       vite:
         patterns: ["vite", "@vitejs/*", "vitest"]
         update-types: ["major"]
-      # @tailwindcss/postcss must match tailwindcss exactly.
+      # @tailwindcss/vite must match tailwindcss exactly.
       tailwind:
         patterns: ["tailwindcss", "@tailwindcss/*"]
         update-types: ["major"]

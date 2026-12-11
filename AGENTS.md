@@ -16,7 +16,6 @@ The data model is **program-centric**: people are *enrolled* in *programs*, and 
 
 **Known gaps, by design or deferred:**
 - **Event attendance** is deferred (`SCHEMA_V2.md` §11), so the mobile-clinics report is served as `available: false` and rendered disabled rather than hidden (§12.8).
-- **The program roster derives its stats client-side.** `EnrollmentListItem` carries no `birthDate`, `communityName` or latest visit weight/status, and `GET /enrollments` has no `search` or `orderBy`, so `ProgramRosterPage` fetches the program's enrollments and subjects and joins them in the browser, capped at 20 pages. Adding those fields plus `search`/`orderBy` to the enrollments endpoint would collapse it to one request and remove the cap — worth doing before any program passes ~2000 enrollments.
 - `mothersAssigned` (Midwife roster) and `memberCount` (PAF roster) render as `—`; the only sources are per-row endpoints and an N+1 was not worth it.
 - **Enum *data* values from reports** (`NutritionalStatus`, `ProgramKind`, chart legends) render as server English, deliberately: translating them would desync the screen from the CSV export.
 
@@ -244,6 +243,7 @@ After editing shared code, rebuild before using in other packages: `pnpm --filte
 - Validation: `zValidator('json', SomeCreateSchema)` then `c.req.valid('json')`
 - Response: `c.json(result)` or `c.json(result, 201)`
 - Paginated list endpoints return `{ items, total, skip, limit }`; services return `{ <plural>, total }` and the route reshapes it. `limit` defaults to 50 and caps at 100
+- **Filter and page on the server, never in the browser.** `GET /enrollments` takes `search`, `nutritionalStatus` and `orderBy`, and each row carries the subject's birth date and community plus the latest visit's weight, gestation and status, so `ProgramRosterPage` fetches one page at a time. Its header counts come from `GET /enrollments/summary?programId=&asOf=`, which returns a plain counts object
 - Exceptions: `/families` returns `{ families, total }` and `/users` returns `{ users, total }`, both defaulting to 20; `/programs` and `/reports` return `{ items, total }` unpaginated; `/search` returns `{ results, total, query }`
 - Lookups (`/admin/:table`), `/birthing-assistants`, `/questions`, `/question-sets` and `/sites` return a plain array
 - **Resources are top-level, not nested.** `/api/children?familyId=1`, not `/api/families/1/children` — a child can exist with no family, and a nested route cannot address one.
@@ -264,6 +264,7 @@ After editing shared code, rebuild before using in other packages: `pnpm --filte
 - `cleanupDatabase()` TRUNCATEs every table before each test, **including `programs`** — so each test creates the programs it needs via `createTestProgram()` rather than relying on the seed
 - Helpers in `tests/setup.ts`: `createTestUser`, `createTestFamily`, `createTestMother`, `createTestPerson`, `createTestChild`, `createTestProgram`, `createTestEnrollment`, `createTestVisit`, `createTestCommunity`, `createTestTraining`
 - `tests/http.ts` provides `mountRoutes(basePath, routes)` and `tokenFor(user)` — use these in new suites instead of copying the per-file request boilerplate the older suites carry
+- `tests/jwt.ts` provides `signTestToken(claims, secret, ttlSeconds)` and `decodeTestToken(token, secret)`, synchronous HS256 helpers. The app signs and verifies through `hono/jwt` (`src/utils/jwt.ts`), which is async; don't import it into test helpers or every token needs an `await`
 
 ## Frontend Conventions
 
@@ -273,6 +274,22 @@ After editing shared code, rebuild before using in other packages: `pnpm --filte
 - Named export + default export
 - Data fetching via TanStack Query hooks (`useQuery`, `useMutation`)
 - Every page should have a basic render test in `tests/pages/`, at the same path as the page
+
+### Model-view-presenter (pages being migrated one at a time)
+
+Pages are moving to MVP one per PR. A migrated page keeps its path and exports, so `App.tsx`, `pages/index.ts` and its existing test don't change, and gets a folder beside it. `AdminUsersPage` is the reference:
+
+```
+pages/admin/AdminUsersPage.tsx              # Glue only: const vm = useAdminUsersPresenter(); return <AdminUsersView {...vm} />
+pages/admin/users/userModel.ts              # Model: types, constants, validation, sorting. Plain functions, no React, no network
+pages/admin/users/useAdminUsersPresenter.ts # Presenter: all state, queries, mutations, handlers. Returns an explicit *ViewModel interface
+pages/admin/users/AdminUsersView.tsx        # View: renders the view model's props. No useState, useQuery, stores or API imports
+```
+
+- The API client in `src/api/` stays the data source; the model file is the screen's domain logic, not a second API layer.
+- The view may call `useTranslation()`, because wording is a display concern. The presenter translates the messages it produces, such as field errors.
+- Group the view model by concern (`form`, `remove`, `sort`) rather than returning dozens of flat props.
+- Test the model with plain unit tests and the presenter with `renderHook`, under `tests/pages/<area>/<folder>/`. Keep the page's existing render test as the integration check.
 
 ### Components (`src/components/`)
 

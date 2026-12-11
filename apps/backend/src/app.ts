@@ -1,7 +1,6 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 
-import { swaggerUI } from '@hono/swagger-ui';
-import { OpenAPIHono } from '@hono/zod-openapi';
+import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
@@ -29,8 +28,7 @@ import sitesRoutes from './routes/sites.js';
 import usersRoutes from './routes/users.js';
 import visitsRoutes from './routes/visits.js';
 
-// Initialize Hono app with OpenAPI support
-const app = new OpenAPIHono();
+const app = new Hono();
 
 // CORS middleware.
 // Production is same-origin — nginx proxies /api/ to this process and serves the
@@ -75,7 +73,7 @@ app.use(
 
 // Global error handler
 app.onError((err, c) => {
-  // Handle Zod validation errors (from @hono/zod-validator or @hono/zod-openapi)
+  // Handle Zod validation errors (from @hono/zod-validator)
   if (err instanceof ZodError) {
     return c.json(
       {
@@ -138,26 +136,9 @@ app.route('/api/events', eventsRoutes);
 app.route('/api/photos', photosRoutes);
 app.route('/api/reports', reportsRoutes);
 
-// Health check endpoint (simple version, non-OpenAPI)
+// Health check endpoint (simple version)
 app.get('/health', (c) => {
   return c.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
-
-// API docs, non-production only. Both endpoints are unauthenticated, and the
-// restrictive CSP above would break Swagger UI's inline assets anyway.
-if (process.env.NODE_ENV !== 'production') {
-  // OpenAPI Documentation JSON
-  app.doc('/api/doc', {
-    openapi: '3.0.0',
-    info: {
-      version: '1.0.0',
-      title: 'Naru Backend API',
-      description: 'API documentation for the Naru Website backend',
-    },
-  });
-
-  // Swagger UI
-  app.get('/api/ui', swaggerUI({ url: '/api/doc' }));
-}
 
 export default app;

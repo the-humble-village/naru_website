@@ -205,3 +205,48 @@ Task: Replaced the instance's auto-assigned public IP with `naru.page` in both n
 Tool: Claude Code
 Model: Claude Opus 5.5
 Task: Pointed nginx's HTTPS block at the Let's Encrypt certificate for naru.page instead of the self-signed certificate, which was removed from the server and made `nginx -t` fail the deploy. The paths live in the repo because each deploy overwrites the server's copy of this file.
+
+## 2026-12-08: .github/workflows/pipeline.yml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Made the deploy back up the live nginx config before installing the new one, and restore it when `nginx -t` fails or the release is rolled back. Before, a failed check left the invalid config on the server, so the next nginx restart failed.
+
+## 2026-12-08: TODO.md (new file), AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Started a TODO list with the steps to make the production database connection verify Aurora's certificate, which it currently encrypts but doesn't check.
+
+## 2026-12-08: TODO.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Added a TODO for automatic security updates on the EC2 host: `dnf-automatic` limited to security patches, email alerts through an SNS topic, and the restart and reboot checks automation leaves to a person.
+
+## 2026-12-08: apps/web/src/pages/admin/AdminUsersPage.tsx, apps/web/src/pages/admin/users/userModel.ts (new file), apps/web/src/pages/admin/users/useAdminUsersPresenter.ts (new file), apps/web/src/pages/admin/users/AdminUsersView.tsx (new file), apps/web/tests/pages/admin/users/userModel.test.ts (new file), apps/web/tests/pages/admin/users/useAdminUsersPresenter.test.tsx (new file), AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Split the 950-line AdminUsersPage into model-view-presenter: a plain-function model, a presenter hook that owns state, queries and handlers, and a props-only view. It is the first page of a one-page-per-PR MVP migration. Behaviour is unchanged. Added unit tests for the model and presenter, and documented the pattern in AGENTS.md.
+
+## 2026-12-08: apps/web/vite.config.ts, apps/web/postcss.config.js (deleted), apps/web/package.json, .github/dependabot.yml, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Switched Tailwind from the PostCSS plugin to `@tailwindcss/vite`, the integration Tailwind 4 recommends for Vite, which removes `postcss` and `@tailwindcss/postcss`. The built CSS is byte-identical to before.
+
+## 2026-12-08: apps/backend/src/utils/env.ts (new file), apps/backend/src/config.ts, apps/backend/prisma.config.ts, apps/backend/prisma/seed.ts, apps/backend/scripts/seed-dev-data.ts, apps/backend/tests/setup.ts, apps/backend/tests/assert-test-database.ts, apps/backend/vitest.config.ts, .github/workflows/pipeline.yml, apps/backend/package.json, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Replaced `dotenv` with Node 24's built-in `process.loadEnvFile()`, which keeps the same rule that a variable already set is never overwritten, and treats a missing `.env` as fine. `prisma.config.ts` and the seed inline the call because the deployed release ships them without `src/`. Updated the comments that named dotenv.
+
+## 2026-12-08: apps/backend/src/utils/jwt.ts (new file), apps/backend/src/middleware/auth.ts, apps/backend/src/services/auth.service.ts, apps/backend/tests/jwt.ts (new file), apps/backend/tests/http.ts, apps/backend/tests/setup.ts, apps/backend/tests/middleware/auth.test.ts, apps/backend/tests/routes/admin.test.ts, apps/backend/tests/routes/auth.test.ts, apps/backend/tests/routes/birthing-assistants.test.ts, apps/backend/tests/routes/children.test.ts, apps/backend/tests/routes/dashboard.test.ts, apps/backend/tests/routes/families.test.ts, apps/backend/tests/routes/health.test.ts, apps/backend/tests/routes/search.test.ts, apps/backend/tests/routes/users.test.ts, apps/backend/package.json, pnpm-lock.yaml, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Replaced `jsonwebtoken` with Hono's built-in `hono/jwt` to drop two dependencies, behind a small wrapper that pins HS256 and logs only the error name, because Hono's error messages contain the whole token. Tests sign tokens with a new synchronous HS256 helper instead, and a test checks that a rejected token is never logged.
+
+## 2026-12-08: apps/backend/src/app.ts, apps/backend/package.json, pnpm-lock.yaml, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Removed `@hono/zod-openapi` and `@hono/swagger-ui`. No route was registered with OpenAPI, so the dev-only `/api/doc` and `/api/ui` endpoints only ever served an empty spec. The app is now a plain `Hono` instance.
+
+## 2026-12-08: packages/shared/src/schemas/enrollment.ts, apps/backend/src/services/enrollment.service.ts, apps/backend/src/routes/enrollments.ts, apps/backend/tests/routes/enrollments.test.ts, apps/web/src/api/enrollments.ts, apps/web/src/pages/programs/ProgramRosterPage.tsx, apps/web/tests/pages/programs/ProgramRosterPage.test.tsx, apps/web/tests/pages/DashboardPage.test.tsx, apps/web/tests/pages/children/ChildDetailPage.test.tsx, apps/web/tests/pages/families/FamilyDetailPage.test.tsx, apps/web/tests/pages/mothers/MotherDetailPage.test.tsx, apps/web/tests/pages/people/PersonDetailPage.test.tsx, apps/web/tests/components/EnrollmentCard.test.tsx, AGENTS.md, AI-ATTRIBUTION.md
+Tool: Claude Code
+Model: Claude Opus 5.5
+Task: Moved the program roster's filtering, search, paging and header counts from the browser to the server. `GET /enrollments` gained `search`, `nutritionalStatus` and `orderBy` and now returns each subject's birth date and community plus the latest visit's weight, gestation and status, and a new `GET /enrollments/summary` returns the counts. The roster now loads one page per request instead of downloading the whole program, which removes the 2,000-enrollment cap.

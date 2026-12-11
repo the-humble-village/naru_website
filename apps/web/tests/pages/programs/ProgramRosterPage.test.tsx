@@ -1,17 +1,15 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 
-import type { ChildRead, EnrollmentListItem, ProgramRead, VisitListItem } from '@naru/shared';
+import type { EnrollmentListItem, EnrollmentSummary, ProgramRead } from '@naru/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminApi } from '@/api/admin';
-import { childrenApi } from '@/api/children';
+import type { ListEnrollmentsParams } from '@/api/enrollments';
 import { enrollmentsApi } from '@/api/enrollments';
-import { familiesApi } from '@/api/families';
 import { programsApi } from '@/api/programs';
-import { visitsApi } from '@/api/visits';
 import { ProgramRosterPage } from '@/pages/programs/ProgramRosterPage';
 
 vi.mock('@/api/programs', () => ({
@@ -27,6 +25,7 @@ vi.mock('@/api/programs', () => ({
 vi.mock('@/api/enrollments', () => ({
   enrollmentsApi: {
     listEnrollments: vi.fn(),
+    fetchEnrollmentSummary: vi.fn(),
     fetchEnrollment: vi.fn(),
     createEnrollment: vi.fn(),
     updateEnrollment: vi.fn(),
@@ -34,39 +33,6 @@ vi.mock('@/api/enrollments', () => ({
     reopenEnrollment: vi.fn(),
     deleteEnrollment: vi.fn(),
   },
-}));
-
-vi.mock('@/api/visits', () => ({
-  visitsApi: {
-    listVisits: vi.fn(),
-    fetchVisitPrefill: vi.fn(),
-    fetchVisit: vi.fn(),
-    createVisit: vi.fn(),
-    updateVisit: vi.fn(),
-    deleteVisit: vi.fn(),
-  },
-}));
-
-vi.mock('@/api/children', () => ({
-  childrenApi: {
-    listChildren: vi.fn(),
-    fetchChild: vi.fn(),
-    createChild: vi.fn(),
-    updateChild: vi.fn(),
-    deleteChild: vi.fn(),
-  },
-}));
-
-vi.mock('@/api/mothers', () => ({
-  mothersApi: { listMothers: vi.fn(), fetchMother: vi.fn() },
-}));
-
-vi.mock('@/api/people', () => ({
-  peopleApi: { listPeople: vi.fn(), fetchPerson: vi.fn() },
-}));
-
-vi.mock('@/api/families', () => ({
-  familiesApi: { listFamilies: vi.fn(), fetchFamily: vi.fn() },
 }));
 
 vi.mock('@/api/admin', () => ({
@@ -91,11 +57,6 @@ const MS_PER_DAY = 86_400_000;
 
 const isoDaysAgo = (days: number): string =>
   new Date(Date.now() - days * MS_PER_DAY).toISOString().slice(0, 10);
-
-const monthStart = (): string => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-};
 
 const nutritionProgram: ProgramRead = {
   id: 7,
@@ -134,62 +95,42 @@ const enrollmentBase = {
     kind: 'NUTRITION' as const,
     subjectType: 'CHILD' as const,
   },
+  enrolledAt: '2024-02-01',
   visitCount: 1,
   pregnancyDetail: null,
   nutritionDetail: null,
   studentDetail: null,
+  subjectBirthDate: '2025-01-01',
+  communityName: 'Xela',
+  latestWeight: null,
+  latestGestationMonths: null,
+  currentNutritionalStatus: null,
 };
 
-// Five active (two overdue, one admitted this month) and three exited this
-// month, so the four stats read 5 / 1 / 3 / 2 and cannot be confused.
 const enrollments: EnrollmentListItem[] = [
   {
     ...enrollmentBase,
     id: 1,
     childId: 1,
     subjectName: 'Pedro Vasquez',
-    enrolledAt: '2024-02-01',
     lastVisitDate: isoDaysAgo(60),
+    latestWeight: 6.2,
+    currentNutritionalStatus: 'SEVERE',
   },
   {
     ...enrollmentBase,
     id: 2,
     childId: 2,
     subjectName: 'Ana Morales',
-    enrolledAt: '2024-02-01',
     lastVisitDate: isoDaysAgo(45),
   },
-  {
-    ...enrollmentBase,
-    id: 3,
-    childId: 3,
-    subjectName: 'Rosa Tzul',
-    enrolledAt: '2024-02-01',
-    lastVisitDate: isoDaysAgo(4),
-  },
-  {
-    ...enrollmentBase,
-    id: 4,
-    childId: 4,
-    subjectName: 'Maria Lopez',
-    enrolledAt: '2024-02-01',
-    lastVisitDate: isoDaysAgo(9),
-  },
-  {
-    ...enrollmentBase,
-    id: 5,
-    childId: 5,
-    subjectName: 'Juana Coc',
-    enrolledAt: monthStart(),
-    lastVisitDate: isoDaysAgo(2),
-  },
+  { ...enrollmentBase, id: 3, childId: 3, subjectName: 'Juana Coc', lastVisitDate: isoDaysAgo(2) },
   {
     ...enrollmentBase,
     id: 6,
     childId: 6,
     subjectName: 'Exited One',
-    enrolledAt: '2024-02-01',
-    exitedAt: monthStart(),
+    exitedAt: isoDaysAgo(3),
     exitReason: 'GRADUATED',
     exitWeight: 11,
     lastVisitDate: isoDaysAgo(40),
@@ -199,75 +140,40 @@ const enrollments: EnrollmentListItem[] = [
     id: 7,
     childId: 7,
     subjectName: 'Exited Two',
-    enrolledAt: '2024-02-01',
-    exitedAt: monthStart(),
+    exitedAt: isoDaysAgo(3),
     exitReason: 'MOVED_AWAY',
     lastVisitDate: isoDaysAgo(40),
   },
-  {
-    ...enrollmentBase,
-    id: 8,
-    childId: 8,
-    subjectName: 'Exited Three',
-    enrolledAt: '2024-02-01',
-    exitedAt: monthStart(),
-    exitReason: 'WITHDREW',
-    lastVisitDate: isoDaysAgo(40),
-  },
 ];
 
-const children: ChildRead[] = enrollments.map((enrollment, index) => ({
-  id: enrollment.childId as number,
-  localId: null,
-  name: enrollment.subjectName ?? '',
-  birthDate: '2025-01-01T00:00:00Z',
-  sex: index % 2 === 0 ? 'MALE' : 'FEMALE',
-  communityId: 1,
-  motherId: null,
-  familyId: null,
-  notes: null,
-  createdAt: '2026-01-01T00:00:00Z',
-  updatedAt: '2026-01-01T00:00:00Z',
-}));
+const summary: EnrollmentSummary = {
+  active: 5,
+  exited: 3,
+  newThisMonth: 1,
+  exitedThisMonth: 3,
+  overdue: 2,
+};
 
-const visits: VisitListItem[] = [
-  {
-    id: 100,
-    localId: null,
-    enrollmentId: 1,
-    visitDate: isoDaysAgo(60),
-    locationType: 'HOME',
-    siteId: null,
-    communityId: 1,
-    recordedById: null,
-    eventId: null,
-    notes: null,
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-    resources: [],
-    trainingIds: [],
-    answers: [],
-    pregnancyDetail: null,
-    nutritionDetail: {
-      weight: 6.2,
-      height: null,
-      armCircumference: null,
-      weightForAgeZ: -3.4,
-      heightForAgeZ: null,
-      weightForHeightZ: null,
-      muacZ: null,
-      nutritionalStatus: 'SEVERE',
-    },
-    program: {
-      id: 7,
-      name: 'Nutrition Infant',
-      kind: 'NUTRITION',
-      subjectType: 'CHILD',
-    },
-    subjectName: 'Pedro Vasquez',
-    recordedByName: null,
-  },
-];
+// Stands in for the server: applies the same filters GET /enrollments does, so
+// the page is tested against what it sends rather than what it computes.
+const serveEnrollments = async (params: ListEnrollmentsParams = {}) => {
+  let items = enrollments;
+  if (params.status === 'active') items = items.filter((e) => e.exitedAt === null);
+  if (params.status === 'exited') items = items.filter((e) => e.exitedAt !== null);
+  if (params.search) {
+    const needle = params.search.toLowerCase();
+    items = items.filter((e) => (e.subjectName ?? '').toLowerCase().includes(needle));
+  }
+  if (params.nutritionalStatus) {
+    items = items.filter((e) => e.currentNutritionalStatus === params.nutritionalStatus);
+  }
+  // Every fixture lives in community 1, site 1.
+  if ((params.siteId ?? 1) !== 1 || (params.communityId ?? 1) !== 1) items = [];
+  return { items, total: items.length, skip: params.skip ?? 0, limit: params.limit ?? 25 };
+};
+
+const lastListCall = (): ListEnrollmentsParams =>
+  vi.mocked(enrollmentsApi.listEnrollments).mock.lastCall?.[0] ?? {};
 
 const LocationProbe = () => <output data-testid="route-query">{useLocation().search}</output>;
 
@@ -301,24 +207,8 @@ describe('ProgramRosterPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(programsApi.fetchProgram).mockResolvedValue(nutritionProgram);
-    vi.mocked(enrollmentsApi.listEnrollments).mockResolvedValue({
-      items: enrollments,
-      total: enrollments.length,
-      skip: 0,
-      limit: 100,
-    });
-    vi.mocked(childrenApi.listChildren).mockResolvedValue({
-      items: children,
-      total: children.length,
-      skip: 0,
-      limit: 100,
-    });
-    vi.mocked(visitsApi.listVisits).mockResolvedValue({
-      items: visits,
-      total: visits.length,
-      skip: 0,
-      limit: 100,
-    });
+    vi.mocked(enrollmentsApi.listEnrollments).mockImplementation(serveEnrollments);
+    vi.mocked(enrollmentsApi.fetchEnrollmentSummary).mockResolvedValue(summary);
     vi.mocked(adminApi.fetchCommunities).mockResolvedValue([
       {
         id: 1,
@@ -358,23 +248,46 @@ describe('ProgramRosterPage', () => {
     expect(screen.queryByText('Exited One')).not.toBeInTheDocument();
   });
 
-  it('computes the four roster stats', async () => {
+  it('asks the server for one page of the active roster', async () => {
+    renderPage();
+    await screen.findAllByText('Pedro Vasquez');
+
+    expect(lastListCall()).toEqual({
+      programId: 7,
+      status: 'active',
+      search: undefined,
+      siteId: undefined,
+      communityId: undefined,
+      nutritionalStatus: undefined,
+      skip: 0,
+      limit: 25,
+    });
+  });
+
+  it('shows the four stats from the summary endpoint, for the local date', async () => {
     renderPage();
 
     await waitFor(() => {
-      expect(screen.getAllByText('Pedro Vasquez').length).toBeGreaterThan(0);
+      expect(statValue('Active')).toContain('5');
     });
 
-    expect(statValue('Active')).toContain('5');
     expect(statValue('New this month')).toContain('1');
     expect(statValue('Exited this month')).toContain('3');
     expect(statValue('Overdue')).toContain('2');
+
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    expect(enrollmentsApi.fetchEnrollmentSummary).toHaveBeenCalledWith(7, today);
   });
 
   it('hides the overdue stat for a program with no visit interval', async () => {
     vi.mocked(programsApi.fetchProgram).mockResolvedValue({
       ...nutritionProgram,
       visitIntervalDays: null,
+    });
+    vi.mocked(enrollmentsApi.fetchEnrollmentSummary).mockResolvedValue({
+      ...summary,
+      overdue: null,
     });
 
     renderPage();
@@ -386,13 +299,10 @@ describe('ProgramRosterPage', () => {
     expect(screen.queryByText('Overdue')).not.toBeInTheDocument();
   });
 
-  it('filters the roster by the search box and keeps it in the query string', async () => {
+  it('sends the search to the server and keeps it in the query string', async () => {
     const user = userEvent.setup();
     renderPage();
-
-    await waitFor(() => {
-      expect(screen.getAllByText('Pedro Vasquez').length).toBeGreaterThan(0);
-    });
+    await screen.findAllByText('Pedro Vasquez');
 
     await user.type(screen.getByLabelText('Search'), 'Ana');
 
@@ -401,7 +311,21 @@ describe('ProgramRosterPage', () => {
     });
 
     expect(screen.getAllByText('Ana Morales').length).toBeGreaterThan(0);
+    expect(lastListCall().search).toBe('Ana');
     expect(screen.getByTestId('route-query')).toHaveTextContent('?q=Ana');
+  });
+
+  it('sends the site, community and status filters to the server', async () => {
+    renderPage('/programs/7?siteId=1&communityId=1&status=SEVERE');
+
+    await screen.findAllByText('Pedro Vasquez');
+
+    expect(lastListCall()).toMatchObject({
+      siteId: 1,
+      communityId: 1,
+      nutritionalStatus: 'SEVERE',
+    });
+    expect(screen.queryByText('Ana Morales')).not.toBeInTheDocument();
   });
 
   it('reads the tab from the query string and swaps to the exited variant', async () => {
@@ -411,17 +335,37 @@ describe('ProgramRosterPage', () => {
       expect(screen.getAllByText('Exited One').length).toBeGreaterThan(0);
     });
 
+    expect(lastListCall().status).toBe('exited');
     expect(screen.queryByText('Pedro Vasquez')).not.toBeInTheDocument();
     expect(screen.getAllByText('Graduated').length).toBeGreaterThan(0);
   });
 
-  it('shows the persisted nutritional status from the latest visit', async () => {
+  it('shows the current nutritional status the server resolved', async () => {
     renderPage();
 
     await waitFor(() => {
       expect(screen.getAllByText('Severe').length).toBeGreaterThan(0);
     });
   });
+
+  it('pages on the server', async () => {
+    const user = userEvent.setup();
+    vi.mocked(enrollmentsApi.listEnrollments).mockImplementation(async (params = {}) => ({
+      ...(await serveEnrollments(params)),
+      total: 60,
+    }));
+
+    renderPage();
+    await screen.findAllByText('Pedro Vasquez');
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    await waitFor(() => {
+      expect(lastListCall().skip).toBe(25);
+    });
+    expect(screen.getByTestId('route-query')).toHaveTextContent('?page=1');
+  });
+
   it('clears every filter and the page while keeping the selected enrollment tab', async () => {
     const user = userEvent.setup();
     renderPage('/programs/7?tab=exited&q=One&siteId=1&communityId=1&status=SEVERE&page=2');
@@ -433,7 +377,9 @@ describe('ProgramRosterPage', () => {
     expect(screen.getByLabelText('Site')).toHaveValue('');
     expect(screen.getByLabelText('Community')).toHaveValue('');
     expect(screen.getByLabelText('Nutrition status')).toHaveValue('');
-    expect(screen.getAllByText('Exited One')).toHaveLength(2);
+    await waitFor(() => {
+      expect(screen.getAllByText('Exited One')).toHaveLength(2);
+    });
     expect(screen.getAllByText('Exited Two')).toHaveLength(2);
   });
 
@@ -449,9 +395,8 @@ describe('ProgramRosterPage', () => {
       items: [{ ...enrollments[0]!, childId: null, familyId: 1, subjectName: 'Familia Morales' }],
       total: 1,
       skip: 0,
-      limit: 100,
+      limit: 25,
     });
-    vi.mocked(familiesApi.listFamilies).mockResolvedValue({ families: [], total: 0 });
     renderPage('/programs/7?status=SEVERE');
     await screen.findAllByText('Familia Morales');
     expect(screen.getByRole('link', { name: 'Enroll a family' })).toHaveAttribute(
@@ -462,7 +407,7 @@ describe('ProgramRosterPage', () => {
     expect(screen.getByPlaceholderText('Search by family name...')).toBeInTheDocument();
     expect(screen.queryByLabelText('Nutrition status')).not.toBeInTheDocument();
     expect(screen.queryByText('Overdue')).not.toBeInTheDocument();
-    expect(visitsApi.listVisits).not.toHaveBeenCalled();
+    expect(lastListCall().nutritionalStatus).toBeUndefined();
   });
 
   it('resets an incompatible community when the site changes', async () => {

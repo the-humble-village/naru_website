@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { z } from 'zod';
 import { DateOnlySchema, ExitReasonEnum, NutritionalStatusEnum } from './enums.js';
 import { PhoneSchema } from './phone.js';
@@ -109,8 +110,29 @@ export const EnrollmentReadSchema = z.object({
 export const EnrollmentListItemSchema = EnrollmentReadSchema.extend({
   program: ProgramReadSchema.pick({ id: true, name: true, kind: true, subjectType: true }),
   subjectName: z.string().nullable(),
+  // Families have no birth date, so this is always null for FAMILY subjects.
+  subjectBirthDate: DateOnlySchema.nullable(),
+  communityName: z.string().nullable(),
   visitCount: z.number().int(),
   lastVisitDate: DateOnlySchema.nullable(),
+  // From the latest visit's detail row; null when it recorded none.
+  latestWeight: z.number().nullable(),
+  latestGestationMonths: z.number().int().nullable(),
+  // The latest visit's status, falling back to the status given at admission.
+  // The `nutritionalStatus` list filter matches on exactly this value.
+  currentNutritionalStatus: NutritionalStatusEnum.nullable(),
+});
+
+export const EnrollmentOrderByEnum = z.enum(['enrolledAt', 'name']);
+
+// Whole-program counts for the roster header. Unaffected by the list filters.
+export const EnrollmentSummarySchema = z.object({
+  active: z.number().int(),
+  exited: z.number().int(),
+  newThisMonth: z.number().int(),
+  exitedThisMonth: z.number().int(),
+  // Null when the program has no visit interval, so nothing can be overdue.
+  overdue: z.number().int().nullable(),
 });
 
 export type PregnancyEnrollmentDetail = z.infer<typeof PregnancyEnrollmentDetailSchema>;
@@ -121,3 +143,5 @@ export type EnrollmentUpdate = z.infer<typeof EnrollmentUpdateSchema>;
 export type EnrollmentExit = z.infer<typeof EnrollmentExitSchema>;
 export type EnrollmentRead = z.infer<typeof EnrollmentReadSchema>;
 export type EnrollmentListItem = z.infer<typeof EnrollmentListItemSchema>;
+export type EnrollmentOrderBy = z.infer<typeof EnrollmentOrderByEnum>;
+export type EnrollmentSummary = z.infer<typeof EnrollmentSummarySchema>;

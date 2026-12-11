@@ -4,15 +4,18 @@ import {
   type EnrollmentCreate,
   type EnrollmentExit,
   type EnrollmentListItem,
+  type EnrollmentOrderBy,
   type EnrollmentRead,
+  type EnrollmentSummary,
   type EnrollmentUpdate,
   KIND_ENROLLMENT_DETAIL,
+  type NutritionalStatus,
   type ProgramKind,
   SUBJECT_FK,
   type SubjectType,
   type UserRead,
 } from '@naru/shared';
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { HTTPException } from 'hono/http-exception';
 import prisma from '../db.js';
 import { toDateOnly, toDecimal } from '../utils/date.js';
@@ -85,12 +88,85 @@ function toEnrollmentRead(row: EnrollmentRow): EnrollmentRead {
   };
 }
 
+// The subject fields a list row shows. Community is selected with its
+// deletedAt because the soft-delete extension does not filter a nested relation:
+// a retired community must read as no community, as it does everywhere else.
+const SUBJECT_COMMUNITY_SELECT = {
+  select: { title: true, deletedAt: true },
+} as const;
+
+const LIST_SELECT = {
+  ...ENROLLMENT_SELECT,
+  program: { select: { id: true, name: true, kind: true, subjectType: true } },
+  mother: { select: { name: true, birthDate: true, community: SUBJECT_COMMUNITY_SELECT } },
+  child: { select: { name: true, birthDate: true, community: SUBJECT_COMMUNITY_SELECT } },
+  person: { select: { name: true, birthDate: true, community: SUBJECT_COMMUNITY_SELECT } },
+  family: { select: { familyName: true, community: SUBJECT_COMMUNITY_SELECT } },
+  // The soft-delete extension only rewrites the top-level where, so the
+  // nested visit filters below are spelled out.
+  _count: { select: { visits: { where: { deletedAt: null } } } },
+  // Same order as LATEST_VISIT_STATUS_SQL, so the status a row shows is the
+  // status the `nutritionalStatus` filter matched it on.
+  visits: {
+    where: { deletedAt: null },
+    // Cast so `as const` below doesn't make the array readonly, which Prisma rejects.
+    orderBy: [{ visitDate: 'desc' }, { id: 'desc' }] as Prisma.VisitOrderByWithRelationInput[],
+    take: 1,
+    select: {
+      visitDate: true,
+      nutritionDetail: { select: { weight: true, nutritionalStatus: true } },
+      pregnancyDetail: { select: { weight: true, gestationMonths: true } },
+    },
+  },
+} as const;
+
+type EnrollmentListRow = Prisma.EnrollmentGetPayload<{ select: typeof LIST_SELECT }>;
+
+const ORDER_BY: Record<EnrollmentOrderBy, Prisma.EnrollmentOrderByWithRelationInput[]> = {
+  enrolledAt: [{ enrolledAt: 'desc' }, { id: 'desc' }],
+  // Only one subject relation is populated per row, so the other three sort keys
+  // are NULL and change nothing within a program. Across subject types, Postgres
+  // sorts NULLs last, so the types come out grouped.
+  name: [
+    { mother: { name: 'asc' } },
+    { child: { name: 'asc' } },
+    { person: { name: 'asc' } },
+    { family: { familyName: 'asc' } },
+    { id: 'asc' },
+  ],
+};
+
+function toEnrollmentListItem(row: EnrollmentListRow): EnrollmentListItem {
+  const { program, mother, child, person, family, _count, visits, ...rest } = row;
+  const subject = mother ?? child ?? person ?? null;
+  const community = (subject ?? family)?.community;
+  const latest = visits[0];
+
+  return {
+    ...toEnrollmentRead(rest),
+    program,
+    subjectName: subject?.name ?? family?.familyName ?? null,
+    subjectBirthDate: toDateOnly(subject?.birthDate),
+    communityName: community && community.deletedAt === null ? community.title : null,
+    visitCount: _count.visits,
+    lastVisitDate: toDateOnly(latest?.visitDate),
+    latestWeight:
+      toDecimal(latest?.nutritionDetail?.weight) ?? toDecimal(latest?.pregnancyDetail?.weight),
+    latestGestationMonths: latest?.pregnancyDetail?.gestationMonths ?? null,
+    currentNutritionalStatus:
+      latest?.nutritionDetail?.nutritionalStatus ?? rest.nutritionDetail?.nutritionalStatus ?? null,
+  };
+}
+
 /**
  * List enrollments.
  *
  * `status` maps the two definitions in SCHEMA_V2.md §6.2: 'active' is
  * `exitedAt IS NULL`, and `onDate` is the census filter
  * `enrolledAt <= D AND (exitedAt IS NULL OR exitedAt > D)`.
+ *
+ * `search` matches the subject's name, and `nutritionalStatus` matches
+ * `currentNutritionalStatus`, so the program roster can page on the server.
  */
 export async function listEnrollments(options: {
   programId?: number;
@@ -102,6 +178,9 @@ export async function listEnrollments(options: {
   onDate?: string;
   communityId?: number;
   siteId?: number;
+  search?: string;
+  nutritionalStatus?: NutritionalStatus;
+  orderBy?: EnrollmentOrderBy;
   skip?: number;
   limit?: number;
   user: UserRead;
@@ -126,54 +205,130 @@ export async function listEnrollments(options: {
     where.OR = [{ exitedAt: null }, { exitedAt: { gt: new Date(options.onDate) } }];
   }
 
+  const conditions: Prisma.EnrollmentWhereInput[] = [];
+
   // Community lives on the subject, and site is a rollup of community
   // (SCHEMA_V2.md §6.7) — neither is stored on the enrollment, so both filters
   // fan out across the four subject relations.
   const subjectFilter = buildSubjectLocationFilter(options.communityId, options.siteId);
-  if (subjectFilter) {
-    where.AND = [subjectFilter];
+  if (subjectFilter) conditions.push(subjectFilter);
+
+  const term = options.search?.trim();
+  if (term) {
+    const contains = { contains: term, mode: 'insensitive' as const };
+    conditions.push({
+      OR: [
+        { mother: { name: contains } },
+        { child: { name: contains } },
+        { person: { name: contains } },
+        { family: { familyName: contains } },
+      ],
+    });
   }
+
+  if (options.nutritionalStatus) {
+    const ids = await enrollmentIdsWithCurrentStatus(options.nutritionalStatus, options.programId);
+    conditions.push({ id: { in: ids } });
+  }
+
+  if (conditions.length > 0) where.AND = conditions;
 
   const [rows, total] = await Promise.all([
     prisma.enrollment.findMany({
       where,
       skip,
       take: limit,
-      select: {
-        ...ENROLLMENT_SELECT,
-        program: { select: { id: true, name: true, kind: true, subjectType: true } },
-        mother: { select: { name: true } },
-        child: { select: { name: true } },
-        person: { select: { name: true } },
-        family: { select: { familyName: true } },
-        // The soft-delete extension only rewrites the top-level where, so the
-        // nested visit filters below are spelled out.
-        _count: { select: { visits: { where: { deletedAt: null } } } },
-        visits: {
-          where: { deletedAt: null },
-          orderBy: { visitDate: 'desc' },
-          take: 1,
-          select: { visitDate: true },
-        },
-      },
-      orderBy: [{ enrolledAt: 'desc' }, { id: 'desc' }],
-    }),
-    prisma.enrollment.count({ where }),
+      select: LIST_SELECT,
+      orderBy: ORDER_BY[options.orderBy ?? 'enrolledAt'],
+    }) as Promise<EnrollmentListRow[]>,
+    prisma.enrollment.count({ where }) as Promise<number>,
   ]);
 
-  const enrollments = rows.map((row) => {
-    const { program, mother, child, person, family, _count, visits, ...rest } = row;
+  return { enrollments: rows.map(toEnrollmentListItem), total };
+}
 
-    return {
-      ...toEnrollmentRead(rest),
-      program,
-      subjectName: mother?.name ?? child?.name ?? person?.name ?? family?.familyName ?? null,
-      visitCount: _count.visits,
-      lastVisitDate: toDateOnly(visits[0]?.visitDate),
-    };
-  });
+/**
+ * The status an enrollment currently has: its latest visit's, or the one given
+ * at admission when that visit recorded none. "Latest" cannot be expressed in a
+ * Prisma where, so the filter resolves to an id list first. Raw SQL bypasses the
+ * soft-delete extension, hence the explicit `deleted_at` checks.
+ */
+async function enrollmentIdsWithCurrentStatus(
+  status: NutritionalStatus,
+  programId: number | undefined,
+): Promise<number[]> {
+  const programFilter =
+    programId !== undefined ? Prisma.sql`AND e.program_id = ${programId}` : Prisma.empty;
 
-  return { enrollments, total };
+  const rows = (await prisma.$queryRaw(Prisma.sql`
+    SELECT e.id
+    FROM enrollments e
+    LEFT JOIN nutrition_enrollment_details ned ON ned.enrollment_id = e.id
+    LEFT JOIN LATERAL (
+      SELECT nvd.nutritional_status
+      FROM visits v
+      LEFT JOIN nutrition_visit_details nvd ON nvd.visit_id = v.id
+      WHERE v.enrollment_id = e.id AND v.deleted_at IS NULL
+      ORDER BY v.visit_date DESC, v.id DESC
+      LIMIT 1
+    ) lv ON TRUE
+    WHERE e.deleted_at IS NULL ${programFilter}
+      AND COALESCE(lv.nutritional_status, ned.nutritional_status)::text = ${status}
+  `)) as { id: number }[];
+
+  return rows.map((row) => row.id);
+}
+
+/**
+ * Whole-program counts for the roster header.
+ *
+ * `asOf` is the caller's today, so "this month" and "overdue" follow the field
+ * worker's calendar rather than the server's UTC date. An enrollment is overdue
+ * when it is active, has been visited, and no visit falls within the program's
+ * interval — the same rule as the roster's OverdueBadge. Never-visited
+ * enrollments are not counted.
+ */
+export async function getEnrollmentSummary(
+  programId: number,
+  asOf?: string,
+): Promise<EnrollmentSummary> {
+  const program = (await prisma.program.findFirst({
+    where: { id: programId, deletedAt: null },
+    select: { visitIntervalDays: true },
+  })) as { visitIntervalDays: number | null } | null;
+
+  if (!program) {
+    throw new HTTPException(404, { message: 'Program not found' });
+  }
+
+  const today = asOf ?? new Date().toISOString().slice(0, 10);
+  const monthStart = new Date(`${today.slice(0, 7)}-01`);
+  const interval = program.visitIntervalDays;
+
+  const count = (where: Prisma.EnrollmentWhereInput): Promise<number> =>
+    prisma.enrollment.count({ where: { programId, ...where } }) as Promise<number>;
+
+  const overdue = async (days: number): Promise<number> => {
+    const cutoff = new Date(today);
+    cutoff.setUTCDate(cutoff.getUTCDate() - days);
+    return count({
+      exitedAt: null,
+      visits: {
+        some: { deletedAt: null },
+        none: { deletedAt: null, visitDate: { gte: cutoff } },
+      },
+    });
+  };
+
+  const [active, exited, newThisMonth, exitedThisMonth, overdueCount] = await Promise.all([
+    count({ exitedAt: null }),
+    count({ exitedAt: { not: null } }),
+    count({ enrolledAt: { gte: monthStart } }),
+    count({ exitedAt: { gte: monthStart } }),
+    interval === null ? Promise.resolve(null) : overdue(interval),
+  ]);
+
+  return { active, exited, newThisMonth, exitedThisMonth, overdue: overdueCount };
 }
 
 /**
